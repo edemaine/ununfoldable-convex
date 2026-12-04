@@ -10,10 +10,10 @@ Render publication-grade PNG + SVG figures for the Dürer counterexamples repo:
          single bent-arm hub mechanism (r, l, w_H2, 7v gadget H) and Mode-A
          hub-fan witness faces f1=(r,B,A) and f2=(r,l,H_A1).
   2. figures/progression_pareto.{png,svg}
-     Clean 2x2 multi-panel chart showing verified progress across Rounds 0-4:
-       (a) Closed 3D Polyhedron Vertices V (276 -> 104)
-       (b) Strictly Convex 3-Rim Cap Vertices V (71 -> 28)
-       (c) Strictly Convex Max Triangle Angle theta_max (180.0 -> 165.45 deg)
+     Clean 2x2 multi-panel chart showing verified progress across Rounds 0-5:
+       (a) Closed 3D Polyhedron Vertices V (276 -> 87, plus 97v min_deg=4)
+       (b) Strictly Convex 3-Rim Cap Vertices V (71 -> 28, plus 31v min_deg=4)
+       (c) Strictly Convex Max Triangle Angle theta_max (180.00 -> 157.76 deg)
        (d) True-Scale Drawability log10(d_min / D) (-34.82 -> -1.80)
 """
 
@@ -320,7 +320,7 @@ def render_progression_pareto() -> None:
     cat = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     by_id = {e["id"]: e for e in cat["entries"]}
 
-    fig, axes = plt.subplots(2, 2, figsize=(13.2, 9.2), dpi=240)
+    fig, axes = plt.subplots(2, 2, figsize=(14.0, 9.6), dpi=240)
     fig.patch.set_facecolor("white")
 
     # Palette
@@ -333,78 +333,107 @@ def render_progression_pareto() -> None:
 
     # ---- (a) Closed 3D Polyhedron Vertices V ----
     ax = axes[0, 0]
-    labels_a = ["Barish\n(2025)", "R2\nTet", "R3\nTet", "R3\nLens", "R4\nLens", "R4\nTet"]
+    labels_a = [
+        "Barish\n(2026)",
+        "R2\nTet",
+        "R3\nTet",
+        "R3\nLens",
+        "R4\nLens",
+        "R4\nTet",
+        "R5 Lens\n(d>=4)",
+        "R5\nLens",
+    ]
     vals_a = [
         276,
         by_id["r2_polyhedron_196v_388f"]["V"],
         by_id["r3_polyhedron_192v_380f"]["V"],
         by_id["r3_polyhedron_156v_308f_lens"]["V"],
-        by_id["polyhedron_153v_302f_lens"]["V"],
-        by_id["polyhedron_104v_204f_tet"]["V"],
+        by_id["r4_polyhedron_153v_302f_lens"]["V"],
+        by_id["r4_polyhedron_104v_204f_tet"]["V"],
+        by_id["polyhedron_97v_190f_one_ring_zerodeg3"]["V"],
+        by_id["polyhedron_87v_170f_lens"]["V"],
     ]
     xs_a = np.arange(len(labels_a))
-    colors_a = [c_slate, "#64748b", "#3b82f6", "#0ea5e9", c_teal, c_red]
-    bars = ax.bar(xs_a, vals_a, width=0.58, color=colors_a, edgecolor="#0f172a", lw=0.8, zorder=3)
-    ax.plot(xs_a, vals_a, color="#0f172a", lw=1.2, ls="--", alpha=0.45, zorder=2)
-    for b, v in zip(bars, vals_a):
+    colors_a = [c_slate, "#64748b", "#3b82f6", "#0ea5e9", "#0284c7", "#6366f1", c_teal, c_red]
+    bars = ax.bar(xs_a, vals_a, width=0.60, color=colors_a, edgecolor="#0f172a", lw=0.8, zorder=3)
+    ax.plot(xs_a, vals_a, color="#0f172a", lw=1.15, ls="--", alpha=0.45, zorder=2)
+    for i, (b, v) in enumerate(zip(bars, vals_a)):
+        is_best = i == len(vals_a) - 1
+        is_zd3 = i == len(vals_a) - 2
         ax.text(
             b.get_x() + b.get_width() / 2,
-            v + 6,
+            v + 5.5,
             f"{v}v",
             ha="center",
             va="bottom",
-            fontsize=9.5,
-            fontweight="bold" if v == 104 else "normal",
-            color=c_red if v == 104 else "#0f172a",
+            fontsize=8.8,
+            fontweight="bold" if (is_best or is_zd3) else "normal",
+            color=c_red if is_best else (c_teal if is_zd3 else "#0f172a"),
         )
+    # Sub-100 threshold dashed guide
+    ax.axhline(100, color="#94a3b8", ls=":", lw=1.1, zorder=1)
     ax.annotate(
-        "-62.3% vs Barish\n(204 faces, 20,604\n3D half-spaces)",
-        xy=(5, 104),
-        xytext=(3.2, 232),
-        fontsize=8.5,
+        "-68.5% vs Barish\n(87v / 170f lens;\n14,280 exact 3D HS)",
+        xy=(7, 106),
+        xytext=(5.85, 224),
+        fontsize=8.2,
         fontweight="bold",
         color="#991b1b",
         ha="center",
         bbox=dict(boxstyle="round,pad=0.3", fc="#fef2f2", ec="#fca5a5", lw=0.9),
-        arrowprops=dict(arrowstyle="->", color=c_red, lw=1.2, connectionstyle="arc3,rad=0.18"),
+        arrowprops=dict(arrowstyle="->", color=c_red, lw=1.2, connectionstyle="arc3,rad=0.14"),
+    )
+    ax.annotate(
+        "Sub-100 zero-deg-3\n(97v / 190f, min_deg=4)",
+        xy=(6, 116),
+        xytext=(3.05, 282),
+        fontsize=8.0,
+        fontweight="bold",
+        color="#115e59",
+        ha="center",
+        bbox=dict(boxstyle="round,pad=0.28", fc="#f0fdfa", ec="#5eead4", lw=0.9),
+        arrowprops=dict(arrowstyle="->", color=c_teal, lw=1.1, connectionstyle="arc3,rad=-0.16"),
     )
     ax.set_xticks(xs_a)
-    ax.set_xticklabels(labels_a, fontsize=9.0)
-    ax.set_ylim(0, 318)
+    ax.set_xticklabels(labels_a, fontsize=8.3)
+    ax.set_ylim(0, 325)
     ax.set_ylabel("Closed Polyhedron Vertices (V)", fontsize=9.5)
-    ax.set_title("(a) Closed Strictly Convex 3D Polyhedra (V: 276 -> 104)", fontsize=10.8, fontweight="bold", pad=8)
+    ax.set_title("(a) Closed Strictly Convex 3D Polyhedra (V: 276 -> 87)", fontsize=10.8, fontweight="bold", pad=8)
     ax.grid(axis="y", linestyle=":", alpha=0.4, zorder=0)
 
     # ---- (b) Strictly Convex 3-Rim Cap Vertices V ----
     ax = axes[0, 1]
-    labels_b = ["Barish\n(2025)", "R2\nStacked", "R3\nCycle", "R4\nStacked"]
+    labels_b = ["Barish\n(2026)", "R2\nStacked", "R3\nCycle", "R5 NS8\n(d>=4)", "R4\nStacked"]
     vals_b = [
         by_id["r0_barish_71v_3rim"]["V"],
         by_id["r2_cap_68v_3rim_stacked"]["V"],
         by_id["r3_cap_50v_3rim_stacked_cycle"]["V"],
+        by_id["cap_31v_3rim_one_ring_zerodeg3"]["V"],
         by_id["cap_28v_3rim_stacked"]["V"],
     ]
     xs_b = np.arange(len(labels_b))
-    colors_b = [c_slate, "#64748b", c_blue, c_red]
-    bars_b = ax.bar(xs_b, vals_b, width=0.52, color=colors_b, edgecolor="#0f172a", lw=0.8, zorder=3)
+    colors_b = [c_slate, "#64748b", c_blue, c_teal, c_red]
+    bars_b = ax.bar(xs_b, vals_b, width=0.54, color=colors_b, edgecolor="#0f172a", lw=0.8, zorder=3)
     ax.plot(xs_b, vals_b, color="#0f172a", lw=1.2, ls="--", alpha=0.45, zorder=2)
-    for b, v in zip(bars_b, vals_b):
+    for i, (b, v) in enumerate(zip(bars_b, vals_b)):
+        is_best = i == 4
+        is_zd3 = i == 3
         ax.text(
             b.get_x() + b.get_width() / 2,
-            v + 2.0,
+            v + 1.8,
             f"{v}v",
             ha="center",
             va="bottom",
-            fontsize=9.8,
-            fontweight="bold" if v == 28 else "normal",
-            color=c_red if v == 28 else "#0f172a",
+            fontsize=9.4,
+            fontweight="bold" if (is_best or is_zd3) else "normal",
+            color=c_red if is_best else (c_teal if is_zd3 else "#0f172a"),
         )
     # Reference line for abstract cap (22v)
     abs22 = by_id["r1_abstract_22v_3rim"]["V"]
     ax.axhline(abs22, color=c_purple, ls="--", lw=1.5, zorder=4)
     ax.text(
-        1.5,
-        abs22 - 9.5,
+        1.75,
+        abs22 - 10.5,
         f"Abstract 3-rim cap benchmark: {abs22}v (no convex lift)",
         fontsize=8.2,
         color="#6b21a8",
@@ -414,18 +443,29 @@ def render_progression_pareto() -> None:
         zorder=5,
     )
     ax.annotate(
-        "-60.6% vs Barish\n(51 faces, purely stacked,\nsingle bent-arm hub)",
-        xy=(3, 28),
-        xytext=(2.05, 66),
-        fontsize=8.5,
+        "Smallest zero-deg-3:\n31v / 57f (168.16 deg)",
+        xy=(3, 37.5),
+        xytext=(2.5, 72),
+        fontsize=8.1,
+        fontweight="bold",
+        color="#115e59",
+        ha="center",
+        bbox=dict(boxstyle="round,pad=0.28", fc="#f0fdfa", ec="#5eead4", lw=0.9),
+        arrowprops=dict(arrowstyle="->", color=c_teal, lw=1.1, connectionstyle="arc3,rad=0.14"),
+    )
+    ax.annotate(
+        "-60.6% vs Barish\n(28v / 51f, purely stacked)",
+        xy=(4, 34.5),
+        xytext=(3.68, 54.5),
+        fontsize=8.2,
         fontweight="bold",
         color="#991b1b",
         ha="center",
-        bbox=dict(boxstyle="round,pad=0.3", fc="#fef2f2", ec="#fca5a5", lw=0.9),
-        arrowprops=dict(arrowstyle="->", color=c_red, lw=1.2, connectionstyle="arc3,rad=0.16"),
+        bbox=dict(boxstyle="round,pad=0.28", fc="#fef2f2", ec="#fca5a5", lw=0.9),
+        arrowprops=dict(arrowstyle="->", color=c_red, lw=1.2, connectionstyle="arc3,rad=-0.10"),
     )
     ax.set_xticks(xs_b)
-    ax.set_xticklabels(labels_b, fontsize=9.2)
+    ax.set_xticklabels(labels_b, fontsize=8.8)
     ax.set_ylim(0, 86)
     ax.set_ylabel("3-Rim Convex Cap Vertices (V)", fontsize=9.5)
     ax.set_title("(b) Strictly Convex 3-Rim Caps (V: 71 -> 28)", fontsize=10.8, fontweight="bold", pad=8)
@@ -433,63 +473,86 @@ def render_progression_pareto() -> None:
 
     # ---- (c) Strictly Convex Max Triangle Angle theta_max ----
     ax = axes[1, 0]
-    labels_c = ["Barish\n71v", "R2\n68v", "R3 Cycle\n50v", "R3 NS8\n57v (d>=4)", "R4 NS8\n57v (d>=4)"]
+    labels_c = [
+        "Barish 2026\n71v",
+        "R3 Cycle\n50v",
+        "R3 NS8\n57v (3r)",
+        "R4 NS8\n57v (3r)",
+        "R5 NS18\n123v (3r)",
+        "R5 MW15\n120v (27r)",
+    ]
     vals_c = [
         by_id["r0_barish_71v_3rim"]["theta_max_deg"],
-        by_id["r2_cap_68v_3rim_stacked"]["theta_max_deg"],
         by_id["r3_cap_50v_3rim_stacked_cycle"]["theta_max_deg"],
         by_id["r3_cap_57v_3rim_167deg_zerodeg3"]["theta_max_deg"],
-        by_id["cap_57v_3rim_165deg_zerodeg3"]["theta_max_deg"],
+        by_id["r4_cap_57v_3rim_165deg_zerodeg3"]["theta_max_deg"],
+        by_id["cap_123v_3rim_158deg_zerodeg3"]["theta_max_deg"],
+        by_id["cap_120v_27rim_157deg_zerodeg3"]["theta_max_deg"],
     ]
     xs_c = np.arange(len(labels_c))
-    ax.plot(xs_c, vals_c, color=c_teal, lw=2.4, marker="o", markersize=8.5, markeredgecolor="white", markeredgewidth=1.0, zorder=4)
-    ax.scatter([4], [vals_c[4]], color=c_red, s=95, zorder=5, edgecolors="white", lw=1.0)
-    offsets_c = [(6, 9), (0, 9), (8, 9), (14, 10), (-12, 11)]
-    for x, y, (dx, dy) in zip(xs_c, vals_c, offsets_c):
+    ax.plot(xs_c, vals_c, color=c_teal, lw=2.4, marker="o", markersize=8.0, markeredgecolor="white", markeredgewidth=1.0, zorder=4)
+    ax.scatter([4], [vals_c[4]], color=c_blue, s=88, zorder=5, edgecolors="white", lw=1.0)
+    ax.scatter([5], [vals_c[5]], color=c_red, s=98, zorder=6, edgecolors="white", lw=1.0)
+
+    offsets_c = [(6, 9), (0, 9), (16, 8), (16, 9), (12, 11), (2, 12)]
+    for i, (x, y, (dx, dy)) in enumerate(zip(xs_c, vals_c, offsets_c)):
         ax.annotate(
             f"{y:.2f} deg",
             (x, y),
             xytext=(dx, dy),
             textcoords="offset points",
             ha="center",
-            fontsize=8.6,
-            fontweight="bold" if x == 4 else "normal",
-            color=c_red if x == 4 else "#0f172a",
+            fontsize=8.2,
+            fontweight="bold" if i >= 4 else "normal",
+            color=c_red if i == 5 else (c_blue if i == 4 else "#0f172a"),
         )
-    ax.set_xlim(-0.45, 4.45)
+    ax.set_xlim(-0.48, 5.65)
+
+    # Reference line: 157.500 deg single-layer k-wall proven lower bound
+    ax.axhline(157.5, color=c_amber, ls=":", lw=1.6, zorder=2)
+    ax.text(
+        -0.32,
+        158.9,
+        "Proven single-layer k-wall floor: 157.50 deg",
+        fontsize=8.1,
+        color="#b45309",
+        fontweight="bold",
+    )
+
     # Reference line: 140.25 deg abstract cap
     abs140 = by_id["abstract_cap_63v_9rim_140deg"]["theta_max_deg"]
     ax.axhline(abs140, color=c_purple, ls="--", lw=1.4, zorder=2)
     ax.text(
-        0.08,
-        abs140 + 1.4,
+        -0.32,
+        abs140 + 1.5,
         f"Abstract 9-rim cap (63v, no convex lift): {abs140:.2f} deg",
-        fontsize=8.4,
+        fontsize=8.1,
         color=c_purple,
         fontweight="bold",
     )
+
     ax.annotate(
-        "Zero deg-3 interior vertices\n(-14.55 deg below 180 deg)",
-        xy=(4, vals_c[4]),
-        xytext=(2.35, 152.5),
-        fontsize=8.4,
+        "-22.24 deg below 180 deg!\n(within 0.26 deg of 157.50 deg floor;\n3-rim record: 158.33 deg)",
+        xy=(5, vals_c[5] - 0.8),
+        xytext=(3.25, 148.5),
+        fontsize=8.1,
         fontweight="bold",
         color="#991b1b",
         ha="center",
         bbox=dict(boxstyle="round,pad=0.3", fc="#fef2f2", ec="#fca5a5", lw=0.9),
-        arrowprops=dict(arrowstyle="->", color=c_red, lw=1.2, connectionstyle="arc3,rad=-0.14"),
+        arrowprops=dict(arrowstyle="->", color=c_red, lw=1.2, connectionstyle="arc3,rad=-0.16"),
     )
     ax.set_xticks(xs_c)
-    ax.set_xticklabels(labels_c, fontsize=8.8)
-    ax.set_ylim(134, 187)
+    ax.set_xticklabels(labels_c, fontsize=8.3)
+    ax.set_ylim(134, 187.5)
     ax.set_ylabel("Max Triangle Angle theta_max (deg)", fontsize=9.5)
-    ax.set_title("(c) Strict Convex Angle Reduction (theta_max: 180.0 -> 165.45 deg)", fontsize=10.8, fontweight="bold", pad=8)
+    ax.set_title("(c) Strict Convex Angle Reduction (theta_max: 180.00 -> 157.76 deg)", fontsize=10.8, fontweight="bold", pad=8)
     ax.grid(True, linestyle=":", alpha=0.4, zorder=0)
 
     # ---- (d) True-Scale Drawability log10(d_min / D) ----
     ax = axes[1, 1]
     labels_d = [
-        "Barish\n71v (3r)",
+        "Barish 2026\n71v (3r)",
         "R1 Clean\n63v (4r)",
         "R2 Stack\n68v (3r)",
         "R2 Draw\n67v (6r)",
@@ -507,11 +570,11 @@ def render_progression_pareto() -> None:
     xs_d = np.arange(len(labels_d))
     ax.plot(xs_d, vals_d, color=c_amber, lw=2.4, marker="s", markersize=8.0, markeredgecolor="white", markeredgewidth=1.0, zorder=4)
     ax.scatter([5], [vals_d[5]], color=c_red, s=95, marker="s", zorder=5, edgecolors="white", lw=1.0)
-    # Shade printable zero-zoom zone (>= -2.5)
-    ax.axhspan(-2.5, 1.5, color="#dcfce7", alpha=0.55, zorder=1)
-    ax.text(0.1, -0.7, "1x printable zero-zoom zone (d_min / D > 1/300)", fontsize=8.3, color="#166534", fontweight="bold")
+    # Shade printable zero-zoom zone (>= -2.8)
+    ax.axhspan(-2.8, 1.5, color="#dcfce7", alpha=0.55, zorder=1)
+    ax.text(0.05, -0.8, "1x printable zero-zoom zone (d_min / D > 1/600)", fontsize=8.2, color="#166534", fontweight="bold")
 
-    offsets_d = [(22, -4), (-14, 10), (-12, 10), (0, -16), (0, -16), (-12, -16)]
+    offsets_d = [(22, -4), (-14, 10), (-12, 10), (0, -16), (0, -16), (0, 11)]
     for x, y, (dx, dy) in zip(xs_d, vals_d, offsets_d):
         ax.annotate(
             f"{y:.2f}",
@@ -519,16 +582,16 @@ def render_progression_pareto() -> None:
             xytext=(dx, dy),
             textcoords="offset points",
             ha="center",
-            fontsize=8.7,
+            fontsize=8.6,
             fontweight="bold" if x == 5 else "normal",
             color=c_red if x == 5 else "#0f172a",
         )
-    ax.set_xlim(-0.45, 5.45)
+    ax.set_xlim(-0.48, 5.48)
     ax.annotate(
         "d_min / D = 1 / 63.7\n(+33.0 orders of magnitude!\nP = 10b, Z = 34b)",
-        xy=(5, vals_d[5]),
+        xy=(5, vals_d[5] - 0.8),
         xytext=(3.2, -21.5),
-        fontsize=8.4,
+        fontsize=8.3,
         fontweight="bold",
         color="#991b1b",
         ha="center",
@@ -536,14 +599,14 @@ def render_progression_pareto() -> None:
         arrowprops=dict(arrowstyle="->", color=c_red, lw=1.2, connectionstyle="arc3,rad=-0.15"),
     )
     ax.set_xticks(xs_d)
-    ax.set_xticklabels(labels_d, fontsize=8.6)
+    ax.set_xticklabels(labels_d, fontsize=8.4)
     ax.set_ylim(-39.5, 2.2)
     ax.set_ylabel("log10(d_min / D)   [higher = more drawable]", fontsize=9.5)
     ax.set_title("(d) True-Scale Spread log10(d_min / D): -34.82 -> -1.80", fontsize=10.8, fontweight="bold", pad=8)
     ax.grid(True, linestyle=":", alpha=0.4, zorder=0)
 
     fig.suptitle(
-        "Dürer Conjecture Counterexamples: Verified Record Progression (Rounds 0–4)",
+        "Dürer Conjecture Counterexamples: Verified Record Progression (Rounds 0–5)",
         fontsize=13.5,
         fontweight="bold",
         y=0.985,

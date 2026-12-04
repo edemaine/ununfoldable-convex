@@ -222,7 +222,7 @@ def parse_frac(x: Any) -> Fraction:
 
 
 # ---------------------------------------------------------------------------
-# Unified JSON Loader (handles all schemas across Rounds 0-4)
+# Unified JSON Loader (handles all schemas across Rounds 0-5)
 # ---------------------------------------------------------------------------
 
 def load_cap_dict(d: dict[str, Any]) -> dict[str, Any]:
@@ -276,6 +276,7 @@ def load_cap_dict(d: dict[str, Any]) -> dict[str, Any]:
     has_pure_edge_claim = (
         isinstance(d.get("z3_global_modeA"), dict)
         or (isinstance(d.get("z3_results"), dict) and "mode_A_pure_edgeScore" in d["z3_results"])
+        or (isinstance(d.get("audit"), dict) and "z3_pure_exact" in d["audit"])
         or (Z is None and hub_spec is None)
     )
     if hub_spec is not None:

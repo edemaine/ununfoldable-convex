@@ -1,9 +1,9 @@
-# Research Progression Chronicle (Rounds 0–4)
+# Research Progression Chronicle (Rounds 0–5)
 
 This document chronicles the systematic reduction, de-singularization, and geometric
 improvement of verified counterexamples to Dürer's conjecture (strictly convex
 triangulated polyhedra whose every edge unfolding overlaps) starting from Barish's
-2025 shallow-cap construction.
+2026 shallow-cap construction.
 
 All numeric metrics below are computed directly from the exact rational coordinates
 in `examples/` by [`verify/verify_all.py`](../verify/verify_all.py) and archived in
@@ -14,7 +14,7 @@ in `examples/` by [`verify/verify_all.py`](../verify/verify_all.py) and archived
 ## Mathematical Setting & Verification Modes
 
 Every open cap in this repository is a triangulated topological disk $C = (P, Z, F)$
-with $n_{\text{rim}}$ boundary vertices (usually $3$ or $6$) and $V - n_{\text{rim}}$
+with $n_{\text{rim}}$ boundary vertices (usually $3$, $6$, or $27$) and $V - n_{\text{rim}}$
 interior vertices, strictly concave in $Z$ (every face plane lies strictly above all
 non-incident vertices), inducing exact positive Gaussian curvatures
 $\kappa_z = \tfrac{1}{2}\sum \det(g_R, g_L) > 0$.
@@ -43,11 +43,12 @@ bottom sub-caps $T_1, T_2, T_3$ around a bottom apex $r_{\text{bot}}$) yields a
 closed strictly convex triangulated 3D polyhedron with
 $$V = 4 V_{\text{cap}} - 8, \qquad F = 8 V_{\text{cap}} - 20$$
 vertices and faces. Asymmetric 2-cap "lens" assemblies ($C_+$ glued to a 2-piece-immune
-bottom cap $C_-$) break the $4V_{\text{cap}} - 8$ scaling for non-stacked caps.
+bottom cap $C_-$ containing only two full sub-caps $K_1, K_2$ plus a compact blocker
+$T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}} + 3$.
 
 ---
 
-## Round 0: Barish Baseline (2025)
+## Round 0: Barish Baseline (2026)
 
 | File | Type | $V$ | $F$ | $\min d_{\text{int}}$ | Stacked? | $\theta_{\max}$ | $\log_{10}(d_{\min}/D)$ | $P / Z$ denom bits |
 | :--- | :--- | ---: | ---: | ---: | :---: | ---: | ---: | ---: |
@@ -145,11 +146,18 @@ bottom cap $C_-$) break the $4V_{\text{cap}} - 8$ scaling for non-stacked caps.
 
 ---
 
-## Round 4: Major Breakthroughs Across All Four Pareto Axes
+## Round 4: 28v Single Bent-Arm Hub Cap, 104v Tet Polyhedron, 165.45° NS8 Limit, and Zero-Zoom Drawability
 
-Round 4 pushed every axis simultaneously to new records — all curated in
-[`examples/champions/`](../examples/champions/):
+| File | Type | $V$ | $F$ | $\min d_{\text{int}}$ | Stacked? | $\theta_{\max}$ | $\log_{10}(d_{\min}/D)$ | $P / Z$ denom bits |
+| :--- | :--- | ---: | ---: | ---: | :---: | ---: | ---: | ---: |
+| [`cap_28v_3rim_stacked.json`](../examples/champions/cap_28v_3rim_stacked.json) | 3-rim convex cap | 28 | 51 | 3 | Yes | $179.9942^\circ$ | $-32.65$ | 145 / 381 |
+| [`r4_polyhedron_104v_204f_tet.json`](../examples/history/r4_polyhedron_104v_204f_tet.json) | Closed 3D polyhedron | 104 | 204 | 3 | — | $179.9989^\circ$ | $-37.47$ / $-47.49$ | 193 / 487 |
+| [`r4_polyhedron_153v_302f_lens.json`](../examples/history/r4_polyhedron_153v_302f_lens.json) | Closed 3D polyhedron | 153 | 302 | 3 | — | $179.9993^\circ$ | $-5.70$ / $-6.14$ | 81 / 267 |
+| [`r4_cap_57v_3rim_165deg_zerodeg3.json`](../examples/history/r4_cap_57v_3rim_165deg_zerodeg3.json) | 3-rim convex cap | 57 | 109 | 4 | No | $165.4506^\circ$ | $-8.09$ | 27 / 27 |
+| [`cap_57v_6rim_drawable_zerozoom.json`](../examples/champions/cap_57v_6rim_drawable_zerozoom.json) | 6-rim convex cap | 57 | 106 | 3 | No | $176.1629^\circ$ | $-1.80$ | 10 / 34 |
+| [`cap_57v_3rim_drawable_regular_tet.json`](../examples/champions/cap_57v_3rim_drawable_regular_tet.json) | 3-rim convex cap | 57 | 109 | 3 | No | $176.1777^\circ$ | $-2.10$ | 9 / 30 |
 
+**Key advances in Round 4:**
 1. **Vertex-Count Revolution — 28v 3-Rim Cap & 104v Closed 3D Polyhedron:**
    - Replacing the 3-cycle architecture with a **single bent-arm hub mechanism**
      (`r`, bent-arm pivot `l`, helper `w_H2`, 7v core pocket `H`, splitter `s_l`, and
@@ -158,71 +166,165 @@ Round 4 pushed every axis simultaneously to new records — all curated in
      ([`cap_28v_3rim_stacked.json`](../examples/champions/cap_28v_3rim_stacked.json)) —
      purely stacked, verified UNSAT in Modes A, B, and C with a **single** hub-fan
      witness at `r`!
-   - Assembling 4 copies on a shallow tetrahedron yields the record **104-vertex /
-     204-face closed strictly convex 3D polyhedron**
-     ([`polyhedron_104v_204f_tet.json`](../examples/champions/polyhedron_104v_204f_tet.json)) —
-     a **62.3% reduction** from Barish's 276 vertices (all 20,604 exact 3D half-spaces $< 0$).
-2. **Lens Polyhedron Record — 153v / 302f:**
+   - Assembling 4 copies on a shallow tetrahedron reached **104 vertices / 204 faces**
+     ([`r4_polyhedron_104v_204f_tet.json`](../examples/history/r4_polyhedron_104v_204f_tet.json)) —
+     superseded in Round 5 by the 87v lens assembly.
+2. **Lens Polyhedron Stepping Stone — 153v / 302f:**
    - Tightening the 2-cap lens assembly with a 50v top cap and 106v 2-piece-immune
      bottom cap reached **153 vertices / 302 faces**
-     ([`polyhedron_153v_302f_lens.json`](../examples/champions/polyhedron_153v_302f_lens.json)),
-     with much smaller spread ($\log_{10}(d_{\min}/D) \approx -5.7 / -6.1$) than the
-     asymptotic 104v tetrahedral assembly.
-3. **Strict Convex Angle Record — 165.45° (Zero Degree-3):**
-   - Tightening the NS8 force-child geometry pushed the strictly convex maximum
-     triangle angle down to **165.4506°**
-     ([`cap_57v_3rim_165deg_zerodeg3.json`](../examples/champions/cap_57v_3rim_165deg_zerodeg3.json)),
-     with zero degree-3 interior vertices and compact 27-bit $P$ and $Z$ denominators.
-4. **Zero-Zoom Drawability & 3-Digit Integer Grid Champions:**
+     ([`r4_polyhedron_153v_302f_lens.json`](../examples/history/r4_polyhedron_153v_302f_lens.json)).
+3. **NS8 Single-Collector Angle Limit — 165.45° (Zero Degree-3):**
+   - Tightening the NS8 force-child geometry pushed the maximum triangle angle to
+     **165.4506°** ([`r4_cap_57v_3rim_165deg_zerodeg3.json`](../examples/history/r4_cap_57v_3rim_165deg_zerodeg3.json)),
+     within $0.45^\circ$ of NS8's hard $165.000^\circ$ geometric floor (broken in Round 5
+     by multi-wall gadgets).
+4. **Zero-Zoom Drawability & 3-Digit Integer Grid Champions (still unbeaten in Round 5!):**
    - **6-rim zero-zoom champion** ([`cap_57v_6rim_drawable_zerozoom.json`](../examples/champions/cap_57v_6rim_drawable_zerozoom.json)):
      $d_{\min}/D = 0.01569 = 1/63.7$ ($\log_{10} = -1.80$, **+33.0 orders of magnitude**
      above Barish!), $\text{alt}_{\min}/D = 1.50 \times 10^{-3}$, $\theta \in [0.93^\circ, 176.16^\circ]$,
-     10-bit $P$ / 34-bit $Z$ — every single vertex and triangle is directly visible at 1× scale with zero zoom insets!
+     10-bit $P$ / 34-bit $Z$ — every single vertex and triangle is directly visible at 1× scale with zero zoom insets.
    - **3-rim regular-triangle drawable champion** ([`cap_57v_3rim_drawable_regular_tet.json`](../examples/champions/cap_57v_3rim_drawable_regular_tet.json)):
-     $d_{\min}/D = 0.00803 = 1/124.5$, $\theta \in [1.61^\circ, 176.18^\circ]$, 9-bit $P$ / 30-bit $Z$.
-   - **3-digit pure-integer 2D grids:** Both 3-rim ($[-500, 500]^2$, [`cap_57v_3rim_drawable_3digit_int.json`](../examples/champions/cap_57v_3rim_drawable_3digit_int.json))
-     and 6-rim ($[-950, 950]^2$, [`cap_57v_6rim_drawable_3digit_int.json`](../examples/champions/cap_57v_6rim_drawable_3digit_int.json))
-     champions have exact 3-digit integer 2D coordinates ($P$ denom = 1!) and 27-bit $Z$.
+     $d_{\min}/D = 1/124.5$, $\theta \in [1.61^\circ, 176.18^\circ]$, 9-bit $P$ / 30-bit $Z$.
+   - **3-digit pure-integer 2D grids:** [`cap_57v_3rim_drawable_3digit_int.json`](../examples/champions/cap_57v_3rim_drawable_3digit_int.json)
+     ($[-500, 500]^2$) and [`cap_57v_6rim_drawable_3digit_int.json`](../examples/champions/cap_57v_6rim_drawable_3digit_int.json)
+     ($[-950, 950]^2$), both with exact integer 2D coordinates ($P$ denom = 1) and 27-bit $Z$.
    - **Drawable zero-deg-3 & max-$\theta_{\min}$ variants:**
      [`cap_57v_3rim_ns8_drawable_zerodeg3.json`](../examples/champions/cap_57v_3rim_ns8_drawable_zerodeg3.json)
-     ($\min d_{\text{int}} = 4$, $d_{\min}/D = 1/328$, $\theta_{\min} = 1.41^\circ$, 9b/17b) and
+     ($\min d_{\text{int}} = 4$, $d_{\min}/D = 1/327.9$, $\theta_{\min} = 1.41^\circ$, 9b/17b),
      [`cap_57v_3rim_f8_max_thetamin.json`](../examples/champions/cap_57v_3rim_f8_max_thetamin.json)
-     ($\theta_{\min} = 2.38^\circ$, 9b/17b).
-   - **Drawable closed 3D polyhedron:** [`polyhedron_220v_436f_drawable_tet.json`](../examples/champions/polyhedron_220v_436f_drawable_tet.json)
+     ($\theta_{\min} = 2.38^\circ$, 9b/17b), and
+     [`polyhedron_220v_436f_drawable_tet.json`](../examples/champions/polyhedron_220v_436f_drawable_tet.json)
      ($V = 220$, $F = 436$, top cap $d_{\min}/D = 1/120.5$, 14-bit $P$).
 
 ---
 
-## Key Minimality & Obstruction Findings
+## Round 5: Sub-100 Closed 3D Polyhedra, "One Ring" Pareto Frontier, and Sub-160° Multi-Wall Breakthroughs
 
-Several sharp structural boundaries emerged from exhaustive search and exact verification
-across Rounds 1–4:
+| File | Type | $V$ ($n_{\text{rim}}$) | $F$ | $\min d$ | Stacked? | $\theta_{\max}$ | $\log_{10}(d_{\min}/D)$ | $P / Z$ denom bits |
+| :--- | :--- | ---: | ---: | ---: | :---: | ---: | ---: | ---: |
+| [`polyhedron_87v_170f_lens.json`](../examples/champions/polyhedron_87v_170f_lens.json) | Closed 3D lens | **87** (3) | **170** | 3 | — | $179.9974^\circ$ | $-34.05$ / $-34.80$ | 149 / 398 |
+| [`polyhedron_97v_190f_one_ring_zerodeg3.json`](../examples/champions/polyhedron_97v_190f_one_ring_zerodeg3.json) | Closed 3D lens | **97** (3) | **190** | **4** | — | $178.1699^\circ$ | $-13.24$ / $-13.13$ | 53 / 160 |
+| [`cap_31v_3rim_one_ring_zerodeg3.json`](../examples/champions/cap_31v_3rim_one_ring_zerodeg3.json) | 3-rim convex cap | **31** (3) | **57** | **4** | No | $168.1641^\circ$ | $-12.37$ | 48 / 40 |
+| [`cap_57v_3rim_one_ring_truescale_170deg.json`](../examples/champions/cap_57v_3rim_one_ring_truescale_170deg.json) | 3-rim convex cap | 57 (3) | 109 | **4** | No | $169.9793^\circ$ | $-2.77$ | **11 / 14** |
+| [`cap_93v_3rim_161deg_zerodeg3.json`](../examples/champions/cap_93v_3rim_161deg_zerodeg3.json) | 3-rim convex cap | 93 (3) | 181 | **4** | No | $161.1727^\circ$ | $-5.94$ | 27 / 37 |
+| [`cap_123v_3rim_158deg_zerodeg3.json`](../examples/champions/cap_123v_3rim_158deg_zerodeg3.json) | 3-rim convex cap | 123 (3) | 241 | **4** | No | **$158.3342^\circ$** | $-7.99$ | 34 / 44 |
+| [`cap_120v_27rim_157deg_zerodeg3.json`](../examples/champions/cap_120v_27rim_157deg_zerodeg3.json) | 27-rim convex cap | 120 (27) | 211 | **4** | No | **$157.7628^\circ$** | $-7.46$ | 27 / 24 |
 
-1. **Tightness of the 28-vertex single bent-arm hub family:**
+**Key advances in Round 5:**
+
+1. **Breaking the 100-Vertex Barrier in 3D — `87v / 170f` & `97v / 190f` Zero-Deg-3 Lens Polyhedra:**
+   - Combining the Round 4 28v bent-arm cap with an **asymmetric 2-cap lens** — gluing
+     a 28v top cap $C_+$ to a 62v 2-piece-immune bottom cap $C_-$ composed of a central
+     hub $r$, an 8v blocker $T_3$ in sector $(C, A, r)$, and two embedded 28v bent-arm
+     sub-caps $K_1, K_2$ (with $K_2$ reflected so its degree-3 rim vertex sits at $r$) —
+     slashed the closed 3D record from 104v down to **87 vertices / 170 faces**
+     ([`polyhedron_87v_170f_lens.json`](../examples/champions/polyhedron_87v_170f_lens.json),
+     **$-68.5\%$ vs. Barish's 276v**, all 14,280 exact 3D half-spaces $< 0$, exact Z3
+     UNSAT on $C_+$, 1-piece $C_-$, and all three 2-piece rim splits of $C_-$).
+   - Applying the exact same lens blueprint with our new 31v zero-deg-3 NS8 bent-arm cap
+     ($31 + 69 - 3 = 97$) produced the first **sub-100-vertex, zero-degree-3 closed 3D
+     counterexample** ([`polyhedron_97v_190f_one_ring_zerodeg3.json`](../examples/champions/polyhedron_97v_190f_one_ring_zerodeg3.json),
+     $V = 97$, $E = 285$, $F = 190$, $\min\deg = 4$ everywhere, $\theta_{\max} = 178.17^\circ$,
+     17,860 exact 3D half-spaces $< 0$, **$-55.9\%$** vs. Round 3's 220v zero-deg-3 record).
+
+2. **The Two-Point "One Ring" Zero-Deg-3 Pareto Frontier (`31v / 97v` vs. `57v` 1× True Scale):**
+   - Replacing all three 7v stacked pockets in the 28v bent-arm cap with 8v non-stacked
+     NS8 gadgets and lifting the 23v macro cap and 8v core pocket $H$ via decoupled exact
+     LPs produced [`cap_31v_3rim_one_ring_zerodeg3.json`](../examples/champions/cap_31v_3rim_one_ring_zerodeg3.json):
+     **31 vertices / 57 faces**, **zero degree-3 vertices** ($\min d_{\text{int}} = 4$),
+     $\theta_{\max} = 168.1641^\circ$, $\log_{10}(d_{\min}/D) = -12.37$ (+20.3 orders of
+     magnitude better spread than the 28v stacked cap!), compact 48b/40b coordinates,
+     and single-hub Mode-A UNSAT in 2.9s.
+   - Pairing it with the 1× true-scale regular-triangle NS8 forced-cycle champion
+     [`cap_57v_3rim_one_ring_truescale_170deg.json`](../examples/champions/cap_57v_3rim_one_ring_truescale_170deg.json)
+     ($57\text{v} / 109\text{f}$, $\min d_{\text{int}} = 4$, $\theta_{\max} = 169.9793^\circ < 170^\circ$,
+     $\theta_{\min} = 0.4897^\circ$, $d_{\min}/D = 1/595.0$, **11-bit $P$ / 14-bit $Z$**,
+     pure `edgeScore` UNSAT with zero hub-fan witnesses) establishes the sharp two-point
+     zero-deg-3 Pareto frontier dictated by the Bent-Arm $\rho$-Wall Theorem below.
+
+3. **Shattering the NS8 `165.000°` Floor — Sub-160° Strictly Convex Multi-Wall Caps (`157.76°` & `158.33°`):**
+   - Introducing $k$-wall force-child gadgets (`NS_{5k+3}` for 3-rim caps and `MW_{4k+3}`
+     for multi-gon caps) smashed through NS8's $165.000^\circ$ geometric barrier on three
+     verified zero-deg-3 ($\min d_{\text{int}} = 4$), pure-`edgeScore` UNSAT caps:
+     - **Compact sub-162° plain 3-rim:** [`cap_93v_3rim_161deg_zerodeg3.json`](../examples/champions/cap_93v_3rim_161deg_zerodeg3.json)
+       ($93\text{v} / 181\text{f}$, $6 \times \text{NS13}$, $k=2$, **$\theta_{\max} = 161.1727^\circ$**, 27b/37b).
+     - **Record plain 3-rim:** [`cap_123v_3rim_158deg_zerodeg3.json`](../examples/champions/cap_123v_3rim_158deg_zerodeg3.json)
+       ($123\text{v} / 241\text{f}$, $6 \times \text{NS18}$, $k=3$, **$\theta_{\max} = 158.3342^\circ$**, 34b/44b,
+       beating NS8's $165^\circ$ floor by $6.67^\circ$ on a plain triangular rim via the
+       **shared-$R_1$ (`r1_mid`) dual-splitter** topology).
+     - **Overall strictly convex record:** [`cap_120v_27rim_157deg_zerodeg3.json`](../examples/champions/cap_120v_27rim_157deg_zerodeg3.json)
+       ($120\text{v} / 211\text{f}$, 27-rim, $6 \times \text{MW15}$, $k=3$, **$\theta_{\max} = 157.7628^\circ$**,
+       27b/24b, $-22.24^\circ$ below $180^\circ$ and within **$0.26^\circ$** of the proven
+       $157.500^\circ$ single-layer $k$-wall lower bound!).
+
+---
+
+## Key Minimality & Obstruction Theorems
+
+Several sharp structural boundaries emerged from exhaustive search, exact convex LP
+diagnostics, and Z3 verification across Rounds 1–5:
+
+1. **Tightness of the 28-Vertex Single Bent-Arm Hub Family (Round 4):**
    - Every pocket tip in `cap_28v_3rim_stacked.json` is load-bearing: deleting any single
-     degree-3 pocket vertex makes the cap SAT (admits a non-overlapping first-order
-     cut forest) even under Mode C.
-   - Removing the core helper `w_H2` (attempting 27v by placing `H` directly inside a
-     rim sector of `r`) or removing the splitter `s_l` (attempting 27v by placing `l` in
-     an acute rim sector) fails geometrically to produce a two-sided hub-fan cone
-     contradiction at `r`. Reaching $< 28$ vertices in a strictly convex 3-rim cap
-     therefore requires either a smaller force-child gadget than 7 vertices or a new
-     combinatorial obstruction beyond the single bent-arm hub.
-2. **Gap between abstract and strictly convex caps:**
-   - In the abstract (un-lifted) setting, 22 vertices suffice for both 3-rim
-     (`r1_abstract_22v_3rim.json`, stacked) and 4-rim (`r2_abstract_22v_4rim_drawable.json`,
-     zero degree-3) caps, and $\theta_{\max} = 140.25^\circ$ is achievable at 63v
-     (`abstract_cap_63v_9rim_140deg.json`).
-   - Imposing a **global strictly concave height lift $Z$** couples the positive
-     curvatures $\kappa_z$ through the face-gradient compatibility equations, currently
-     leaving a 6-vertex gap on 3-rim size (22v abstract vs. 28v strictly convex) and a
-     $\sim 25^\circ$ gap on maximum angle ($140.25^\circ$ abstract vs. $165.45^\circ$
-     strictly convex).
-3. **Pure `edgeScore` vs. hub-fan trade-off:**
-   - Forced 3-cycle caps (50v stacked/S7 or 57v S8/NS8/F8) achieve **pure `edgeScore`
-     UNSAT** (Mode A with *zero* vertex-fan witnesses!), enabling wide, zero-zoom
-     true-scale geometry ($d_{\min}/D = 1/63.7$) and $\theta_{\max} = 165.45^\circ$ with
-     $\min d_{\text{int}} = 4$.
+     degree-3 pocket vertex makes the cap SAT even under Mode C.
+   - Removing the core helper `w_H2` or macro splitter `s_l` (attempting 27v) fails
+     geometrically to produce a two-sided hub-fan cone contradiction at `r`. Reaching
+     $< 28$ vertices in a strictly convex 3-rim cap therefore requires either a smaller
+     force-child gadget than 7 vertices or a new combinatorial obstruction beyond the
+     single bent-arm hub.
+
+2. **The Bent-Arm $\rho$-Wall Theorem (Round 5):**
+   - In any single bent-arm hub cap (28v stacked or 31v zero-deg-3 NS8), let
+     $\rho = \|P_l - P_r\| / D_{\text{rim}}$ be the scale ratio of the bent-arm segment
+     $r$–$l$. Exact 28-variable / 31-variable concave-height LP diagnostics reveal two
+     directly competing curvature-moment constraints:
+     1. The **hub-fan arc condition at $r$** requires the forced macro gadgets
+        (`GlA`, `GlB`) to out-torque $l$ in the witness cone at $r$.
+     2. The **escape-blocking moments at $l \to C$ and $l \to s_l$** require the macro
+        gadgets to dominate $r$'s counter-torque $\kappa_r (C - l) \cdot (l - r)$, which
+        scales linearly in $\rho$ relative to the concave fold budget around $r$.
+   - Consequently, macroscopic true-scale separation ($\rho \gtrsim 10^{-2}$) is
+     *geometrically incompatible* with a single bent-arm hub lift: reducing $\rho$ below
+     the $\rho$-wall forces $\log_{10}(d_{\min}/D) \lesssim -12$ (achieved at $-12.37$ by
+     the decoupled 31v NS8 cap). Achieving true 1× drawability ($d_{\min}/D > 1/600$)
+     with $\min d_{\text{int}} = 4$ and $\theta_{\max} < 170^\circ$ therefore *requires*
+     switching to the 57v forced 3-cycle architecture, explaining the sharp two-point
+     "One Ring" Pareto frontier.
+
+3. **Multi-Wall `NS_{5k+3}` & `MW_{4k+3}` Force-Child Families (Round 5):**
+   - A single-collector NS8 gadget ($k = 1$) forces $\theta_{\max} \ge 165.000^\circ$.
+   - Generalizing NS8's single collector $y$ to $k$ wall vertices $(y_1, \dots, y_k)$
+     separating $k + 1$ non-stacked pockets yields two infinite zero-deg-3
+     ($\min d_{\text{int}} = 4$) pure-`edgeScore` families whose interior wall-angle
+     average drops as
+     $$\theta_{\text{avg}}(k) = 180^\circ - \frac{30^\circ k}{k + 1} \quad \Big(165.0^\circ,\; 160.0^\circ,\; 157.5^\circ,\; \dots \to 150.0^\circ\Big):$$
+     - **`NS_{5k+3}`** on a plain 3-rim triangle ($k=1$: NS8; $k=2$: NS13; $k=3$: NS18),
+       assembled around a 3-cycle using a **shared-$R_1$ (`r1_mid`) dual-splitter** layout
+       so two gadgets in a sector sit inside a $< 90^\circ$ cone at `r1_mid` and cannot
+       bulldoze one another.
+     - **`MW_{4k+3}`** on a strictly convex multi-gon rim ($k=3$: MW15), placing all
+       $k + 1$ pocket apices directly on the outer convex rim to eliminate the $R_1$
+       valley pinch altogether.
+
+4. **The `157.500°` Single-Layer $k$-Wall Lower Bound Theorem (Round 5):**
+   - Although the wall-average formula $180^\circ - 30^\circ k / (k+1)$ approaches
+     $150.000^\circ$ as $k \to \infty$, any **single-layer** $k$-wall gadget (where
+     outer wall vertex $y_0$ connects directly to core vertex $V$ and first pocket apex
+     $m_1$) contains the boundary corner triangle $(V, y_0, m_1)$ whose obtuse angle at
+     $y_0$ satisfies $\angle(V, y_0, m_1) = 90^\circ + \alpha_0$, locking the overall
+     single-layer $k$-wall floor tightly at **`157.500°`** for all $k \ge 3$!
+   - Our verified 27-rim $6 \times \text{MW15}$ champion (`120v / 211f`,
+     $\theta_{\max} = 157.7628^\circ$) comes within **$0.26^\circ$** of this exact
+     single-layer floor, narrowing the gap to the $140.25^\circ$ abstract benchmark
+     from $25.2^\circ$ (Round 4) down to $17.5^\circ$. Breaking below $157.500^\circ$
+     in a strictly convex cap requires a **multi-layer collector cascade** (inserting
+     secondary $q$-collector vertices beneath the outer wall triangles).
+
+5. **Pure `edgeScore` vs. Hub-Fan Trade-Off:**
+   - Forced 3-cycle caps (`50v` S7, `57v` S8/NS8/F8, `93v` NS13, `120v` MW15, `123v` NS18)
+     achieve **pure `edgeScore` UNSAT** (Mode A with *zero* vertex-fan witnesses),
+     unlocking both 1× zero-zoom drawability ($d_{\min}/D = 1/63.7$) and sub-$158^\circ$
+     strictly convex triangle angles ($\theta_{\max} = 157.76^\circ$).
    - Conversely, exploiting a **single hub-fan witness** at `r` eliminates the 3-cycle
-     overhead entirely, cutting 3-rim cap size from 50v to **28v** and closed 3D
-     polyhedron size from 192v to **104v**.
+     overhead entirely, cutting 3-rim cap size to **28v** (stacked) / **31v** (zero-deg-3)
+     and closed 3D polyhedron size via 2-cap lenses to **87v** (stacked) / **97v** (zero-deg-3).
