@@ -456,22 +456,26 @@ def check_cap_exact(cap: dict[str, Any]) -> dict[str, Any]:
                 if fold >= 0:
                     raise AssertionError(f"Non-concave interior edge {(u, v)}: fold={fold}")
 
-        # Global strict concavity: ALL F * (V - 3) face-vertex pairs!
+        # Global strict concavity: ALL F * (V - 3) face-vertex pairs via exact LCM integer math!
+        Lp = math.lcm(*(c.denominator for pt in P for c in pt))
+        Lz = math.lcm(*(z.denominator for z in z_lift))
+        px = [int(pt[0] * Lp) for pt in P]
+        py = [int(pt[1] * Lp) for pt in P]
+        pz = [int(z * Lz) for z in z_lift]
         pairs_checked = 0
         for fi, (a, b, c) in enumerate(faces):
-            pa, pb, pc = P[a], P[b], P[c]
-            za, zb, zc = z_lift[a], z_lift[b], z_lift[c]
-            d1 = sub2(pb, pa)
-            d2 = sub2(pc, pa)
-            D = det2(d1, d2)
+            ax, ay, az = px[a], py[a], pz[a]
+            ux, uy, uz = px[b] - ax, py[b] - ay, pz[b] - az
+            vx, vy, vz = px[c] - ax, py[c] - ay, pz[c] - az
+            nx = uy * vz - uz * vy
+            ny = uz * vx - ux * vz
+            nz = ux * vy - uy * vx  # strictly > 0 because face is CCW
+            assert nz > 0
+            rhs = nx * ax + ny * ay + nz * az
             for w in range(n):
                 if w == a or w == b or w == c:
                     continue
-                dw = sub2(P[w], pa)
-                lb = det2(dw, d2) / D
-                lc = det2(d1, dw) / D
-                zp = (Fraction(1) - lb - lc) * za + lb * zb + lc * zc
-                if not (z_lift[w] < zp):
+                if not (nx * px[w] + ny * py[w] + nz * pz[w] < rhs):
                     raise AssertionError(f"Global strict concavity violated at face {fi}, vertex {w}")
                 pairs_checked += 1
 
@@ -645,10 +649,11 @@ def check_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
     100% exact Fraction verification of a closed 3D strictly convex polyhedron:
       1. Closed orientable triangulated manifold (V - E + F = 2, zero boundary edges)
       2. ALL F * (V - 3) exact 3D strict half-space checks dot(n_f, p_v - p_a) < 0
-      3. Exact coordinate consistency between closed_3d_s1 and (top_cap, bot_cap)
+      3. Exact coordinate consistency between closed_3d_s1 / closed_3d_finite_z and (top_cap, bot_cap)
       4. Full exact cap concavity & curvature checks on both top_cap and bot_cap
     """
-    c3 = d["closed_3d_s1"]
+    is_finite_z_lens = "closed_3d_finite_z" in d
+    c3 = d["closed_3d_finite_z"] if is_finite_z_lens else d["closed_3d_s1"]
     pts3 = [(parse_frac(x), parse_frac(y), parse_frac(z)) for x, y, z in c3["pts3"]]
     faces3 = [tuple(int(i) for i in f) for f in c3["faces"]]
     V = len(pts3)
@@ -690,25 +695,27 @@ def check_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
     if F != len(top_cap["faces"]) + len(bot_cap["faces"]):
         raise AssertionError(f"Face mismatch: 3D F={F} != Ft + Fb")
 
-    # Exact 3D-to-cap vertex coordinate matching
+    # Exact 3D-to-cap vertex coordinate matching (honoring s_top / s_bot if present)
     pts3_set = set(pts3)
     top_Z = top_cap["Z"]
     bot_Z = bot_cap["Z"]
     assert top_Z is not None and bot_Z is not None
+    s_top = parse_frac(d.get("s_top", 1))
+    s_bot = parse_frac(d.get("s_bot", 1))
     for i in range(Vt):
-        p3 = (top_cap["P"][i][0], top_cap["P"][i][1], top_Z[i])
+        p3 = (top_cap["P"][i][0], top_cap["P"][i][1], s_top * top_Z[i])
         if p3 not in pts3_set:
-            raise AssertionError(f"top_cap vertex {i} missing from closed_3d_s1")
+            raise AssertionError(f"top_cap vertex {i} missing from closed 3D mesh")
     for i in range(Vb):
-        p3 = (bot_cap["P"][i][0], bot_cap["P"][i][1], -bot_Z[i])
+        p3 = (bot_cap["P"][i][0], bot_cap["P"][i][1], -s_bot * bot_Z[i])
         if p3 not in pts3_set:
-            raise AssertionError(f"bot_cap vertex {i} missing from closed_3d_s1")
+            raise AssertionError(f"bot_cap vertex {i} missing from closed 3D mesh")
 
     degs = [len(s) for s in adj3]
     tm = top_res["metrics"]
     bm = bot_res["metrics"]
 
-    metrics = {
+    metrics: dict[str, Any] = {
         "kind": "closed_polyhedron",
         "V": V,
         "E": E,
@@ -730,6 +737,24 @@ def check_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
         "max_p_denom_bits": max(tm["max_p_denom_bits"], bm["max_p_denom_bits"]),
         "max_z_denom_bits": max(tm["max_z_denom_bits"], bm["max_z_denom_bits"]),
     }
+    if is_finite_z_lens:
+        tmin_3d, tmax_3d = _angle_stats_3d_exact(pts3, faces3)
+        rim_pts = top_cap["P"][:n_rim]
+        diam_sq = max(
+            dot2(sub2(rim_pts[i], rim_pts[j]), sub2(rim_pts[i], rim_pts[j]))
+            for i in range(n_rim)
+            for j in range(i + 1, n_rim)
+        )
+        z_top_max = s_top * max(top_Z)
+        z_bot_max = s_bot * max(bot_Z)
+        h_total = z_top_max + z_bot_max
+        metrics["finite_z_certified"] = True
+        metrics["theta_min_deg"] = round(tmin_3d, 6)
+        metrics["theta_max_deg"] = round(tmax_3d, 6)
+        metrics["Z_top_over_D"] = float(f"{10.0 ** (frac_log10(z_top_max) - 0.5 * frac_log10(diam_sq)):.6e}")
+        metrics["Z_bot_over_D"] = float(f"{10.0 ** (frac_log10(z_bot_max) - 0.5 * frac_log10(diam_sq)):.6e}")
+        metrics["H_total_over_D"] = float(f"{10.0 ** (frac_log10(h_total) - 0.5 * frac_log10(diam_sq)):.6e}")
+        metrics["max_q3_denom_bits"] = max(c.denominator.bit_length() for pt in pts3 for c in pt)
 
     return {
         "metrics": metrics,
@@ -956,11 +981,13 @@ def _angle_stats_3d_exact(
 def check_finite_z_cap_exact(d: dict[str, Any]) -> dict[str, Any]:
     """
     100% exact Fraction verification of a finite-height 3D cap mounted on an
-    equilateral triangle (Q3_exact + barycentric_exact + h_normal_exact + faces).
+    equilateral triangle (Q3_exact + barycentric_exact/lambdas_exact + h_normal_exact/h_exact + faces).
     """
     Q3 = [tuple(parse_frac(c) for c in q) for q in d["Q3_exact"]]
-    bary = [tuple(parse_frac(c) for c in b) for b in d["barycentric_exact"]]
-    H = [parse_frac(h) for h in d["h_normal_exact"]]
+    bary_raw = d.get("barycentric_exact") or d["lambdas_exact"]
+    h_raw = d.get("h_normal_exact") or d["h_exact"]
+    bary = [tuple(parse_frac(c) for c in b) for b in bary_raw]
+    H = [parse_frac(h) for h in h_raw]
     faces = [tuple(int(i) for i in f) for f in d["faces"]]
     n = len(Q3)
     assert len(bary) == n and len(H) == n
@@ -2002,7 +2029,7 @@ def verify_file(
     rel = path.relative_to(repo_root).as_posix()
     group = "champions" if "champions" in path.parts else ("history" if "history" in path.parts else "other")
 
-    if "closed_3d_s1" in d:
+    if "closed_3d_s1" in d or "closed_3d_finite_z" in d:
         res3 = check_closed_3d_exact(d)
         entry: dict[str, Any] = {
             "id": path.stem,
@@ -2059,7 +2086,7 @@ def verify_file(
             entry["z3_verified"] = True
             entry["z3_cap0"] = z3_cap
         return entry
-    elif "Q3_exact" in d and "barycentric_exact" in d:
+    elif "Q3_exact" in d and ("barycentric_exact" in d or "lambdas_exact" in d):
         res_fz = check_finite_z_cap_exact(d)
         entry = {
             "id": path.stem,
