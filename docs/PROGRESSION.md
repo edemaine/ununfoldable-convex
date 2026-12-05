@@ -1,4 +1,4 @@
-# Research Progression Chronicle (Rounds 0–8)
+# Research Progression Chronicle (Rounds 0–9)
 
 This document chronicles the systematic reduction, de-singularization, and geometric
 improvement of verified counterexamples to Dürer's conjecture (strictly convex
@@ -143,7 +143,7 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
    $\theta_{\max} = 167.12^\circ$) and the first **zero-degree-3 closed 3D strictly convex
    counterexample** (`r3_polyhedron_220v_436f_167deg_zerodeg3.json`, $V = 220$, $F = 436$,
    $\min \deg = 4$, $\theta_{\max} = 167.13^\circ$, 94,612 exact 3D half-spaces $< 0$,
-   superseded in Round 7 by `r7_polyhedron_484v_964f_regtet_158deg.json` and in Round 8 by `polyhedron_868v_1732f_regtet_snsf34_154deg.json`).
+   superseded in Round 7 by `r7_polyhedron_484v_964f_regtet_158deg.json`, in Round 8 by `r8_polyhedron_868v_1732f_regtet_snsf34_154deg.json`, and in Round 9 by `polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.json`).
 
 ---
 
@@ -236,7 +236,7 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
    - Replacing all three 7v stacked pockets in the 28v bent-arm cap with 8v non-stacked
      NS8 gadgets and lifting the 23v macro cap and 8v core pocket $H$ via decoupled exact
      LPs produced [`r5_cap_31v_3rim_one_ring_zerodeg3.json`](../examples/history/r5_cap_31v_3rim_one_ring_zerodeg3.json)
-     (superseded in Round 6 by the polished [`cap_31v_3rim_one_ring_zerodeg3.json`](../examples/champions/cap_31v_3rim_one_ring_zerodeg3.json)):
+     (superseded in Round 6 by [`r6_cap_31v_3rim_one_ring_zerodeg3.json`](../examples/history/r6_cap_31v_3rim_one_ring_zerodeg3.json) and in Round 9 by the 30v zero-`w_H2` cap [`cap_30v_3rim_zerodeg3.json`](../examples/champions/cap_30v_3rim_zerodeg3.json)):
      **31 vertices / 57 faces**, **zero degree-3 vertices** ($\min d_{\text{int}} = 4$),
      $\theta_{\max} = 168.1641^\circ$, $\log_{10}(d_{\min}/D) = -12.37$ (+20.3 orders of
      magnitude better spread than the 28v stacked cap!), compact 48b/40b coordinates,
@@ -271,7 +271,7 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
 | :--- | :--- | ---: | ---: | ---: | :---: | ---: | ---: | ---: | ---: |
 | [`cap_54v_3rim_nosplitter_ns8_spread.json`](../examples/champions/cap_54v_3rim_nosplitter_ns8_spread.json) | **3-rim convex cap** (zero splitters, NS8) | **54** (3) | **103** | **4** | Mode A (pure) | $0.2640^\circ$ | $179.4493^\circ$ | $1/396.0$ ($-2.60$) | **10 / 24** |
 | [`cap_51v_6rim_nosplitter_barish7.json`](../examples/champions/cap_51v_6rim_nosplitter_barish7.json) | **6-rim convex cap** (zero splitters, Barish7) | **51** (6) | **94** | 3 | Mode A (pure) | $0.0549^\circ$ | $179.4237^\circ$ | $1/483.1$ ($-2.68$) | **11 / 30** |
-| [`cap_31v_3rim_one_ring_zerodeg3.json`](../examples/champions/cap_31v_3rim_one_ring_zerodeg3.json) | **3-rim convex cap** (R6 polish, $\kappa_r=3.96\times 10^7$) | **31** (3) | **57** | **4** | Mode B | $0.0000^\circ$ | **$168.0213^\circ$** | $4.48\times 10^{-13}$ ($-12.35$) | 47 / 47 |
+| [`r6_cap_31v_3rim_one_ring_zerodeg3.json`](../examples/history/r6_cap_31v_3rim_one_ring_zerodeg3.json) | **3-rim convex cap** (R6 polish, $\kappa_r=3.96\times 10^7$; superseded in R9 by 30v) | **31** (3) | **57** | **4** | Mode B | $0.0000^\circ$ | **$168.0213^\circ$** | $4.48\times 10^{-13}$ ($-12.35$) | 47 / 47 |
 | [`abstract_cap_42v_3rim_blind_deg4.json`](../examples/champions/abstract_cap_42v_3rim_blind_deg4.json) | *Abstract* 3-rim cap (100% blind, zero Barish pockets) | **42** (3) | **79** | **4** | Mode B | $0.7777^\circ$ | $174.9207^\circ$ | **$1/153.3$ ($-2.19$)** | 14 / — |
 | [`abstract_cap_22v_4rim_spread_deg4.json`](../examples/champions/abstract_cap_22v_4rim_spread_deg4.json) | *Abstract* 4-rim cap (spread champion, 7.5× wider than R2) | **22** (4) | **38** | **4** | Mode B | $0.0317^\circ$ | $179.6091^\circ$ | **$1/49.8$ ($-1.70$)** | 14 / — |
 | [`abstract_cap_55v_4rim_clamshell_spiral.json`](../examples/champions/abstract_cap_55v_4rim_clamshell_spiral.json) | *Abstract* 4-rim Clamshell Open-Spiral (flat-rim liftable, abstract peak weights) | 55 (4) | 104 | 3 | Mode B | **$1.0081^\circ$** | **$169.8937^\circ$** | $1/549.8$ ($-2.74$) | 14 / — |
@@ -292,8 +292,8 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
        inequalities strictly satisfied.
 2. **Polished `31v` Zero-Deg-3 Strictly Convex Champion:**
    - Re-optimizing the 31-vertex bent-arm NS8 cap produced
-     [`cap_31v_3rim_one_ring_zerodeg3.json`](../examples/champions/cap_31v_3rim_one_ring_zerodeg3.json)
-     (moving the Round 5 version to [`r5_cap_31v_3rim_one_ring_zerodeg3.json`](../examples/history/r5_cap_31v_3rim_one_ring_zerodeg3.json)):
+     [`r6_cap_31v_3rim_one_ring_zerodeg3.json`](../examples/history/r6_cap_31v_3rim_one_ring_zerodeg3.json)
+     (moving the Round 5 version to [`r5_cap_31v_3rim_one_ring_zerodeg3.json`](../examples/history/r5_cap_31v_3rim_one_ring_zerodeg3.json), and later superseded in Round 9 by [`cap_30v_3rim_zerodeg3.json`](../examples/champions/cap_30v_3rim_zerodeg3.json)):
      curvature dynamic range tightens by **$6.0\times$** (from $\kappa_{\max}/\kappa_{\min} = 2.36\times 10^8$
      down to **$3.96\times 10^7$**), $\theta_{\max}$ improves from $168.1641^\circ$ to
      **$168.0213^\circ$**, and vertex separation improves slightly to $d_{\min}/D = 4.48\times 10^{-13}$
@@ -326,8 +326,8 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [`r7_cap_57v_3rim_ns8_finite_z_certified.json`](../examples/history/r7_cap_57v_3rim_ns8_finite_z_certified.json) | Finite-Z 3-rim cap (R7; superseded in R8) | 57 | 109 | **4** | 5,886 | **$0.05326 = 1/18.78$** | $1/748.0$ | $0.53^\circ / 173.73^\circ$ | 3,093 it, 120.7s + 60/60 3D |
 | [`r7_polyhedron_220v_436f_regular_tet_finite_z_certified.json`](../examples/history/r7_polyhedron_220v_436f_regular_tet_finite_z_certified.json) | Finite-Z Closed 3D ($A_4$, R7; superseded in R8) | 220 | 436 | **4** | **94,612** | **$0.05326 = 1/18.78$** | $1/748.0$ | $0.53^\circ / 173.73^\circ$ | 4× congruent cap (120.7s) |
-| [`cap_57v_3rim_ns8_drawable_finite_z_certified.json`](../examples/champions/cap_57v_3rim_ns8_drawable_finite_z_certified.json) | Drawable Finite-Z cap | 57 | 109 | **4** | 5,886 | **$0.03850 = 1/25.97$** | **$1/472.7$** | $0.59^\circ / 173.75^\circ$ | 1,667 it, 79.1s + 60/60 3D |
-| [`polyhedron_220v_436f_drawable_tet_finite_z_certified.json`](../examples/champions/polyhedron_220v_436f_drawable_tet_finite_z_certified.json) | Drawable Finite-Z Closed 3D | 220 | 436 | **4** | **94,612** | **$0.03850 = 1/25.97$** | **$1/472.7$** | $0.59^\circ / 173.75^\circ$ | 4× congruent cap (79.1s) |
+| [`r7_cap_57v_3rim_ns8_drawable_finite_z_certified.json`](../examples/history/r7_cap_57v_3rim_ns8_drawable_finite_z_certified.json) | Drawable Finite-Z cap (R7; superseded in R9) | 57 | 109 | **4** | 5,886 | **$0.03850 = 1/25.97$** | **$1/472.7$** | $0.59^\circ / 173.75^\circ$ | 1,667 it, 79.1s + 60/60 3D |
+| [`r7_polyhedron_220v_436f_drawable_tet_finite_z_certified.json`](../examples/history/r7_polyhedron_220v_436f_drawable_tet_finite_z_certified.json) | Drawable Finite-Z Closed 3D (R7; superseded in R9) | 220 | 436 | **4** | **94,612** | **$0.03850 = 1/25.97$** | **$1/472.7$** | $0.59^\circ / 173.75^\circ$ | 4× congruent cap (79.1s) |
 
 ### Track 2 — Ultra-Spread Strictly Convex Champions ($\kappa = \kappa(Z)$, Global Exact `Fraction` Mode-A UNSAT)
 
@@ -367,8 +367,8 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
 
 | File | Type | $V$ | $F$ | $\min\deg$ | Exact 3D HS | Height Ratio | $d_{\min}/D$ | $\theta_{\min} / \theta_{\max}^{3\text{D}}$ | `mpmath.iv` Certification |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [`cap_57v_3rim_ns8_r8_finite_z_certified.json`](../examples/champions/cap_57v_3rim_ns8_r8_finite_z_certified.json) | Finite-Z 3-rim cap | 57 | 109 | **4** | 5,886 | **$Z_{\max}/D = 1/9.10$** | $1/546.7$ | $0.32^\circ / 177.19^\circ$ | 216b `iv` UNSAT + 60/60 3D |
-| [`polyhedron_220v_436f_regular_tet_r8_finite_z_certified.json`](../examples/champions/polyhedron_220v_436f_regular_tet_r8_finite_z_certified.json) | Finite-Z Closed 3D ($A_4$) | 220 | 436 | **4** | **94,612** | **$Z_{\max}/D = 1/9.10$** | $1/546.7$ | $0.32^\circ / 177.19^\circ$ | 4× congruent cap (93.3s) |
+| [`r8_cap_57v_3rim_ns8_finite_z_certified.json`](../examples/history/r8_cap_57v_3rim_ns8_finite_z_certified.json) | Finite-Z 3-rim cap (R8; superseded in R9) | 57 | 109 | **4** | 5,886 | **$Z_{\max}/D = 1/9.10$** | $1/546.7$ | $0.32^\circ / 177.19^\circ$ | 216b `iv` UNSAT + 60/60 3D |
+| [`r8_polyhedron_220v_436f_regular_tet_finite_z_certified.json`](../examples/history/r8_polyhedron_220v_436f_regular_tet_finite_z_certified.json) | Finite-Z Closed 3D ($A_4$, R8; superseded in R9) | 220 | 436 | **4** | **94,612** | **$Z_{\max}/D = 1/9.10$** | $1/546.7$ | $0.32^\circ / 177.19^\circ$ | 4× congruent cap (93.3s) |
 | [`polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.json`](../examples/champions/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.json) | Finite-Z Closed Lens | **97** | **190** | **4** | **17,860** | **$H_{\text{tot}}/D = 1/17,751$** | $-13.24$ | $0.00^\circ / 178.17^\circ$ | ALL 5 Z3 cases 216b `iv` UNSAT |
 | [`polyhedron_87v_170f_lens_r8_finite_z_certified.json`](../examples/champions/polyhedron_87v_170f_lens_r8_finite_z_certified.json) | Finite-Z Closed Lens | **87** | **170** | 3 | **14,280** | **$H_{\text{tot}}/D = 1.02\times 10^{-12}$** | $-34.05$ | $0.00^\circ / 179.997^\circ$ | ALL 5 Z3 cases 265b `iv` UNSAT |
 
@@ -376,7 +376,7 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
 
 | File | Type | $V$ ($n_{\text{rim}}$) | $F$ | $\min\deg$ | Exact 3D HS / Concavity | $\theta_{\max}$ | $\log_{10}(d_{\min}/D)$ | Exact Z3 UNSAT |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [`polyhedron_868v_1732f_regtet_snsf34_154deg.json`](../examples/champions/polyhedron_868v_1732f_regtet_snsf34_154deg.json) | Closed 3D ($4\times\text{SNSF34}$ RegTet) | 868 (3) | 1,732 | **4** | **1,498,180 HS** | **$154.5560^\circ$** | $-12.88$ | Pure `edgeScore` UNSAT |
+| [`r8_polyhedron_868v_1732f_regtet_snsf34_154deg.json`](../examples/history/r8_polyhedron_868v_1732f_regtet_snsf34_154deg.json) | Closed 3D ($4\times\text{SNSF34}$ RegTet, R8; superseded in R9) | 868 (3) | 1,732 | **4** | **1,498,180 HS** | **$154.5560^\circ$** | $-12.88$ | Pure `edgeScore` UNSAT |
 | [`cap_480v_99rim_6xmwf63_k15d6_151deg.json`](../examples/champions/cap_480v_99rim_6xmwf63_k15d6_151deg.json) | 99-rim cap ($6\times\text{MWF63}$, $k=15, d=6$) | 480 (99) | 859 | **4** | **409,743 conc.** | **$151.9502^\circ$** | $-27.16$ | Pure `edgeScore` UNSAT (811.7s) |
 | [`r8_cap_420v_87rim_6xmwf55_k13d5_152deg.json`](../examples/history/r8_cap_420v_87rim_6xmwf55_k13d5_152deg.json) | 87-rim cap ($6\times\text{MWF55}$, $k=13, d=5$) | 420 (87) | 751 | **4** | 313,167 conc. | $152.2706^\circ$ | $-23.11$ | Pure `edgeScore` UNSAT |
 | [`r8_cap_360v_75rim_6xmwf47_k11d4_152deg.json`](../examples/history/r8_cap_360v_75rim_6xmwf47_k11d4_152deg.json) | 75-rim cap ($6\times\text{MWF47}$, $k=11, d=4$) | 360 (75) | 643 | **4** | 229,551 conc. | $152.6722^\circ$ | $-19.77$ | Pure `edgeScore` UNSAT |
@@ -395,10 +395,41 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
 
 ---
 
+## Round 9: Zero-Deg-3 `30v/94v/112v` Records, Physical-3D `1/5.27` (`2.003×` Vol) & Hand-Holdable `1/8.33` Counterexamples, `151.848°` Closed 3D `SNSF-Q86`, & Exact `150.000°` Obstructions
+
+### Track 1 — Zero-Deg-3 Vertex-Count Records (`30v` Cap, `94v` Closed Lens, `112v` True Regular Tetrahedron)
+
+| File | Type | $V$ | $E$ | $F$ | $\min\deg$ | Exact HS / Concavity | $\theta_{\max}$ | Exact Z3 UNSAT + 300-dps 3D |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| [`cap_30v_3rim_zerodeg3.json`](../examples/champions/cap_30v_3rim_zerodeg3.json) | 3-rim convex cap (zero-`w_H2` mirrored-NS8) | **30** | 84 | **55** | **4** | 1,485 conc. | $179.5000^\circ$ | Mode B (`2.63s`) & Mode C (`4.12s`) UNSAT |
+| [`polyhedron_94v_184f_zerodeg3.json`](../examples/champions/polyhedron_94v_184f_zerodeg3.json) | Closed 3D lens (`30v` + `67v`) | **94** | 276 | **184** | **4** | **16,744 HS** | $179.7856^\circ$ | ALL 5 Dual-Tree Z3 UNSAT + 60/60 300-dps |
+| [`polyhedron_112v_220f_regtet_zerodeg3.json`](../examples/champions/polyhedron_112v_220f_regtet_zerodeg3.json) | Closed 3D True Regular Tet ($4\times 30\text{v}$) | **112** | 330 | **220** | **4** | **23,980 HS** | $179.5000^\circ$ | 4× congruent Mode B/C UNSAT + 60/60 300-dps |
+
+### Track 2 — Physical-3D "Hand-Holdable" One Ring & `Z_max/D = 1/5.27` (`2.003×` Vol) Domed Tetrahedron (`verify_r9_physical.py`)
+
+| File | Type | $V$ | $F$ | $\min\deg$ | Vol / Flat Tet | $Z_{\max}/D$ | $d_{\min}/D$ | $\theta_{\min} / \theta_{\max}^{3\text{D}}$ | 216-bit `mpmath.iv` + 80-dps |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| [`polyhedron_220v_436f_ns8_r9_tall_domed_certified.json`](../examples/champions/polyhedron_220v_436f_ns8_r9_tall_domed_certified.json) | Tallest Domed Closed 3D ($A_4$, 1:1 STL) | 220 | 436 | **4** | **$2.0035\times$** | **$1/5.27$** ($\Theta=31.7^\circ$) | $1/2174$ | $0.16^\circ / 178.61^\circ$ | 2,400e + 291f, 82.1s + 60/60 3D |
+| [`cap_57v_ns8_r9_tall_domed_certified.json`](../examples/champions/cap_57v_ns8_r9_tall_domed_certified.json) | Tallest Domed 57v Cap (+ hairline SVG) | 57 | 109 | **4** | — | **$1/5.27$** | $1/2174$ | $0.16^\circ / 178.61^\circ$ | 216b `iv` UNSAT + 60/60 3D |
+| [`polyhedron_220v_436f_ns8_r9_physical_zm12_certified.json`](../examples/champions/polyhedron_220v_436f_ns8_r9_physical_zm12_certified.json) | Hand-Holdable Physical 3D ($A_4$, 1:1 STL) | 220 | 436 | **4** | **$1.6133\times$** | **$1/8.33$** ($\Theta=13.0^\circ$) | **$1/293.4$** | **$1.06^\circ / 174.56^\circ$** | 3,644e + 12f, 145s + 60/60 3D |
+| [`cap_57v_ns8_r9_physical_zm12_certified.json`](../examples/champions/cap_57v_ns8_r9_physical_zm12_certified.json) | Hand-Holdable 57v Cap (+ hairline SVG) | 57 | 109 | **4** | — | **$1/8.33$** | **$1/293.4$** | **$1.06^\circ / 174.56^\circ$** | 216b `iv` UNSAT + 60/60 3D |
+| [`polyhedron_220v_436f_f8_r9_physical_certified.json`](../examples/champions/polyhedron_220v_436f_f8_r9_physical_certified.json) | Fat-Angle Pure Edge-Only 3D (0 fans, 1:1 STL) | 220 | 436 | 3 | **$1.3957\times$** | **$1/13.52$** ($\Theta=5.65^\circ$) | **$1/425.1$** | **$2.17^\circ / 174.83^\circ$** | 1,323e + **0f**, **43.0s** + 60/60 3D |
+| [`cap_57v_f8_r9_physical_certified.json`](../examples/champions/cap_57v_f8_r9_physical_certified.json) | Fat-Angle Pure Edge-Only 57v Cap (+ hairline SVG) | 57 | 109 | 3 | — | **$1/13.52$** | **$1/425.1$** | **$2.17^\circ / 174.83^\circ$** | 216b `iv` UNSAT (**0 fans**) |
+
+### Track 3 — `151.848°` Closed 3D Regular Tetrahedron (`SNSF-Q_{5k+6}`) Ladder
+
+| File | Gadget | $V$ | $E$ | $F$ | Cap $V / F$ | Exact 3D Half-Spaces | $\theta_{\max}^{\text{flat}}$ | $\theta_{\max}^{3\text{D}}$ |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [`polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.json`](../examples/champions/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.json) | **`SNSF-Q86`** ($k=16, d=6, n_s=3$) | **2,116** | 6,342 | **4,228** | 531 / 1,057 | **8,933,764** | **$151.8474^\circ$** | **$151.8485^\circ$** |
+| [`r9_polyhedron_1636v_3268f_regtet_snsfq66_k12d4_152deg.json`](../examples/history/r9_polyhedron_1636v_3268f_regtet_snsfq66_k12d4_152deg.json) | `SNSF-Q66` ($k=12, d=4, n_s=2$) | 1,636 | 4,902 | 3,268 | 411 / 817 | 5,336,644 | $152.4109^\circ$ | $152.4119^\circ$ |
+| [`polyhedron_1156v_2308f_regtet_snsfq46_k8d2_153deg.json`](../examples/champions/polyhedron_1156v_2308f_regtet_snsfq46_k8d2_153deg.json) | `SNSF-Q46` ($k=8, d=2, n_s=1$) | 1,156 | 3,462 | 2,308 | 291 / 577 | 2,661,124 | $153.6031^\circ$ | **$153.6047^\circ$** |
+
+---
+
 ## Key Minimality & Obstruction Theorems
 
 Several sharp structural boundaries emerged from exhaustive search, exact convex LP
-diagnostics, and Z3 verification across Rounds 1–8:
+diagnostics, and Z3 verification across Rounds 1–9:
 
 1. **Tightness of the 28-Vertex Single Bent-Arm Hub Family (Round 4):**
    - Every pocket tip in `cap_28v_3rim_stacked.json` is load-bearing: deleting any single
@@ -558,8 +589,8 @@ diagnostics, and Z3 verification across Rounds 1–8:
       which balances both constraints simultaneously at $k = 6, d = 1$ (`SNSF34`, 34 interior
       vertices, 69 faces) at **$180^\circ - 180^\circ/7 = 154.2857^\circ$** — achieved within
       $0.27^\circ$ by our verified closed 3D record
-      [`polyhedron_868v_1732f_regtet_snsf34_154deg.json`](../examples/champions/polyhedron_868v_1732f_regtet_snsf34_154deg.json)
-      ($\theta_{\max}^{3\text{D}} = 154.5560^\circ$, 1,498,180 exact 3D half-spaces $< 0$).
+      [`r8_polyhedron_868v_1732f_regtet_snsf34_154deg.json`](../examples/history/r8_polyhedron_868v_1732f_regtet_snsf34_154deg.json)
+      ($\theta_{\max}^{3\text{D}} = 154.5560^\circ$, 1,498,180 exact 3D half-spaces $< 0$, superseded in Round 9 by 2-tier `SNSF-Q86` at $151.8485^\circ$).
 
 13. **The `150.000°` Thales Disk + Polygon Angle-Sum Theorem & Maxwell Needle Escape Obstruction (Round 8):**
     - **Thales Disk + Polygon Angle-Sum Theorem (`150.000°` Barrier):** In any pure-`edgeScore`
@@ -608,3 +639,29 @@ diagnostics, and Z3 verification across Rounds 1–8:
       $364\text{v} / 724\text{f}, \min\deg = 4, \theta_{\max}^{3\text{D}} = 164.5905^\circ, Z_{\max}/D = 1/51.70$)
       alongside 1× printable `220v` One Ring flagships at $169.38^\circ$ ($Z/D = 1/29.86, d/D = 1/660$)
       and $167.84^\circ$ ($Z/D = 1/48.93$).
+
+16. **Mirrored-`NS8` Zero-`w_H2` Hub & Two-Subcap Necessity Theorem (Round 9):**
+    - **Mirrored-`NS8` Zero-`w_H2` Hub (`30v / 94v / 112v`):** In Round 5's `31v` zero-deg-3 bent-arm cap, helper vertex `w_H2` was needed to insulate the core pocket `H` from the macro edge `(r, B)`. Reflecting `NS8` (`NS8_FACES_M`) and embedding it directly inside the CW triangle `(B, l, r)` eliminates `w_H2` completely while keeping $\min d_{\text{int}} = 4$ everywhere — cutting the zero-deg-3 3-rim cap to **30v / 55f** ([`cap_30v_3rim_zerodeg3.json`](../examples/champions/cap_30v_3rim_zerodeg3.json)), the asymmetric 2-cap lens to **94v / 184f** ([`polyhedron_94v_184f_zerodeg3.json`](../examples/champions/polyhedron_94v_184f_zerodeg3.json)), and the $T_d$-symmetric true regular tetrahedron to **112v / 220f** ([`polyhedron_112v_220f_regtet_zerodeg3.json`](../examples/champions/polyhedron_112v_220f_regtet_zerodeg3.json)).
+    - **Two-Subcap Necessity Theorem (Lens Minimality):** In any 2-cap lens assembly $C_+ \cup C_-$ over a 3-rim equator $(A, B, C)$, killing all three 2-piece rim-edge splits $(AB, BC, CA)$ of $C_-$ requires at least **two** full 1-piece-UNSAT sub-caps $(K_1, K_2)$ inside $C_-$ in addition to the top cap $C_+$ and a third sector blocker $T_3$ (one sub-cap alone always leaves an unblocked 2-piece split passing through the complement). Consequently, any 2-cap lens built from a $V_{\text{cap}}$-vertex minimal cap obeys the sharp scaling $V_{\text{lens}} \approx 3 V_{\text{cap}} + 4$ (achieved at $28 \to 87\text{v}$ and $30 \to 94\text{v}$).
+
+17. **Finite-Height Angular Budget Law ($G < A - K_3 - 120^\circ$) & Correlated Base-Edge Crossing Lemma (Round 9):**
+    - **Finite-Height Angular Budget Law:** On a macroscopic finite-height $C_3$-symmetric 57v cap with core vertex defect $K_3 > 0$, interior core-cycle angle $A = \angle_{3\text{D}}(v_4, v_3, r_0)$, wing offset $B$, and gadget angular width $G$, exact 3D unfolding overlap across the core-cycle edge $(4 \to 3)$ requires $A + B > 210^\circ$, while exact overlap along the rim-exit edge $(3 \to 0)$ with finite-angle cotangent weight $w_9 = dx_9 + dp_9 \cot(K_3) > 0$ requires $B + G < 90^\circ - K_3$. Combining both inequalities gives the exact finite-height geometric budget
+      $$G < A - K_3 - 120^\circ.$$
+      As $Z_{\max}/D$ rises, $K_3$ grows and eats directly into the allowed gadget width $G$ — simultaneously explaining why macroscopic domes push $\theta_{\min}$ down at extreme height ($1/5.27$) and enabling **conformal/isometric 3D wing counter-rotation** that pushes certified height all the way to **$Z_{\max}/D = 1/5.27$** (**$2.0035\times$** flat tet volume, $\Theta_{\text{cap}} = 31.73^\circ$) and creates the hand-holdable champion at **$Z_{\max}/D = 1/8.33, d_{\min}/D = 1/293.4, \theta_{\min} = 1.065^\circ$**!
+    - **Correlated Base-Edge Crossing Lemma ([`verify/verify_r9_physical.py`](../verify/verify_r9_physical.py)):** Coupling exact reference unfolding $U_0$ with correlated base-edge crossing bounds and extended uncut-path face-overlap checks in 216-bit outward-rounded `mpmath.iv` eliminates conservative worst-case summation looseness across sibling subtrees, enabling single-iteration (`1 iter`) 216-bit `mpmath.iv` certification of all three Round 9 physical-3D champions (`1/5.27`, `1/8.33`, and pure edge-only `0`-fan `1/13.52`).
+
+18. **2-Tier Multi-Apex `SNSF-Q_{5k+6}` Family — Breaking Round 8's `154.286°` Closed-3D Ceiling Down to `151.848°` (Round 9):**
+    - Round 8's 1-tier `SNSF_{5k+4}` was locked at $154.286^\circ$ because all left-half wall peaks connected directly to $R_2$. Adding horizontal edges $(T_j, T_{j+1})$ breaks the pigeonhole trap via cross-valley bypasses.
+    - **`SNSF-Q_{5k+6}`** preserves **zero** horizontal edges $(T_j, T_{j+1})$ and inserts two interior 2nd-tier collector apices $(Q_L, Q_R)$ inside the plain equilateral 3-rim triangle $[R_1, R_2, V]$ ($R_2$ at $\gamma_{\text{out}} = 33^\circ$ collects outer valleys $0,\dots,n_s-1$; $Q_L$ at $\gamma_{\text{in}} = 14^\circ$ collects inner valleys $n_s,\dots,m-1$, symmetrically $Q_R, R_1$), paired with an asymmetric outer chevron ($D_{\text{out},R_1} = 7400 > D_{\text{out},R_2} = 5200$).
+    - Every non-pocket triangle stays $< 147^\circ$ for **all** even $k$, unlocking the full $180^\circ - \frac{30^\circ k}{k+1} \to 150.000^\circ$ floor directly on a zero-shear $T_d$-symmetric closed 3D regular tetrahedron — reaching **$\theta_{\max}^{3\text{D}} = 151.8485^\circ$** ($\theta_{\max}^{\text{flat}} = 151.8474^\circ$) on [`polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.json`](../examples/champions/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.json) (`2,116v / 4,228f`, **8,933,764** exact 3D half-spaces $< 0$), surpassing even Round 8's 99-rim open cap record (`151.9502°`)!
+
+19. **Exact 3D Finite-Curvature Pocket-Wall Theorem (Escape Hatch 1 Obstruction, Round 9):**
+    - On **any** strictly convex 3D polyhedral surface at arbitrary finite positive angle defects $K_a, K_b, K_m > 0$, exact 3D unfolding overlap of a weight-independent 3-vertex pocket $(A, L, R, a, b, m)$ requires $\phi_L < 90^\circ + K_m/2$ and $\phi_R + K_b < 90^\circ - K_m/2$. Summing cancels $\pm K_m/2$ identically and gives
+      $$\angle_{3\text{D}}(a, m, b) > 180^\circ - \angle_{3\text{D}}(a, A, b) + K_b.$$
+    - Together with 3D Gauss–Bonnet along any $k$-valley wall, this proves that macroscopic 3D positive curvature **strictly raises** the pocket-wall angle floor above $150.000^\circ$ (ruling out finite-$Z$ angle shrinkage as an escape hatch below $150^\circ$).
+
+20. **Anti-Delaunay Stokes Curvature-Amplification Theorem (Escape Hatch 2 Obstruction, Round 9):**
+    - Any `< 90°` blocking barrier edge $(u, v)$ satisfies $\angle u m v + \angle u t v > 180^\circ$ (strictly **anti-Delaunay**), forcing an outward radial slope amplification factor $\lambda = |\nabla Z_{\text{ext}}| / |\nabla Z_{\text{int}}| > 1$ across the wall $\Gamma$ in any strictly concave height lift $Z$.
+    - Applying Stokes'/Green's theorem to $\kappa_v = \mathrm{Area}(\partial Z(v))$ in the gradient plane yields, **independently of gradual cascade shells ($L = 1, 2, 3$) or multi-spike rings ($r = 3, 4$)**:
+      $$\frac{\sum_{c \in \text{core}} \kappa_c}{\sum_{w \in \text{wall}} \kappa_w} \le \frac{1}{\lambda^2 - 1} < 1.$$
+    - Quantitatively, single walls cap at $\le 0.360\times$, $L=1$ cascade at $0.380\times$, 3-/4-spike rings at $0.254\times / 0.241\times$, `SYM20` (`140.25°`) at $\le 5.10 \times 10^{-4}\times$ ($\kappa_{\text{wall}}/\kappa_m \ge 1,960\times$), and `GRID17` (`113.31°`) at $\le 2.35 \times 10^{-7}\times$, vs. $> 2,000\times$ required by Z3 Force-Child — a **6–10 order-of-magnitude impossibility gap** corroborated by `0 / 63` Mode A + multi-child Mode B Z3 UNSAT hits across clean `< 150°` strictly concave $C_3$–$C_6$ twisted domes.

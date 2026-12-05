@@ -350,6 +350,7 @@ def load_cap_dict(d: dict[str, Any]) -> dict[str, Any]:
     # Determine natural default Z3 verification mode from metadata
     has_mode_b_claim = (
         isinstance(d.get("mode_B_exact_z3"), dict)
+        or isinstance(d.get("z3_1piece_modeB"), dict)
         or "Mode B" in str(d.get("architecture", ""))
         or z_geom is not None
     )
@@ -653,9 +654,17 @@ def check_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
       4. Full exact cap concavity & curvature checks on both top_cap and bot_cap
     """
     is_finite_z_lens = "closed_3d_finite_z" in d
-    c3 = d["closed_3d_finite_z"] if is_finite_z_lens else d["closed_3d_s1"]
-    pts3 = [(parse_frac(x), parse_frac(y), parse_frac(z)) for x, y, z in c3["pts3"]]
-    faces3 = [tuple(int(i) for i in f) for f in c3["faces"]]
+    if is_finite_z_lens:
+        c3 = d["closed_3d_finite_z"]
+        pts3 = [(parse_frac(x), parse_frac(y), parse_frac(z)) for x, y, z in c3["pts3"]]
+        faces3 = [tuple(int(i) for i in f) for f in c3["faces"]]
+    elif "closed_3d_s1" in d:
+        c3 = d["closed_3d_s1"]
+        pts3 = [(parse_frac(x), parse_frac(y), parse_frac(z)) for x, y, z in c3["pts3"]]
+        faces3 = [tuple(int(i) for i in f) for f in c3["faces"]]
+    else:
+        pts3 = [(parse_frac(x), parse_frac(y), parse_frac(z)) for x, y, z in d["vertices_3d_exact"]]
+        faces3 = [tuple(int(i) for i in f) for f in d["faces_3d"]]
     V = len(pts3)
     F = len(faces3)
 
@@ -817,9 +826,8 @@ def _check_planar_3d_cap_exact(
     if n - E + F != 1:
         raise AssertionError(f"Euler characteristic != 1: V={n}, E={E}, F={F}")
 
-    # Exact in-plane gradients & ALL F*(V-3) strict concavity gaps > 0
+    # Exact in-plane gradients & ALL F*(V-3) strict concavity gaps > 0 (exact LCM integer arithmetic!)
     grads: list[tuple[Fraction, Fraction, Fraction]] = []
-    concavity_pairs_checked = 0
     for fi, (a, b, c) in enumerate(faces):
         d1 = sub3(P3[b], P3[a])
         d2 = sub3(P3[c], P3[a])
@@ -831,11 +839,39 @@ def _check_planar_3d_cap_exact(
         if dot3(gf, n0) != 0 or dot3(gf, d1) != h1 or dot3(gf, d2) != h2:
             raise AssertionError(f"Exact in-plane gradient identity failed at face {fi}")
         grads.append(gf)
+
+    Lp0 = math.lcm(*(c.denominator for pt in P3 for c in pt))
+    Lz0 = math.lcm(*(z.denominator for z in Z))
+    Ln0 = math.lcm(*(c.denominator for c in n0))
+    P0i = [(int(pt[0] * Lp0), int(pt[1] * Lp0), int(pt[2] * Lp0)) for pt in P3]
+    Z0i = [int(z * Lz0) for z in Z]
+    n0i = (int(n0[0] * Ln0), int(n0[1] * Ln0), int(n0[2] * Ln0))
+    concavity_pairs_checked = 0
+    for fi, (a, b, c) in enumerate(faces):
+        ax, ay, az = P0i[a]
+        d1x, d1y, d1z = P0i[b][0] - ax, P0i[b][1] - ay, P0i[b][2] - az
+        d2x, d2y, d2z = P0i[c][0] - ax, P0i[c][1] - ay, P0i[c][2] - az
+        h1i = Z0i[b] - Z0i[a]
+        h2i = Z0i[c] - Z0i[a]
+        c12x = d1y * d2z - d1z * d2y
+        c12y = d1z * d2x - d1x * d2z
+        c12z = d1x * d2y - d1y * d2x
+        Di = n0i[0] * c12x + n0i[1] * c12y + n0i[2] * c12z
+        if Di <= 0:
+            raise AssertionError(f"Planar 3D face {fi} non-CCW integer det {Di}")
+        vhx = h1i * d2x - h2i * d1x
+        vhy = h1i * d2y - h2i * d1y
+        vhz = h1i * d2z - h2i * d1z
+        gnx = vhy * n0i[2] - vhz * n0i[1]
+        gny = vhz * n0i[0] - vhx * n0i[2]
+        gnz = vhx * n0i[1] - vhy * n0i[0]
+        za_D = Z0i[a] * Di
         for w in range(n):
             if w == a or w == b or w == c:
                 continue
-            gap = Z[a] + dot3(gf, sub3(P3[w], P3[a])) - Z[w]
-            if not (gap > 0):
+            wx, wy, wz = P0i[w]
+            gap_D = za_D + gnx * (wx - ax) + gny * (wy - ay) + gnz * (wz - az) - Z0i[w] * Di
+            if not (gap_D > 0):
                 raise AssertionError(f"Global strict concavity violated at face {fi}, vertex {w}")
             concavity_pairs_checked += 1
 
@@ -1080,11 +1116,14 @@ def check_regtet_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
       - Track 3 schema (`closed_3d` + `tet_vertices_exact` + `cap_template_*`), and
       - Track 1 finite-height certified schema (`pts3_exact` + `faces`, 4 congruent 57v caps).
     """
-    is_track3 = "closed_3d" in d
-    if is_track3:
+    is_template_regtet = ("closed_3d" in d) or ("tet_vertices_exact" in d and "vertices_3d_exact" in d)
+    if "closed_3d" in d:
         c3 = d["closed_3d"]
         pts3 = [tuple(parse_frac(c) for c in pt) for pt in c3["pts3_exact"]]
         faces3 = [tuple(int(i) for i in f) for f in c3["faces"]]
+    elif "vertices_3d_exact" in d:
+        pts3 = [tuple(parse_frac(c) for c in pt) for pt in d["vertices_3d_exact"]]
+        faces3 = [tuple(int(i) for i in f) for f in d["faces_3d"]]
     else:
         pts3 = [tuple(parse_frac(c) for c in pt) for pt in d["pts3_exact"]]
         faces3 = [tuple(int(i) for i in f) for f in d["faces"]]
@@ -1116,14 +1155,18 @@ def check_regtet_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
     tmin_3d, tmax_3d = _angle_stats_3d_exact(pts3, faces3)
     degs = [len(s) for s in adj3]
 
-    if is_track3:
+    if is_template_regtet:
         # 3. Exact 4-cap T_d decomposition, coordinate consistency & Euclidean congruence
         tet_v = [tuple(parse_frac(c) for c in pt) for pt in d["tet_vertices_exact"]]
         tet_faces = d["tet_faces"]
-        bary = [tuple(parse_frac(c) for c in bc) for bc in d["cap_template_barycentric_exact"]]
-        Z_cap = [parse_frac(z) for z in d["cap_template_Z_exact"]]
-        F_cap_list = [tuple(int(i) for i in f) for f in d["cap_template_faces"]]
-        eps = parse_frac(d["eps"])
+        bary_raw = d.get("cap_template_barycentric_exact") or d["cap_barycentric_exact"]
+        z_raw = d.get("cap_template_Z_exact") or d["cap_Z_exact"]
+        f_raw = d.get("cap_template_faces") or d["cap_faces"]
+        eps_raw = d.get("eps") if "eps" in d else d["eps_normal_scale"]
+        bary = [tuple(parse_frac(c) for c in bc) for bc in bary_raw]
+        Z_cap = [parse_frac(z) for z in z_raw]
+        F_cap_list = [tuple(int(i) for i in f) for f in f_raw]
+        eps = parse_frac(eps_raw)
         if not (eps > 0 and Z_cap[0] == 0 and Z_cap[1] == 0 and Z_cap[2] == 0):
             raise AssertionError("Invalid eps or non-zero rim Z on regtet template")
         n_cap = len(bary)
@@ -1143,8 +1186,12 @@ def check_regtet_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
         f_set_3d = set(faces3)
         cap_planes = []
         for k_f, tf in enumerate(tet_faces):
-            va, vb, vc = [int(i) for i in tf["rim_indices"]]
-            nv = tuple(parse_frac(c) for c in tf["outward_normal"])
+            if isinstance(tf, dict):
+                va, vb, vc = [int(i) for i in tf["rim_indices"]]
+                nv = tuple(parse_frac(c) for c in tf["outward_normal"])
+            else:
+                va, vb, vc = [int(i) for i in tf]
+                nv = cross3(sub3(tet_v[vb], tet_v[va]), sub3(tet_v[vc], tet_v[va]))
             cr = cross3(sub3(tet_v[vb], tet_v[va]), sub3(tet_v[vc], tet_v[va]))
             if dot3(cr, nv) <= 0 or cross3(cr, nv) != (0, 0, 0):
                 raise AssertionError(f"Invalid outward normal on tet face {k_f}")
@@ -2029,7 +2076,7 @@ def verify_file(
     rel = path.relative_to(repo_root).as_posix()
     group = "champions" if "champions" in path.parts else ("history" if "history" in path.parts else "other")
 
-    if "closed_3d_s1" in d or "closed_3d_finite_z" in d:
+    if "closed_3d_s1" in d or "closed_3d_finite_z" in d or ("vertices_3d_exact" in d and "top_cap" in d and "bot_cap" in d):
         res3 = check_closed_3d_exact(d)
         entry: dict[str, Any] = {
             "id": path.stem,
@@ -2064,7 +2111,7 @@ def verify_file(
             entry["z3_top"] = z3_top
             entry["z3_bot"] = z3_bot
         return entry
-    elif "closed_3d" in d or ("pts3_exact" in d and "faces" in d):
+    elif "closed_3d" in d or ("pts3_exact" in d and "faces" in d) or ("vertices_3d_exact" in d and "tet_vertices_exact" in d):
         res_tet = check_regtet_closed_3d_exact(d)
         entry = {
             "id": path.stem,

@@ -10,11 +10,11 @@ Render publication-grade PNG + SVG figures for the Dürer counterexamples repo:
          single bent-arm hub mechanism (r, l, w_H2, 7v gadget H) and Mode-A
          hub-fan witness faces f1=(r,B,A) and f2=(r,l,H_A1).
   2. figures/progression_pareto.{png,svg}
-     Clean 2x2 multi-panel chart showing verified progress across Rounds 0-8:
-       (a) Closed 3D Polyhedron Vertices V (276 -> 87, 97v d>=4) + R8 Finite-Z 1/9.10 & Certified Lenses
-       (b) Strictly Convex 3-Rim Cap Vertices V (71 -> 28, 31v d>=4, 54v zero-splitter)
-       (c) Strictly Convex Max Angle theta_max (Caps 180 -> 151.95 deg; Closed 3D -> 154.56 deg; Finite-Z -> 164.59 deg)
-       (d) True-Scale Drawability log10(d_min / D) (-34.82 -> -1.78 = 1/60.5) & R8 Finite-Z Z_max/D = 1/9.10
+     Clean 2x2 multi-panel chart showing verified progress across Rounds 0-9:
+       (a) Closed 3D Polyhedron Vertices V (276 -> 87; d>=4: 220 -> 94, RegTet 112v) + R9 Finite-Z 1/5.27 (2.00x vol) & 1/8.33
+       (b) Strictly Convex 3-Rim Cap Vertices V (71 -> 28; d>=4: 57 -> 30 zero-w_H2 mirrored-NS8)
+       (c) Strictly Convex Max Angle theta_max (Closed 3D & Cap -> 151.85 deg SNSF-Q86; Proved 150.00 deg Obstructions)
+       (d) True-Scale Drawability log10(d_min / D) (-34.82 -> -1.78 = 1/60.5) & R9 Hand-Holdable Finite-Z (1/8.33, d/D=1/293, 1.07 deg)
 """
 
 from __future__ import annotations
@@ -332,82 +332,83 @@ def render_progression_pareto() -> None:
     c_slate = "#475569"
     c_emerald = "#059669"
 
-    # ---- (a) Closed 3D Polyhedron Vertices V + R8 Finite-Height Breakthroughs ----
+    # ---- (a) Closed 3D Polyhedron Vertices V + R9 Physical-3D Finite-Z Breakthroughs ----
     ax = axes[0, 0]
     labels_a = [
         "Barish\n(2026)",
         "R2\nTet",
-        "R3\nTet",
         "R3\nLens",
-        "R4\nLens",
+        "R9 RegTet\n(d>=4)",
         "R4\nTet",
         "R8 Cert\n(d>=4)",
+        "R9 Lens\n(d>=4)",
         "R8 Cert\nLens",
     ]
     vals_a = [
         276,
         by_id["r2_polyhedron_196v_388f"]["V"],
-        by_id["r3_polyhedron_192v_380f"]["V"],
         by_id["r3_polyhedron_156v_308f_lens"]["V"],
-        by_id["r4_polyhedron_153v_302f_lens"]["V"],
+        by_id["polyhedron_112v_220f_regtet_zerodeg3"]["V"],
         by_id["r4_polyhedron_104v_204f_tet"]["V"],
         by_id["polyhedron_97v_190f_zerodeg3_r8_finite_z_certified"]["V"],
+        by_id["polyhedron_94v_184f_zerodeg3"]["V"],
         by_id["polyhedron_87v_170f_lens_r8_finite_z_certified"]["V"],
     ]
     xs_a = np.arange(len(labels_a))
-    colors_a = [c_slate, "#64748b", "#3b82f6", "#0ea5e9", "#0284c7", "#6366f1", c_teal, c_red]
+    colors_a = [c_slate, "#64748b", "#0ea5e9", "#0d9488", "#6366f1", c_teal, c_emerald, c_red]
     bars = ax.bar(xs_a, vals_a, width=0.58, color=colors_a, edgecolor="#0f172a", lw=0.8, zorder=3)
     ax.plot(xs_a, vals_a, color="#0f172a", lw=1.1, ls="--", alpha=0.45, zorder=2)
     for i, (b, v) in enumerate(zip(bars, vals_a)):
         is_best = i == len(vals_a) - 1
-        is_zd3 = i == len(vals_a) - 2
+        is_r9 = i in (3, 6)
+        is_zd3 = i == 5
         ax.text(
             b.get_x() + b.get_width() / 2,
             v + 5.0,
             f"{v}v",
             ha="center",
             va="bottom",
-            fontsize=8.6,
-            fontweight="bold" if (is_best or is_zd3) else "normal",
-            color=c_red if is_best else (c_teal if is_zd3 else "#0f172a"),
+            fontsize=8.5,
+            fontweight="bold" if (is_best or is_r9 or is_zd3) else "normal",
+            color=c_red if is_best else (c_emerald if i == 6 else (c_teal if i in (3, 5) else "#0f172a")),
         )
     ax.axhline(100, color="#94a3b8", ls=":", lw=1.1, zorder=1)
     ax.annotate(
-        "-68.5% vs Barish\n87v & 97v (d>=4) lenses\nNOW finite-Z certified!",
-        xy=(6.85, 112),
-        xytext=(5.55, 192),
-        fontsize=7.9,
+        "R9 Zero-Deg-3 records:\n94v lens & 112v RegTet!\n(87v & 97v finite-Z cert)",
+        xy=(6.0, 114),
+        xytext=(5.15, 194),
+        fontsize=7.6,
         fontweight="bold",
-        color="#991b1b",
+        color="#065f46",
         ha="center",
-        bbox=dict(boxstyle="round,pad=0.3", fc="#fef2f2", ec="#fca5a5", lw=0.9),
-        arrowprops=dict(arrowstyle="->", color=c_red, lw=1.2, connectionstyle="arc3,rad=0.14"),
+        bbox=dict(boxstyle="round,pad=0.3", fc="#f0fdf4", ec="#86efac", lw=0.9),
+        arrowprops=dict(arrowstyle="->", color=c_emerald, lw=1.2, connectionstyle="arc3,rad=0.14"),
     )
-    fz_tet = by_id["polyhedron_220v_436f_regular_tet_r8_finite_z_certified"]
-    fz_inv = 1.0 / fz_tet["Z_max_over_D"]
+    fz_tall = by_id["polyhedron_220v_436f_ns8_r9_tall_domed_certified"]
+    fz_phys = by_id["polyhedron_220v_436f_ns8_r9_physical_zm12_certified"]
+    fz_f8 = by_id["polyhedron_220v_436f_f8_r9_physical_certified"]
     or_364 = by_id["polyhedron_flagship2_93v_364v_sub165_certified"]
-    or_inv = 1.0 / or_364["Z_max_over_D"]
     ax.text(
-        0.98,
-        0.96,
-        f"R8 Finite-Height 3D Breakthroughs (1:1 STL):\n"
-        f"• 220v RegTet (d>=4): Z_max/D = 1/{fz_inv:.2f} (2.06x R7!)\n"
-        f"• 364v One Ring (d>=4): {or_364['theta_max_deg']:.2f}°, Z_max/D = 1/{or_inv:.1f}\n"
-        f"• 97v (1/17,751) & 87v (1.02e-12) lenses: ALL 5 Z3 iv UNSAT",
+        0.985,
+        0.965,
+        f"R9 Physical-3D Finite-Z Breakthroughs (1:1 STL):\n"
+        f"• 220v Tall Domed (d>=4): Z/D = 1/{1.0/fz_tall['Z_max_over_D']:.2f} (2.00× vol, Θ=31.7°)\n"
+        f"• 220v Physical (d>=4): Z/D = 1/{1.0/fz_phys['Z_max_over_D']:.2f}, d/D = 1/293, θ_min=1.07°\n"
+        f"• 220v Edge-Only F8: Z/D = 1/{1.0/fz_f8['Z_max_over_D']:.2f}, d/D = 1/425, θ_min=2.17°",
         transform=ax.transAxes,
-        fontsize=7.4,
+        fontsize=7.2,
         fontweight="bold",
         color="#065f46",
         ha="right",
         va="top",
-        bbox=dict(boxstyle="round,pad=0.34", fc="#ecfdf5", ec="#6ee7b7", lw=0.95),
+        bbox=dict(boxstyle="round,pad=0.32", fc="#ecfdf5", ec="#6ee7b7", lw=0.95),
         zorder=6,
     )
     ax.set_xticks(xs_a)
-    ax.set_xticklabels(labels_a, fontsize=8.0)
-    ax.set_ylim(0, 365)
+    ax.set_xticklabels(labels_a, fontsize=7.6)
+    ax.set_ylim(0, 380)
     ax.set_ylabel("Closed Polyhedron Vertices (V)", fontsize=9.5)
-    ax.set_title("(a) Closed 3D Polyhedra (V: 276 -> 87) & R8 Finite-Z Records", fontsize=10.4, fontweight="bold", pad=8)
+    ax.set_title("(a) Closed 3D Polyhedra (276 → 87v; d≥4 → 94v/112v) & R9 Finite-Z", fontsize=10.0, fontweight="bold", pad=8)
     ax.grid(axis="y", linestyle=":", alpha=0.4, zorder=0)
 
     # ---- (b) Strictly Convex 3-Rim Cap Vertices V ----
@@ -417,7 +418,8 @@ def render_progression_pareto() -> None:
         "R2\nStacked",
         "R6 NoSplit\n(d>=4)",
         "R3\nCycle",
-        "R5/R6 NS8\n(d>=4)",
+        "R6 NS8\n(d>=4)",
+        "R9 NS8\n(d>=4)",
         "R4\nStacked",
     ]
     vals_b = [
@@ -425,15 +427,17 @@ def render_progression_pareto() -> None:
         by_id["r2_cap_68v_3rim_stacked"]["V"],
         by_id["cap_54v_3rim_nosplitter_ns8_spread"]["V"],
         by_id["r3_cap_50v_3rim_stacked_cycle"]["V"],
-        by_id["cap_31v_3rim_one_ring_zerodeg3"]["V"],
+        by_id["r6_cap_31v_3rim_one_ring_zerodeg3"]["V"],
+        by_id["cap_30v_3rim_zerodeg3"]["V"],
         by_id["cap_28v_3rim_stacked"]["V"],
     ]
     xs_b = np.arange(len(labels_b))
-    colors_b = [c_slate, "#64748b", c_emerald, c_blue, c_teal, c_red]
-    bars_b = ax.bar(xs_b, vals_b, width=0.54, color=colors_b, edgecolor="#0f172a", lw=0.8, zorder=3)
+    colors_b = [c_slate, "#64748b", "#0d9488", c_blue, c_teal, c_emerald, c_red]
+    bars_b = ax.bar(xs_b, vals_b, width=0.56, color=colors_b, edgecolor="#0f172a", lw=0.8, zorder=3)
     ax.plot(xs_b, vals_b, color="#0f172a", lw=1.15, ls="--", alpha=0.45, zorder=2)
     for i, (b, v) in enumerate(zip(bars_b, vals_b)):
-        is_best = i == 5
+        is_best = i == 6
+        is_r9 = i == 5
         is_zd3 = i in (2, 4)
         ax.text(
             b.get_x() + b.get_width() / 2,
@@ -441,17 +445,17 @@ def render_progression_pareto() -> None:
             f"{v}v",
             ha="center",
             va="bottom",
-            fontsize=8.9,
-            fontweight="bold" if (is_best or is_zd3) else "normal",
-            color=c_red if is_best else (c_teal if i == 4 else (c_emerald if i == 2 else "#0f172a")),
+            fontsize=8.7,
+            fontweight="bold" if (is_best or is_r9 or is_zd3) else "normal",
+            color=c_red if is_best else (c_emerald if is_r9 else (c_teal if is_zd3 else "#0f172a")),
         )
     abs22 = by_id["r1_abstract_22v_3rim"]["V"]
     ax.axhline(abs22, color=c_purple, ls="--", lw=1.4, zorder=4)
     ax.text(
-        2.3,
-        abs22 - 10.0,
+        2.45,
+        abs22 - 10.5,
         f"Abstract 3-rim cap benchmark: {abs22}v (no convex lift)",
-        fontsize=8.0,
+        fontsize=7.9,
         color="#6b21a8",
         fontweight="bold",
         ha="center",
@@ -459,32 +463,32 @@ def render_progression_pareto() -> None:
         zorder=5,
     )
     ax.annotate(
-        "31v (d>=4): 168.02°, kappa_r=3.96e7\n(R8 certified in 97v lens at s=1/1000!)",
-        xy=(4, 38.0),
-        xytext=(3.35, 76.5),
-        fontsize=7.8,
+        "R9 NEW RECORD: 30v (d>=4)!\nZero-w_H2 mirrored-NS8 hub\n→ 94v lens & 112v RegTet",
+        xy=(5, 37.5),
+        xytext=(4.15, 76.5),
+        fontsize=7.6,
         fontweight="bold",
-        color="#115e59",
+        color="#065f46",
         ha="center",
-        bbox=dict(boxstyle="round,pad=0.28", fc="#f0fdfa", ec="#5eead4", lw=0.9),
-        arrowprops=dict(arrowstyle="->", color=c_teal, lw=1.1, connectionstyle="arc3,rad=0.14"),
+        bbox=dict(boxstyle="round,pad=0.28", fc="#ecfdf5", ec="#6ee7b7", lw=0.9),
+        arrowprops=dict(arrowstyle="->", color=c_emerald, lw=1.15, connectionstyle="arc3,rad=0.14"),
     )
     ax.annotate(
-        "-60.6% vs Barish\n28v / 51f (R8 cert in 87v)",
-        xy=(5, 35.0),
-        xytext=(4.45, 55.5),
-        fontsize=7.8,
+        "-60.6% vs Barish\n28v/51f (R8 cert in 87v)",
+        xy=(6, 35.0),
+        xytext=(5.30, 54.0),
+        fontsize=7.5,
         fontweight="bold",
         color="#991b1b",
         ha="center",
-        bbox=dict(boxstyle="round,pad=0.28", fc="#fef2f2", ec="#fca5a5", lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.26", fc="#fef2f2", ec="#fca5a5", lw=0.9),
         arrowprops=dict(arrowstyle="->", color=c_red, lw=1.1, connectionstyle="arc3,rad=-0.10"),
     )
     ax.set_xticks(xs_b)
-    ax.set_xticklabels(labels_b, fontsize=8.3)
-    ax.set_ylim(0, 90)
+    ax.set_xticklabels(labels_b, fontsize=7.9)
+    ax.set_ylim(0, 92)
     ax.set_ylabel("3-Rim Convex Cap Vertices (V)", fontsize=9.5)
-    ax.set_title("(b) Strictly Convex 3-Rim Caps (V: 71 -> 28, plus 54v Zero-Splitter)", fontsize=10.4, fontweight="bold", pad=8)
+    ax.set_title("(b) Strictly Convex 3-Rim Caps (71 → 28v; d≥4 → 30v Zero-w_H2)", fontsize=10.0, fontweight="bold", pad=8)
     ax.grid(axis="y", linestyle=":", alpha=0.4, zorder=0)
 
     # ---- (c) Strictly Convex Max Angle theta_max (Caps, Closed 3D, & Finite-Z) ----
@@ -497,7 +501,10 @@ def render_progression_pareto() -> None:
         "R7 MWF31\n240v (51r)",
         "R8 MWF39\n300v (63r)",
         "R8 MWF63\n480v (99r)",
+        "R9 SNSF-Q86\n531v (3r)",
     ]
+    snsfq86 = by_id["polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg"]
+    snsfq46 = by_id["polyhedron_1156v_2308f_regtet_snsfq46_k8d2_153deg"]
     vals_c = [
         by_id["r0_barish_71v_3rim"]["theta_max_deg"],
         by_id["r3_cap_57v_3rim_167deg_zerodeg3"]["theta_max_deg"],
@@ -506,43 +513,46 @@ def render_progression_pareto() -> None:
         by_id["r7_cap_240v_51rim_6xmwf31_k7d2_154deg"]["theta_max_deg"],
         by_id["cap_300v_63rim_6xmwf39_k9d3_153deg"]["theta_max_deg"],
         by_id["cap_480v_99rim_6xmwf63_k15d6_151deg"]["theta_max_deg"],
+        snsfq86["theta_max_flat_deg"],
     ]
     xs_c = np.arange(len(labels_c))
     ax.plot(
         xs_c,
         vals_c,
         color=c_teal,
-        lw=2.3,
+        lw=2.2,
         marker="o",
-        markersize=7.2,
+        markersize=6.6,
         markeredgecolor="white",
-        markeredgewidth=1.0,
+        markeredgewidth=0.9,
         zorder=4,
         label="Open convex caps (asymptotic)",
     )
-    ax.scatter([5], [vals_c[5]], color=c_blue, s=82, zorder=5, edgecolors="white", lw=1.0)
-    ax.scatter([6], [vals_c[6]], color=c_red, s=104, zorder=6, edgecolors="white", lw=1.0)
+    ax.scatter([6], [vals_c[6]], color=c_blue, s=78, zorder=5, edgecolors="white", lw=0.9)
 
     # Closed 3D theta_max milestones (asymptotic, diamond markers)
-    closed_x = [1.0, 4.0, 6.0]
+    closed_x = [1.0, 3.5, 5.5, 6.25, 7.0]
     closed_y = [
         by_id["r3_polyhedron_220v_436f_167deg_zerodeg3"]["theta_max_deg"],
         by_id["r7_polyhedron_484v_964f_regtet_158deg"]["theta_max_deg"],
-        by_id["polyhedron_868v_1732f_regtet_snsf34_154deg"]["theta_max_deg"],
+        by_id["r8_polyhedron_868v_1732f_regtet_snsf34_154deg"]["theta_max_deg"],
+        snsfq46["theta_max_deg"],
+        snsfq86["theta_max_deg"],
     ]
     ax.plot(
         closed_x,
         closed_y,
         color="#4f46e5",
-        lw=1.8,
+        lw=1.9,
         ls="--",
         marker="D",
-        markersize=7.2,
+        markersize=6.8,
         markeredgecolor="white",
         markeredgewidth=0.9,
         zorder=5,
-        label="Closed 3D polyhedra (d>=4)",
+        label="Closed 3D RegTet polyhedra (d>=4)",
     )
+    ax.scatter([7.0], [closed_y[-1]], color=c_red, s=175, marker="*", edgecolors="#7f1d1d", lw=0.8, zorder=8)
 
     # R8 Finite-Z One Ring closed 3D milestone (emerald star)
     fz_or_x = 2.45
@@ -551,7 +561,7 @@ def render_progression_pareto() -> None:
         [fz_or_x],
         [fz_or_y],
         color=c_emerald,
-        s=145,
+        s=135,
         marker="*",
         edgecolors="#064e3b",
         lw=0.8,
@@ -559,90 +569,92 @@ def render_progression_pareto() -> None:
         label="R8 Finite-Z One Ring 3D (1/51.7)",
     )
 
-    offsets_c = [(6, 9), (-16, -15), (-18, -14), (-14, -15), (0, -15), (-6, 8), (8, -20)]
+    offsets_c = [(6, 9), (-16, -15), (-18, -14), (-14, -15), (0, -14), (0, -14), (-6, -14), (0, 12)]
     for i, (x, y, (dx, dy)) in enumerate(zip(xs_c, vals_c, offsets_c)):
+        if i in (6, 7):
+            continue  # 151.95° and 151.85° are labeled cleanly in the R9 record callout box
         ax.annotate(
             f"{y:.2f}°",
             (x, y),
             xytext=(dx, dy),
             textcoords="offset points",
             ha="center",
-            fontsize=7.9,
-            fontweight="bold" if i >= 5 else "normal",
-            color=c_red if i == 6 else (c_blue if i == 5 else "#0f172a"),
+            fontsize=7.6,
+            fontweight="bold" if i == 6 else "normal",
+            color=c_blue if i == 6 else "#0f172a",
         )
 
     ax.annotate(
         f"R8 Finite-Z One Ring:\n{fz_or_y:.2f}° (364v, Z/D=1/51.7)",
         xy=(fz_or_x, fz_or_y + 0.8),
-        xytext=(2.35, 174.5),
-        fontsize=7.6,
+        xytext=(2.35, 174.8),
+        fontsize=7.4,
         fontweight="bold",
         color="#065f46",
         ha="center",
-        bbox=dict(boxstyle="round,pad=0.28", fc="#ecfdf5", ec="#6ee7b7", lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.26", fc="#ecfdf5", ec="#6ee7b7", lw=0.9),
         arrowprops=dict(arrowstyle="->", color=c_emerald, lw=1.1, connectionstyle="arc3,rad=0.10"),
     )
 
     ax.annotate(
-        f"R8 Closed 3D record:\n{closed_y[2]:.2f}° (868v SNSF34, d>=4)",
+        f"R8 3D: {closed_y[2]:.2f}°\n(868v SNSF34)",
         xy=(closed_x[2], closed_y[2] + 0.7),
-        xytext=(4.95, 165.8),
-        fontsize=7.7,
+        xytext=(4.95, 166.5),
+        fontsize=7.3,
         fontweight="bold",
         color="#3730a3",
         ha="center",
-        bbox=dict(boxstyle="round,pad=0.28", fc="#eef2ff", ec="#a5b4fc", lw=0.9),
-        arrowprops=dict(arrowstyle="->", color="#4f46e5", lw=1.2, connectionstyle="arc3,rad=0.14"),
+        bbox=dict(boxstyle="round,pad=0.24", fc="#eef2ff", ec="#a5b4fc", lw=0.85),
+        arrowprops=dict(arrowstyle="->", color="#4f46e5", lw=1.1, connectionstyle="arc3,rad=0.14"),
+    )
+
+    ax.annotate(
+        f"R9 ALL-TIME 3D & CAP RECORD!\n{closed_y[-1]:.2f}° (2,116v SNSF-Q86)\nBeats even R8 99-rim cap (151.95°)!",
+        xy=(7.0, closed_y[-1] - 0.8),
+        xytext=(5.45, 141.6),
+        fontsize=7.35,
+        fontweight="bold",
+        color="#991b1b",
+        ha="center",
+        bbox=dict(boxstyle="round,pad=0.26", fc="#fef2f2", ec="#fca5a5", lw=0.95),
+        arrowprops=dict(arrowstyle="->", color=c_red, lw=1.25, connectionstyle="arc3,rad=0.18"),
     )
 
     # Reference lines
-    ax.axhline(157.5, color=c_amber, ls=":", lw=1.4, zorder=2)
-    ax.text(-0.45, 158.3, "R5 single-layer floor: 157.50°", fontsize=7.5, color="#b45309", fontweight="bold")
+    ax.axhline(157.5, color=c_amber, ls=":", lw=1.35, zorder=2)
+    ax.text(-0.48, 158.2, "R5 single-layer floor: 157.50°", fontsize=7.3, color="#b45309", fontweight="bold")
 
-    ax.axhline(150.0, color=c_teal, ls="-.", lw=1.35, alpha=0.9, zorder=2)
-    ax.text(-0.45, 150.7, "R8 Thales Disk / Polygon Sum barrier: 150.00°", fontsize=7.5, color="#0f766e", fontweight="bold")
+    ax.axhline(150.0, color=c_teal, ls="-.", lw=1.4, alpha=0.92, zorder=2)
+    ax.text(-0.48, 146.1, "R8/R9 Proved 150.00° barrier\n(3D Pocket-Wall + Stokes-Amp)", fontsize=7.1, color="#0f766e", fontweight="bold", va="center")
 
     abs140 = by_id["abstract_cap_63v_9rim_140deg"]["theta_max_deg"]
-    ax.axhline(abs140, color=c_purple, ls="--", lw=1.3, zorder=2)
+    ax.axhline(abs140, color=c_purple, ls="--", lw=1.25, zorder=2)
     ax.text(
-        -0.45,
-        abs140 + 0.9,
-        f"Abstract 63v: {abs140:.2f}° (Maxwell needle obstructs lift)",
-        fontsize=7.4,
+        -0.48,
+        abs140 - 3.0,
+        f"Abstract 63v: {abs140:.2f}° (Stokes-Amp ≥1,960× gap obstructs lift)",
+        fontsize=7.1,
         color=c_purple,
         fontweight="bold",
     )
 
-    ax.annotate(
-        "R8 Open Cap record: 151.95°\n(480v MWF63, <2° to 150° barrier!)",
-        xy=(6, vals_c[6] - 0.8),
-        xytext=(4.15, 143.6),
-        fontsize=7.7,
-        fontweight="bold",
-        color="#991b1b",
-        ha="center",
-        bbox=dict(boxstyle="round,pad=0.28", fc="#fef2f2", ec="#fca5a5", lw=0.9),
-        arrowprops=dict(arrowstyle="->", color=c_red, lw=1.2, connectionstyle="arc3,rad=-0.16"),
-    )
-
-    ax.legend(loc="upper right", fontsize=7.4, frameon=True, framealpha=0.95)
-    ax.set_xlim(-0.55, 6.65)
+    ax.legend(loc="upper right", fontsize=7.2, frameon=True, framealpha=0.95)
+    ax.set_xlim(-0.58, 7.62)
     ax.set_xticks(xs_c)
-    ax.set_xticklabels(labels_c, fontsize=7.7)
-    ax.set_ylim(136, 189.0)
+    ax.set_xticklabels(labels_c, fontsize=7.2)
+    ax.set_ylim(135.5, 189.5)
     ax.set_ylabel("Max Triangle Angle theta_max (deg)", fontsize=9.5)
-    ax.set_title("(c) Strict Convex Angle Floor (Caps -> 151.95°, 3D -> 154.56°, Finite-Z -> 164.59°)", fontsize=10.0, fontweight="bold", pad=8)
+    ax.set_title("(c) Strict Convex Angle Floor (3D & Cap → 151.85°; 150° Obstructions)", fontsize=9.9, fontweight="bold", pad=8)
     ax.grid(True, linestyle=":", alpha=0.4, zorder=0)
 
-    # ---- (d) True-Scale Drawability log10(d_min / D) & R8 Macroscopic Finite-Z ----
+    # ---- (d) True-Scale Drawability log10(d_min / D) & R9 Physical-3D Finite-Z ----
     ax = axes[1, 1]
     labels_d = [
         "Barish\n71v (3r)",
         "R1 Clean\n63v (4r)",
         "R2 Stack\n68v (3r)",
         "R2 Draw\n67v (6r)",
-        "R8 Tall-Z\n57v (3r)",
+        "R9 Phys-Z\n57v (3r)",
         "R7 Equil\n57v (3r)",
         "R7 Ultra\n57v (6r)",
     ]
@@ -651,13 +663,13 @@ def render_progression_pareto() -> None:
         by_id["r1_cap_63v_4rim_clean"]["log10_d_min_over_D"],
         by_id["r2_cap_68v_3rim_stacked"]["log10_d_min_over_D"],
         by_id["r2_cap_67v_6rim_drawable"]["log10_d_min_over_D"],
-        by_id["cap_57v_3rim_ns8_r8_finite_z_certified"]["log10_d_min_over_D"],
+        by_id["cap_57v_ns8_r9_physical_zm12_certified"]["log10_d_min_over_D"],
         by_id["cap_57v_3rim_s8_equil_spread"]["log10_d_min_over_D"],
         by_id["cap_57v_6rim_s8_ultra_spread"]["log10_d_min_over_D"],
     ]
     xs_d = np.arange(len(labels_d))
     ax.plot(xs_d, vals_d, color=c_amber, lw=2.3, marker="s", markersize=7.5, markeredgecolor="white", markeredgewidth=1.0, zorder=4)
-    ax.scatter([4], [vals_d[4]], color=c_emerald, s=96, marker="D", zorder=5, edgecolors="white", lw=1.0)
+    ax.scatter([4], [vals_d[4]], color=c_emerald, s=110, marker="D", zorder=6, edgecolors="white", lw=1.0)
     ax.scatter([5], [vals_d[5]], color=c_blue, s=86, marker="s", zorder=5, edgecolors="white", lw=1.0)
     ax.scatter([6], [vals_d[6]], color=c_red, s=96, marker="s", zorder=6, edgecolors="white", lw=1.0)
 
@@ -679,31 +691,30 @@ def render_progression_pareto() -> None:
         )
     ax.set_xlim(-0.52, 6.52)
 
-    or_169 = by_id["polyhedron_flagship1b_57v_220v_truescale169_certified"]
     ax.annotate(
-        "R7/R8 Printable & Macroscopic Finite-Z Records:\n"
-        "• R8 Tallest Finite-Z: Z_max/D = 1/9.10 (d/D = 1/547, 220v)\n"
-        f"• R8 One Ring 1x 3D: 169.38°, Z/D = 1/{1.0/or_169['Z_max_over_D']:.1f}, d/D = 1/660\n"
-        "• R7 Drawable Finite-Z: Z/D = 1/26.0, d/D = 1/473\n"
-        "• R7 Ultra-Spread: 6r S8 1/60.5 | 3r Equil 1/101.1",
+        "R9 Physical-3D Finite-Z & Spread Records (1:1 STL):\n"
+        "• R9 Tall Domed: Z_max/D = 1/5.27 (2.00× vol, Θ=31.7°, d≥4)\n"
+        "• R9 Hand-Holdable: Z/D = 1/8.33, d/D = 1/293, θ_min = 1.07°\n"
+        "• R9 Edge-Only F8: Z/D = 1/13.52, d/D = 1/425, θ_min = 2.17°\n"
+        "• R7 Ultra-Spread (s→0⁺): 6r S8 1/60.5 | 3r Equil 1/101.1",
         xy=(4, vals_d[4] - 1.2),
-        xytext=(1.75, -27.5),
-        fontsize=7.55,
+        xytext=(1.60, -28.5),
+        fontsize=7.35,
         fontweight="bold",
         color="#065f46",
         ha="left",
-        bbox=dict(boxstyle="round,pad=0.35", fc="#ecfdf5", ec="#6ee7b7", lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.35", fc="#ecfdf5", ec="#6ee7b7", lw=0.95),
         arrowprops=dict(arrowstyle="->", color=c_emerald, lw=1.2, connectionstyle="arc3,rad=-0.16"),
     )
     ax.set_xticks(xs_d)
     ax.set_xticklabels(labels_d, fontsize=7.9)
     ax.set_ylim(-39.5, 2.6)
     ax.set_ylabel("log10(d_min / D)   [higher = more drawable]", fontsize=9.5)
-    ax.set_title("(d) True-Scale Spread (-34.82 -> -1.78) & R8 Finite-Z (1/9.10)", fontsize=10.4, fontweight="bold", pad=8)
+    ax.set_title("(d) True-Scale Spread (-34.82 → -1.78) & R9 Physical-3D (1/5.27, 1/8.33)", fontsize=9.9, fontweight="bold", pad=8)
     ax.grid(True, linestyle=":", alpha=0.4, zorder=0)
 
     fig.suptitle(
-        "Dürer Conjecture Counterexamples: Verified Record Progression (Rounds 0–8)",
+        "Dürer Conjecture Counterexamples: Verified Record Progression (Rounds 0–9)",
         fontsize=13.5,
         fontweight="bold",
         y=0.985,
