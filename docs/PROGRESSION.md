@@ -1,4 +1,4 @@
-# Research Progression Chronicle (Rounds 0–6)
+# Research Progression Chronicle (Rounds 0–7)
 
 This document chronicles the systematic reduction, de-singularization, and geometric
 improvement of verified counterexamples to Dürer's conjecture (strictly convex
@@ -124,7 +124,7 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
 | [`r3_polyhedron_192v_380f.json`](../examples/history/r3_polyhedron_192v_380f.json) | Closed 3D polyhedron | 192 | 380 | 3 | — | $179.9973^\circ$ | $-4.08$ / $-5.71$ | 49 / 204 |
 | [`r3_polyhedron_156v_308f_lens.json`](../examples/history/r3_polyhedron_156v_308f_lens.json) | Closed 3D polyhedron | 156 | 308 | 3 | — | $179.9968^\circ$ | $-5.85$ / $-5.58$ | 81 / 187 |
 | [`r3_cap_57v_3rim_167deg_zerodeg3.json`](../examples/history/r3_cap_57v_3rim_167deg_zerodeg3.json) | 3-rim convex cap | 57 | 109 | 4 | No | $167.1232^\circ$ | $-4.30$ | 17 / 229 |
-| [`polyhedron_220v_436f_167deg_zerodeg3.json`](../examples/champions/polyhedron_220v_436f_167deg_zerodeg3.json) | Closed 3D polyhedron | 220 | 436 | 4 | — | $167.1338^\circ$ | $-4.85$ / $-5.49$ | 17 / 183 |
+| [`r3_polyhedron_220v_436f_167deg_zerodeg3.json`](../examples/history/r3_polyhedron_220v_436f_167deg_zerodeg3.json) | Closed 3D polyhedron | 220 | 436 | 4 | — | $167.1338^\circ$ | $-4.85$ / $-5.49$ | 17 / 183 |
 
 **Key advances in Round 3:**
 1. **50-vertex forced-cycle 3-rim cap:** Eliminating one redundant vertex from the
@@ -141,8 +141,9 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
    having $\min d_{\text{int}} = 4$. Placing 6 NS8 gadgets around a 3-cycle gave the first
    strictly convex cap with $\theta_{\max} < 170^\circ$ (`r3_cap_57v_3rim_167deg_zerodeg3.json`,
    $\theta_{\max} = 167.12^\circ$) and the first **zero-degree-3 closed 3D strictly convex
-   counterexample** (`polyhedron_220v_436f_167deg_zerodeg3.json`, $V = 220$, $F = 436$,
-   $\min \deg = 4$, $\theta_{\max} = 167.13^\circ$, 94,612 exact 3D half-spaces $< 0$).
+   counterexample** (`r3_polyhedron_220v_436f_167deg_zerodeg3.json`, $V = 220$, $F = 436$,
+   $\min \deg = 4$, $\theta_{\max} = 167.13^\circ$, 94,612 exact 3D half-spaces $< 0$,
+   superseded in Round 7 by `polyhedron_484v_964f_regtet_158deg.json`).
 
 ---
 
@@ -154,8 +155,8 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
 | [`r4_polyhedron_104v_204f_tet.json`](../examples/history/r4_polyhedron_104v_204f_tet.json) | Closed 3D polyhedron | 104 | 204 | 3 | — | $179.9989^\circ$ | $-37.47$ / $-47.49$ | 193 / 487 |
 | [`r4_polyhedron_153v_302f_lens.json`](../examples/history/r4_polyhedron_153v_302f_lens.json) | Closed 3D polyhedron | 153 | 302 | 3 | — | $179.9993^\circ$ | $-5.70$ / $-6.14$ | 81 / 267 |
 | [`r4_cap_57v_3rim_165deg_zerodeg3.json`](../examples/history/r4_cap_57v_3rim_165deg_zerodeg3.json) | 3-rim convex cap | 57 | 109 | 4 | No | $165.4506^\circ$ | $-8.09$ | 27 / 27 |
-| [`cap_57v_6rim_drawable_zerozoom.json`](../examples/champions/cap_57v_6rim_drawable_zerozoom.json) | 6-rim convex cap | 57 | 106 | 3 | No | $176.1629^\circ$ | $-1.80$ | 10 / 34 |
-| [`cap_57v_3rim_drawable_regular_tet.json`](../examples/champions/cap_57v_3rim_drawable_regular_tet.json) | 3-rim convex cap | 57 | 109 | 3 | No | $176.1777^\circ$ | $-2.10$ | 9 / 30 |
+| [`r4_cap_57v_6rim_drawable_zerozoom.json`](../examples/history/r4_cap_57v_6rim_drawable_zerozoom.json) | 6-rim convex cap | 57 | 106 | 3 | No | $176.1629^\circ$ | $-1.80$ | 10 / 34 |
+| [`r4_cap_57v_3rim_drawable_regular_tet.json`](../examples/history/r4_cap_57v_3rim_drawable_regular_tet.json) | 3-rim convex cap | 57 | 109 | 3 | No | $176.1777^\circ$ | $-2.10$ | 9 / 30 |
 
 **Key advances in Round 4:**
 1. **Vertex-Count Revolution — 28v 3-Rim Cap & 104v Closed 3D Polyhedron:**
@@ -178,21 +179,21 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
      **165.4506°** ([`r4_cap_57v_3rim_165deg_zerodeg3.json`](../examples/history/r4_cap_57v_3rim_165deg_zerodeg3.json)),
      within $0.45^\circ$ of NS8's hard $165.000^\circ$ geometric floor (broken in Round 5
      by multi-wall gadgets).
-4. **Zero-Zoom Drawability & 3-Digit Integer Grid Champions (still unbeaten in Round 5!):**
-   - **6-rim zero-zoom champion** ([`cap_57v_6rim_drawable_zerozoom.json`](../examples/champions/cap_57v_6rim_drawable_zerozoom.json)):
+4. **Zero-Zoom Drawability & 3-Digit Integer Grid Champions (spread/$\theta_{\min}$ pushed further in Round 7!):**
+   - **6-rim zero-zoom stepping stone** ([`r4_cap_57v_6rim_drawable_zerozoom.json`](../examples/history/r4_cap_57v_6rim_drawable_zerozoom.json)):
      $d_{\min}/D = 0.01569 = 1/63.7$ ($\log_{10} = -1.80$, **+33.0 orders of magnitude**
      above Barish!), $\text{alt}_{\min}/D = 1.50 \times 10^{-3}$, $\theta \in [0.93^\circ, 176.16^\circ]$,
-     10-bit $P$ / 34-bit $Z$ — every single vertex and triangle is directly visible at 1× scale with zero zoom insets.
-   - **3-rim regular-triangle drawable champion** ([`cap_57v_3rim_drawable_regular_tet.json`](../examples/champions/cap_57v_3rim_drawable_regular_tet.json)):
-     $d_{\min}/D = 1/124.5$, $\theta \in [1.61^\circ, 176.18^\circ]$, 9-bit $P$ / 30-bit $Z$.
-   - **3-digit pure-integer 2D grids:** [`cap_57v_3rim_drawable_3digit_int.json`](../examples/champions/cap_57v_3rim_drawable_3digit_int.json)
+     10-bit $P$ / 34-bit $Z$ — superseded in Round 7 by `cap_57v_6rim_s8_ultra_spread.json` ($1/60.49$).
+   - **3-rim regular-triangle drawable stepping stone** ([`r4_cap_57v_3rim_drawable_regular_tet.json`](../examples/history/r4_cap_57v_3rim_drawable_regular_tet.json)):
+     $d_{\min}/D = 1/124.5$, $\theta \in [1.61^\circ, 176.18^\circ]$, 9-bit $P$ / 30-bit $Z$ — superseded in Round 7 by `cap_57v_3rim_s8_equil_spread.json` ($1/101.12$).
+   - **3-digit pure-integer 2D grids (still unbeaten!):** [`cap_57v_3rim_drawable_3digit_int.json`](../examples/champions/cap_57v_3rim_drawable_3digit_int.json)
      ($[-500, 500]^2$) and [`cap_57v_6rim_drawable_3digit_int.json`](../examples/champions/cap_57v_6rim_drawable_3digit_int.json)
      ($[-950, 950]^2$), both with exact integer 2D coordinates ($P$ denom = 1) and 27-bit $Z$.
    - **Drawable zero-deg-3 & max-$\theta_{\min}$ variants:**
-     [`cap_57v_3rim_ns8_drawable_zerodeg3.json`](../examples/champions/cap_57v_3rim_ns8_drawable_zerodeg3.json)
-     ($\min d_{\text{int}} = 4$, $d_{\min}/D = 1/327.9$, $\theta_{\min} = 1.41^\circ$, 9b/17b),
-     [`cap_57v_3rim_f8_max_thetamin.json`](../examples/champions/cap_57v_3rim_f8_max_thetamin.json)
-     ($\theta_{\min} = 2.38^\circ$, 9b/17b), and
+     [`r4_cap_57v_3rim_ns8_drawable_zerodeg3.json`](../examples/history/r4_cap_57v_3rim_ns8_drawable_zerodeg3.json)
+     ($\min d_{\text{int}} = 4$, $d_{\min}/D = 1/327.9$, $\theta_{\min} = 1.41^\circ$, superseded in Round 7),
+     [`r4_cap_57v_3rim_f8_max_thetamin.json`](../examples/history/r4_cap_57v_3rim_f8_max_thetamin.json)
+     ($\theta_{\min} = 2.38^\circ$, superseded in Round 7 by $2.53^\circ$), and
      [`polyhedron_220v_436f_drawable_tet.json`](../examples/champions/polyhedron_220v_436f_drawable_tet.json)
      ($V = 220$, $F = 436$, top cap $d_{\min}/D = 1/120.5$, 14-bit $P$).
 
@@ -208,7 +209,7 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
 | [`cap_57v_3rim_one_ring_truescale_170deg.json`](../examples/champions/cap_57v_3rim_one_ring_truescale_170deg.json) | 3-rim convex cap | 57 (3) | 109 | **4** | No | $169.9793^\circ$ | $-2.77$ | **11 / 14** |
 | [`cap_93v_3rim_161deg_zerodeg3.json`](../examples/champions/cap_93v_3rim_161deg_zerodeg3.json) | 3-rim convex cap | 93 (3) | 181 | **4** | No | $161.1727^\circ$ | $-5.94$ | 27 / 37 |
 | [`cap_123v_3rim_158deg_zerodeg3.json`](../examples/champions/cap_123v_3rim_158deg_zerodeg3.json) | 3-rim convex cap | 123 (3) | 241 | **4** | No | **$158.3342^\circ$** | $-7.99$ | 34 / 44 |
-| [`cap_120v_27rim_157deg_zerodeg3.json`](../examples/champions/cap_120v_27rim_157deg_zerodeg3.json) | 27-rim convex cap | 120 (27) | 211 | **4** | No | **$157.7628^\circ$** | $-7.46$ | 27 / 24 |
+| [`r5_cap_120v_27rim_157deg_zerodeg3.json`](../examples/history/r5_cap_120v_27rim_157deg_zerodeg3.json) | 27-rim convex cap (R5; superseded in R7) | 120 (27) | 211 | **4** | No | **$157.7628^\circ$** | $-7.46$ | 27 / 24 |
 
 **Key advances in Round 5:**
 
@@ -253,7 +254,7 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
        ($123\text{v} / 241\text{f}$, $6 \times \text{NS18}$, $k=3$, **$\theta_{\max} = 158.3342^\circ$**, 34b/44b,
        beating NS8's $165^\circ$ floor by $6.67^\circ$ on a plain triangular rim via the
        **shared-$R_1$ (`r1_mid`) dual-splitter** topology).
-     - **Overall strictly convex record:** [`cap_120v_27rim_157deg_zerodeg3.json`](../examples/champions/cap_120v_27rim_157deg_zerodeg3.json)
+     - **Round 5 strictly convex record (superseded in R7 by MWF31 `154.06°`):** [`r5_cap_120v_27rim_157deg_zerodeg3.json`](../examples/history/r5_cap_120v_27rim_157deg_zerodeg3.json)
        ($120\text{v} / 211\text{f}$, 27-rim, $6 \times \text{MW15}$, $k=3$, **$\theta_{\max} = 157.7628^\circ$**,
        27b/24b, $-22.24^\circ$ below $180^\circ$ and within **$0.26^\circ$** of the proven
        $157.500^\circ$ single-layer $k$-wall lower bound!).
@@ -313,10 +314,53 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
 
 ---
 
+## Round 7: Rigorous Macroscopic Finite-Height Certification ($Z_{\max}/D = 1/18.78$), 1:1 3D-Printable Models, Ultra-Spread Champions, and Sub-157.5° / Sub-160° Angle Breakthroughs
+
+### Track 1 — Macroscopic Finite-Height Certified Counterexamples (`200-bit mpmath.iv` + `1:1` STL/OBJ)
+
+| File | Type | $V$ | $F$ | $\min\deg$ | Exact 3D HS | $Z_{\max}/D$ | $d_{\min}/D$ | $\theta_{\min} / \theta_{\max}^{3\text{D}}$ | `mpmath.iv` Z3 UNSAT |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [`cap_57v_3rim_ns8_finite_z_certified.json`](../examples/champions/cap_57v_3rim_ns8_finite_z_certified.json) | Finite-Z 3-rim cap | 57 | 109 | **4** | 5,886 | **$0.05326 = 1/18.78$** | $1/748.0$ | $0.53^\circ / 173.73^\circ$ | 3,093 it, 120.7s + 60/60 3D |
+| [`polyhedron_220v_436f_regular_tet_finite_z_certified.json`](../examples/champions/polyhedron_220v_436f_regular_tet_finite_z_certified.json) | Finite-Z Closed 3D ($A_4$) | 220 | 436 | **4** | **94,612** | **$0.05326 = 1/18.78$** | $1/748.0$ | $0.53^\circ / 173.73^\circ$ | 4× congruent cap (120.7s) |
+| [`cap_57v_3rim_ns8_drawable_finite_z_certified.json`](../examples/champions/cap_57v_3rim_ns8_drawable_finite_z_certified.json) | Drawable Finite-Z cap | 57 | 109 | **4** | 5,886 | **$0.03850 = 1/25.97$** | **$1/472.7$** | $0.59^\circ / 173.75^\circ$ | 1,667 it, 79.1s + 60/60 3D |
+| [`polyhedron_220v_436f_drawable_tet_finite_z_certified.json`](../examples/champions/polyhedron_220v_436f_drawable_tet_finite_z_certified.json) | Drawable Finite-Z Closed 3D | 220 | 436 | **4** | **94,612** | **$0.03850 = 1/25.97$** | **$1/472.7$** | $0.59^\circ / 173.75^\circ$ | 4× congruent cap (79.1s) |
+
+### Track 2 — Ultra-Spread Strictly Convex Champions ($\kappa = \kappa(Z)$, Global Exact `Fraction` Mode-A UNSAT)
+
+| File | Family ($n_{\text{rim}}$) | $\min d_{\text{int}}$ | Flat Rim? | $d_{\min}/D$ ($\log_{10}$) | $\theta_{\min}$ | $\theta_{\max}$ | $P / Z$ denom bits |
+| :--- | :--- | ---: | :---: | ---: | ---: | ---: | ---: |
+| [`cap_57v_6rim_s8_ultra_spread.json`](../examples/champions/cap_57v_6rim_s8_ultra_spread.json) | 6-rim S8 (overall widest) | 3 | No | **$1/60.49$ ($-1.78$)** | $0.9573^\circ$ | $177.6707^\circ$ | 31 / 38 |
+| [`cap_57v_3rim_s8_equil_spread.json`](../examples/champions/cap_57v_3rim_s8_equil_spread.json) | 3-rim S8 (equil widest) | 3 | Yes | **$1/101.12$ ($-2.00$)** | $0.8925^\circ$ | $177.8262^\circ$ | 25 / 40 |
+| [`cap_57v_6rim_ns8_zerodeg3_spread.json`](../examples/champions/cap_57v_6rim_ns8_zerodeg3_spread.json) | 6-rim NS8 (widest $d\ge 4$) | **4** | No | **$1/75.44$ ($-1.88$)** | $0.3288^\circ$ | $179.1170^\circ$ | **1 (int)** / 33 |
+| [`cap_57v_3rim_ns8_zerodeg3_spread.json`](../examples/champions/cap_57v_3rim_ns8_zerodeg3_spread.json) | 3-rim NS8 (widest 3r $d\ge 4$) | **4** | Yes | **$1/181.37$ ($-2.26$)** | $0.6790^\circ$ | $177.8865^\circ$ | 31 / 41 |
+| [`cap_57v_3rim_ns8_zerodeg3_lowobtuse.json`](../examples/champions/cap_57v_3rim_ns8_zerodeg3_lowobtuse.json) | 3-rim NS8 (low obtuse $d\ge 4$) | **4** | Yes | $1/276.6$ ($-2.44$) | $1.3604^\circ$ | **$173.2016^\circ$** | **1 (int)** / 38 |
+| [`cap_57v_3rim_f8_max_thetamin.json`](../examples/champions/cap_57v_3rim_f8_max_thetamin.json) | 3-rim F8 (max $\theta_{\min}$) | 3 | Yes | $1/511.5$ ($-2.71$) | **$2.5318^\circ$** | $174.7589^\circ$ | **1 (int)** / 28 |
+| [`cap_57v_6rim_f8_joint_spread.json`](../examples/champions/cap_57v_6rim_f8_joint_spread.json) | 6-rim F8 (joint spread+$\theta_{\min}$) | 3 | No | **$1/258.3$ ($-2.41$)** | **$2.2193^\circ$** | $175.2761^\circ$ | **1 (int)** / 29 |
+| [`cap_57v_6rim_s8_flatrim.json`](../examples/champions/cap_57v_6rim_s8_flatrim.json) | 6-rim S8 (1st flat-rim 6r) | 3 | **Yes** | $1/181.3$ ($-2.26$) | $1.4921^\circ$ | $176.3229^\circ$ | 41 / 41 |
+
+### Track 3 — Sub-157.5° `MWF` Caps (`154.06°`) & Sub-160° Closed 3D Polyhedra (`158.34°`)
+
+| File | Type | $V$ ($n_{\text{rim}}$) | $F$ | $\min\deg$ | Exact 3D HS / Concavity | $\theta_{\max}$ | $\log_{10}(d_{\min}/D)$ | Exact Z3 UNSAT |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [`cap_240v_51rim_6xmwf31_k7d2_154deg.json`](../examples/champions/cap_240v_51rim_6xmwf31_k7d2_154deg.json) | 51-rim cap ($6\times\text{MWF31}$, $k=7, d=2$) | 240 (51) | 427 | **4** | 101,199 conc. | **$154.0598^\circ$** | $-10.24$ | 1,372 it, 460.7s |
+| [`cap_180v_39rim_6xmwf23_k5d1_155deg.json`](../examples/champions/cap_180v_39rim_6xmwf23_k5d1_155deg.json) | 39-rim cap ($6\times\text{MWF23}$, $k=5, d=1$) | 180 (39) | 319 | **4** | 56,463 conc. | **$155.2632^\circ$** | $-8.92$ | 1,063 it, 50.4s |
+| [`polyhedron_484v_964f_regtet_158deg.json`](../examples/champions/polyhedron_484v_964f_regtet_158deg.json) | Closed 3D ($4\times\text{NS18}$ RegTet) | 484 (3) | 964 | **4** | **463,684 HS** | **$158.3351^\circ$** | $-7.84$ | 1,494 it, 292.5s |
+| [`polyhedron_364v_724f_regtet_161deg.json`](../examples/champions/polyhedron_364v_724f_regtet_161deg.json) | Closed 3D ($4\times\text{NS13}$ RegTet) | 364 (3) | 724 | **4** | **261,364 HS** | **$160.6011^\circ$** | $-8.54$ | 843 it, 70.3s |
+
+**Key advances in Round 7:**
+1. **First Rigorously Certified Macroscopic Finite-Height Counterexamples & 1:1 3D-Printable Models:**
+   - Using our standalone 200-bit outward-rounded `mpmath.iv` interval-arithmetic certifier ([`verify/certify_finite_s_v2.py`](../verify/certify_finite_s_v2.py) & [`verify/verify_finite_z_standalone.py`](../verify/verify_finite_z_standalone.py)), we rigorously certify that both the 57v equilateral NS8 cap and its 220v / 436f exact-$A_4$ regular-tetrahedron assembly have **zero non-overlapping edge unfoldings** at macroscopic physical height **$Z_{\max}/D = 0.053261 = 1/18.78$** (plus a drawable companion at $d_{\min}/D = 1/472.7$, $Z_{\max}/D = 1/25.97$). Every Z3 clause is certified in 200-bit interval arithmetic and cross-checked on 60/60 sampled cut forests via independent 200-digit exact 3D unfolding. Both models are exported at true 1:1 scale (100 mm edge, zero exaggeration) in `models/*.stl` and `models/*.obj`.
+2. **Ultra-Spread Strictly Convex Frontier:**
+   - Pushed 1× true-scale strictly convex drawability to **$d_{\min}/D = 1/60.49$** (6-rim S8), **$1/101.12$** (3-rim equilateral flat-rim S8), **$1/75.44$** (6-rim zero-deg-3 integer grid), **$1/181.37$** (3-rim zero-deg-3 flat-rim), **$\theta_{\min} = 2.5318^\circ$** (3-rim F8 integer grid), and achieved the first 100% flat-rim ($Z_{\text{rim}} = 0$) 6-rim counterexample (`1/181.32`).
+3. **Shattering the `157.500°` Single-Layer Floor (`154.060°`) & First Sub-`160°` Closed 3D Polyhedron (`158.335°`):**
+   - Diagonal-flipped multi-layer $k$-wall gadgets (`MWF_{4k+3}`) shatter Round 5's $157.500^\circ$ floor by **$3.44^\circ$** down to **$154.0598^\circ$** (`240v / 427f`, 51-rim, $\min d_{\text{int}} = 4$), while exact $T_d$-congruent $4 \times \text{NS18}$ regular-tetrahedron assembly achieves the first closed 3D strictly convex counterexample below $160^\circ$ (**$158.3351^\circ$**, `484v / 964f`, $\min\deg = 4$, 463,684 exact 3D half-spaces $< 0$).
+
+---
+
 ## Key Minimality & Obstruction Theorems
 
 Several sharp structural boundaries emerged from exhaustive search, exact convex LP
-diagnostics, and Z3 verification across Rounds 1–6:
+diagnostics, and Z3 verification across Rounds 1–7:
 
 1. **Tightness of the 28-Vertex Single Bent-Arm Hub Family (Round 4):**
    - Every pocket tip in `cap_28v_3rim_stacked.json` is load-bearing: deleting any single
@@ -431,3 +475,34 @@ diagnostics, and Z3 verification across Rounds 1–6:
      blocking both fan arcs across a straight spoke imposes a **`< 30°` blocking-wedge
      concavity ceiling**, sharply constraining how compactly Mode-B blockers can be
      packed into a strictly concave triangulation even in fully asymmetric layouts.
+
+10. **Diagonal-Flipped Multi-Layer $k$-Wall (`MWF_{4k+3}`) & `150.000°` Asymptotic Floor (Round 7):**
+    - Starting from the single-layer multi-gon $k$-wall gadget `MW_{4k+3}` (locked at
+      $157.500^\circ$ by the boundary corner triangle $(V, y_0, m_1)$), flipping $d$
+      bottleneck diagonals $(V, m_j) \to (y_{j-1}, y_j)$ on the left flank and $d$
+      symmetric diagonals on the right flank ($2d \le k - 1$) inserts **zero extra
+      vertices**, preserves the weight-independent $(k + 1\text{ pockets vs. }k\text{ wall vertices})$
+      pigeonhole invariant for all $\kappa > 0$, and completely eliminates the
+      $90^\circ + \alpha_0 = 157.500^\circ$ single-layer bottleneck.
+    - This unlocks the full wall-average asymptote
+      $$\theta_{\max}(\text{MWF}_{4k+3}) \to 180^\circ - \frac{30^\circ k}{k + 1} \xrightarrow{k \to \infty} 150.000^\circ$$
+      ($k = 5, d = 1 \to 155.000^\circ$, verified at $155.263^\circ$ in [`cap_180v_39rim_6xmwf23_k5d1_155deg.json`](../examples/champions/cap_180v_39rim_6xmwf23_k5d1_155deg.json);
+      $k = 7, d = 2 \to 153.750^\circ$, verified at $154.060^\circ$ in [`cap_240v_51rim_6xmwf31_k7d2_154deg.json`](../examples/champions/cap_240v_51rim_6xmwf31_k7d2_154deg.json)).
+
+11. **Finite-Height Exact 3D Interval Certification & Blind `k = 7` Dihedral-Coupling Obstruction (Round 7):**
+    - **Macroscopic finite-height certification:** Combining the Exact Finite-$s$
+      Rotation-Product Identity (Theorem 1), Exact Rotation Linearization Bound (Lemma 1),
+      Local Right-Bank Spherical-Holonomy & Gronwall Bound (Lemma 2A), Global BFS-Forest
+      Gauss–Bonnet Fixed-Point Contraction $A + C M^* < M^*$ (Lemma 2B), and explicit
+      rational 2D triangle-interior overlap certificates in 200-bit outward-rounded
+      `mpmath.iv` arithmetic certifies global non-unfoldability directly at finite 3D
+      height $Z_{\max}/D = 1/18.78$, proving that Round 6's cracked-shell escape on small
+      $V \le 24$ caps does *not* prevent macroscopic, 1:1 3D-printable counterexamples.
+    - **Blind `k = 7` (`min_deg = 4`) dihedral-coupling negative result:** Extending Round 6's
+      blind small-blocker search to $k = 7$ via systematic 1-vertex interior edge-split
+      lifts and topological flips of all top blind $k = 6$ ($\min\deg = 4$) Mode-B gadgets
+      confirms that while the $k = 7$, $\min\deg = 3$ control hits $\text{surv} = 0$
+      (recovering Barish7-type pockets), every tested $k = 7$, $\min\deg = 4$ strictly
+      convex lift is blocked by a **dihedral-coupling obstruction** under Maxwell–Cremona
+      concavity even under full Mode B and Mode C — sharpening the minimality frontier for
+      zero-deg-3 strictly convex force-child gadgets at $k = 8$ (`NS8`).

@@ -36,6 +36,7 @@ import json
 import math
 import sys
 import time
+from collections import deque
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -59,6 +60,20 @@ def dot2(a: tuple[Fraction, Fraction], b: tuple[Fraction, Fraction]) -> Fraction
 
 def det2(a: tuple[Fraction, Fraction], b: tuple[Fraction, Fraction]) -> Fraction:
     return a[0] * b[1] - a[1] * b[0]
+
+
+def add3(
+    a: tuple[Fraction, Fraction, Fraction],
+    b: tuple[Fraction, Fraction, Fraction],
+) -> tuple[Fraction, Fraction, Fraction]:
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+
+def scale3(
+    s: Fraction,
+    a: tuple[Fraction, Fraction, Fraction],
+) -> tuple[Fraction, Fraction, Fraction]:
+    return (s * a[0], s * a[1], s * a[2])
 
 
 def sub3(
@@ -166,6 +181,63 @@ def exact_angle_deg(
         ratio = 10.0 ** lg_ratio
         ang = math.degrees(math.atan2(ratio, 1.0 if dp > 0 else -1.0))
     return ang
+
+
+def exact_angle_3d_deg(
+    u: tuple[Fraction, Fraction, Fraction],
+    v: tuple[Fraction, Fraction, Fraction],
+) -> float:
+    """Compute angle in degrees between two exact 3D Fraction vectors without cancellation."""
+    dp = dot3(u, v)
+    cr = cross3(u, v)
+    cr_sq = dot3(cr, cr)
+    if cr_sq == 0:
+        return 0.0 if dp > 0 else 180.0
+    if dp == 0:
+        return 90.0
+    lg_ratio = 0.5 * frac_log10(cr_sq) - frac_log10(abs(dp))
+    if lg_ratio > 20.0:
+        ang = 90.0
+    elif lg_ratio < -20.0:
+        ratio = 10.0 ** lg_ratio
+        ang = math.degrees(ratio) if dp > 0 else 180.0 - math.degrees(ratio)
+    else:
+        ratio = 10.0 ** lg_ratio
+        ang = math.degrees(math.atan2(ratio, 1.0 if dp > 0 else -1.0))
+    return ang
+
+
+def check_exact_3d_halfspaces_lcm(
+    pts3: list[tuple[Fraction, Fraction, Fraction]],
+    faces3: list[tuple[int, int, int]],
+) -> int:
+    """
+    Verify ALL F * (V - 3) exact 3D strict half-space inequalities n_f . (p_v - p_a) < 0
+    using exact arbitrary-precision LCM integer arithmetic (ZERO float64 / ZERO rounding).
+    """
+    V = len(pts3)
+    L = math.lcm(*(c.denominator for pt in pts3 for c in pt))
+    px = [int(pt[0] * L) for pt in pts3]
+    py = [int(pt[1] * L) for pt in pts3]
+    pz = [int(pt[2] * L) for pt in pts3]
+    checks = 0
+    for fi, (a, b, c) in enumerate(faces3):
+        ax, ay, az = px[a], py[a], pz[a]
+        ux, uy, uz = px[b] - ax, py[b] - ay, pz[b] - az
+        vx, vy, vz = px[c] - ax, py[c] - ay, pz[c] - az
+        nx = uy * vz - uz * vy
+        ny = uz * vx - ux * vz
+        nz = ux * vy - uy * vx
+        if nx == 0 and ny == 0 and nz == 0:
+            raise AssertionError(f"Collinear 3D face {fi}")
+        rhs = nx * ax + ny * ay + nz * az
+        for vi in range(V):
+            if vi == a or vi == b or vi == c:
+                continue
+            if not (nx * px[vi] + ny * py[vi] + nz * pz[vi] < rhs):
+                raise AssertionError(f"3D strict convexity failed at face {fi}, vertex {vi}")
+            checks += 1
+    return checks
 
 
 def is_purely_stacked(n: int, n_rim: int, faces: list[tuple[int, int, int]]) -> bool:
@@ -282,9 +354,10 @@ def load_cap_dict(d: dict[str, Any]) -> dict[str, Any]:
         or z_geom is not None
     )
     has_pure_edge_claim = (
-        isinstance(d.get("z3_global_modeA"), dict)
+        d.get("cdcl_mode") == "A"
+        or isinstance(d.get("z3_global_modeA"), dict)
         or (isinstance(d.get("z3_results"), dict) and "mode_A_pure_edgeScore" in d["z3_results"])
-        or (isinstance(d.get("audit"), dict) and "z3_pure_exact" in d["audit"])
+        or (isinstance(d.get("audit"), dict) and ("z3_pure_exact" in d["audit"] or d["audit"].get("status") == "UNSAT"))
         or (Z is None and hub_spec is None and not has_mode_b_claim)
     )
     if hub_spec is not None:
@@ -599,19 +672,8 @@ def check_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
     if V - E + F != 2:
         raise AssertionError(f"3D Euler != 2: V={V}, E={E}, F={F}")
 
-    # ALL exact 3D strict half-space inequalities
-    halfspace_checks = 0
-    for fi, (a, b, c) in enumerate(faces3):
-        pa, pb, pc = pts3[a], pts3[b], pts3[c]
-        nvec = cross3(sub3(pb, pa), sub3(pc, pa))
-        if nvec == (0, 0, 0):
-            raise AssertionError(f"Collinear 3D face {fi}")
-        for vi in range(V):
-            if vi == a or vi == b or vi == c:
-                continue
-            if not (dot3(nvec, sub3(pts3[vi], pa)) < 0):
-                raise AssertionError(f"3D strict convexity failed at face {fi}, vertex {vi}")
-            halfspace_checks += 1
+    # ALL exact 3D strict half-space inequalities (exact LCM integer arithmetic)
+    halfspace_checks = check_exact_3d_halfspaces_lcm(pts3, faces3)
 
     # Verify top_cap and bot_cap
     top_cap = load_cap_dict(d["top_cap"])
@@ -676,6 +738,532 @@ def check_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
         "top_res": top_res,
         "bot_res": bot_res,
     }
+
+
+# ---------------------------------------------------------------------------
+# Exact 3D Planar-Equilateral Cap & 4-Cap Regular-Tetrahedron Verification
+# ---------------------------------------------------------------------------
+
+def _check_planar_3d_cap_exact(
+    P3: list[tuple[Fraction, Fraction, Fraction]],
+    Z: list[Fraction],
+    n0: tuple[Fraction, Fraction, Fraction],
+    faces: list[tuple[int, int, int]],
+    n_rim: int = 3,
+) -> dict[str, Any]:
+    """
+    100% exact Fraction verification of an open cap embedded in a 3D plane with
+    outward normal n0 (e.g. an equilateral face of the integer regular tetrahedron).
+    """
+    n = len(P3)
+    edge_left: dict[tuple[int, int], int] = {}
+    for fi, (a, b, c) in enumerate(faces):
+        if len({a, b, c}) != 3:
+            raise AssertionError(f"Degenerate face {fi}: {(a, b, c)}")
+        d1 = sub3(P3[b], P3[a])
+        d2 = sub3(P3[c], P3[a])
+        if dot3(n0, cross3(d1, d2)) <= 0:
+            raise AssertionError(f"Planar 3D face {fi} {(a, b, c)} is not strictly CCW")
+        for u, v in ((a, b), (b, c), (c, a)):
+            if (u, v) in edge_left:
+                raise AssertionError(f"Duplicate directed edge {(u, v)}")
+            edge_left[(u, v)] = fi
+
+    bdry = {(u, v) for (u, v) in edge_left if (v, u) not in edge_left}
+    if len(bdry) != n_rim:
+        raise AssertionError(f"Expected {n_rim} boundary edges, found {len(bdry)}")
+    bdry_next: dict[int, int] = {}
+    for u, v in bdry:
+        if u >= n_rim or v >= n_rim:
+            raise AssertionError(f"Boundary edge {(u, v)} touches non-rim vertex (n_rim={n_rim})")
+        if u in bdry_next:
+            raise AssertionError(f"Non-manifold boundary at vertex {u}")
+        bdry_next[u] = v
+    cur = 0
+    seen_rim = []
+    for _ in range(n_rim):
+        seen_rim.append(cur)
+        cur = bdry_next[cur]
+    if cur != 0 or len(set(seen_rim)) != n_rim:
+        raise AssertionError(f"Boundary is not a single cycle on 0..{n_rim - 1}")
+
+    E = (len(edge_left) + len(bdry)) // 2
+    F = len(faces)
+    if n - E + F != 1:
+        raise AssertionError(f"Euler characteristic != 1: V={n}, E={E}, F={F}")
+
+    # Exact in-plane gradients & ALL F*(V-3) strict concavity gaps > 0
+    grads: list[tuple[Fraction, Fraction, Fraction]] = []
+    concavity_pairs_checked = 0
+    for fi, (a, b, c) in enumerate(faces):
+        d1 = sub3(P3[b], P3[a])
+        d2 = sub3(P3[c], P3[a])
+        h1 = Z[b] - Z[a]
+        h2 = Z[c] - Z[a]
+        D = dot3(n0, cross3(d1, d2))
+        num = cross3(sub3(scale3(h1, d2), scale3(h2, d1)), n0)
+        gf = (num[0] / D, num[1] / D, num[2] / D)
+        if dot3(gf, n0) != 0 or dot3(gf, d1) != h1 or dot3(gf, d2) != h2:
+            raise AssertionError(f"Exact in-plane gradient identity failed at face {fi}")
+        grads.append(gf)
+        for w in range(n):
+            if w == a or w == b or w == c:
+                continue
+            gap = Z[a] + dot3(gf, sub3(P3[w], P3[a])) - Z[w]
+            if not (gap > 0):
+                raise AssertionError(f"Global strict concavity violated at face {fi}, vertex {w}")
+            concavity_pairs_checked += 1
+
+    # Exact proportional positive Gaussian curvatures kappa_z > 0
+    kappas = [Fraction(0)] * n
+    for z in range(n_rim, n):
+        s = Fraction(0)
+        for fi, (a, b, c) in enumerate(faces):
+            if z == a or z == b or z == c:
+                succ = b if z == a else (c if z == b else a)
+                fR = edge_left[(succ, z)]
+                s += dot3(n0, cross3(grads[fR], grads[fi]))
+        if s <= 0:
+            raise AssertionError(f"Non-positive planar 3D curvature kappa[{z}] = {s}")
+        kappas[z] = s
+
+    # Build CCW vertex fans
+    fans: list[list[int]] = []
+    for v in range(n):
+        out_next: dict[int, int] = {}
+        in_prev: dict[int, int] = {}
+        for a, b, c in faces:
+            if v == a:
+                w1, w2 = b, c
+            elif v == b:
+                w1, w2 = c, a
+            elif v == c:
+                w1, w2 = a, b
+            else:
+                continue
+            out_next[w1] = w2
+            in_prev[w2] = w1
+        if v >= n_rim:
+            start = next(iter(out_next))
+            sp = [start]
+            cur = out_next[start]
+            while cur != start:
+                sp.append(cur)
+                cur = out_next[cur]
+            if len(sp) != len(out_next):
+                raise AssertionError(f"Disconnected fan at interior vertex {v}")
+            fans.append(sp)
+        else:
+            starts = [w for w in out_next if w not in in_prev]
+            if len(starts) != 1:
+                raise AssertionError(f"Non-manifold fan at rim vertex {v}")
+            sp = [starts[0]]
+            cur = starts[0]
+            while cur in out_next:
+                cur = out_next[cur]
+                sp.append(cur)
+            if len(sp) != len(out_next) + 1:
+                raise AssertionError(f"Disconnected fan at rim vertex {v}")
+            fans.append(sp)
+
+    # Exact metrics on planar base
+    dmin_sq: Fraction | None = None
+    diam_sq = Fraction(0)
+    for i in range(n):
+        for j in range(i + 1, n):
+            diff = sub3(P3[i], P3[j])
+            d2 = dot3(diff, diff)
+            if dmin_sq is None or d2 < dmin_sq:
+                dmin_sq = d2
+            if d2 > diam_sq:
+                diam_sq = d2
+    assert dmin_sq is not None and dmin_sq > 0 and diam_sq > 0
+    log10_dmin_D = 0.5 * (frac_log10(dmin_sq) - frac_log10(diam_sq))
+
+    alt_min_sq: Fraction | None = None
+    theta_min_flat = 180.0
+    theta_max_flat = 0.0
+    for a, b, c in faces:
+        pa, pb, pc = P3[a], P3[b], P3[c]
+        ab = sub3(pb, pa)
+        bc = sub3(pc, pb)
+        ca = sub3(pa, pc)
+        cr = cross3(ab, sub3(pc, pa))
+        area2_sq = dot3(cr, cr)
+        e_max_sq = max(dot3(ab, ab), dot3(bc, bc), dot3(ca, ca))
+        alt_sq = area2_sq / e_max_sq
+        if alt_min_sq is None or alt_sq < alt_min_sq:
+            alt_min_sq = alt_sq
+        for u, v in (
+            (sub3(pb, pa), sub3(pc, pa)),
+            (sub3(pa, pb), sub3(pc, pb)),
+            (sub3(pa, pc), sub3(pb, pc)),
+        ):
+            ang = exact_angle_3d_deg(u, v)
+            if ang < theta_min_flat:
+                theta_min_flat = ang
+            if ang > theta_max_flat:
+                theta_max_flat = ang
+    assert alt_min_sq is not None and alt_min_sq > 0
+    log10_altmin_D = 0.5 * (frac_log10(alt_min_sq) - frac_log10(diam_sq))
+
+    k_int = [kappas[z] for z in range(n_rim, n)]
+    log10_k_ratio = frac_log10(max(k_int)) - frac_log10(min(k_int))
+    int_degs = [len(fans[v]) for v in range(n_rim, n)]
+
+    return {
+        "kappas": kappas,
+        "fans": fans,
+        "E": E,
+        "F": F,
+        "concavity_pairs_checked": concavity_pairs_checked,
+        "min_int_deg": min(int_degs),
+        "num_deg3_int": sum(1 for deg in int_degs if deg == 3),
+        "purely_stacked": is_purely_stacked(n, n_rim, faces),
+        "theta_min_flat_deg": round(theta_min_flat, 6),
+        "theta_max_flat_deg": round(theta_max_flat, 6),
+        "d_min_over_D": float(f"{10.0 ** log10_dmin_D:.6e}") if log10_dmin_D > -300 else 0.0,
+        "log10_d_min_over_D": round(log10_dmin_D, 4),
+        "alt_min_over_D": float(f"{10.0 ** log10_altmin_D:.6e}") if log10_altmin_D > -300 else 0.0,
+        "log10_alt_min_over_D": round(log10_altmin_D, 4),
+        "kappa_ratio": float(f"{10.0 ** log10_k_ratio:.6e}") if log10_k_ratio < 300 else float("inf"),
+        "log10_kappa_ratio": round(log10_k_ratio, 4),
+        "diam_sq": diam_sq,
+    }
+
+
+def _angle_stats_3d_exact(
+    pts3: list[tuple[Fraction, Fraction, Fraction]],
+    faces3: list[tuple[int, int, int]],
+) -> tuple[float, float]:
+    tmin = 180.0
+    tmax = 0.0
+    for a, b, c in faces3:
+        pa, pb, pc = pts3[a], pts3[b], pts3[c]
+        for u, v in (
+            (sub3(pb, pa), sub3(pc, pa)),
+            (sub3(pa, pb), sub3(pc, pb)),
+            (sub3(pa, pc), sub3(pb, pc)),
+        ):
+            ang = exact_angle_3d_deg(u, v)
+            if ang < tmin:
+                tmin = ang
+            if ang > tmax:
+                tmax = ang
+    return tmin, tmax
+
+
+def check_finite_z_cap_exact(d: dict[str, Any]) -> dict[str, Any]:
+    """
+    100% exact Fraction verification of a finite-height 3D cap mounted on an
+    equilateral triangle (Q3_exact + barycentric_exact + h_normal_exact + faces).
+    """
+    Q3 = [tuple(parse_frac(c) for c in q) for q in d["Q3_exact"]]
+    bary = [tuple(parse_frac(c) for c in b) for b in d["barycentric_exact"]]
+    H = [parse_frac(h) for h in d["h_normal_exact"]]
+    faces = [tuple(int(i) for i in f) for f in d["faces"]]
+    n = len(Q3)
+    assert len(bary) == n and len(H) == n
+    if H[0] != 0 or H[1] != 0 or H[2] != 0:
+        raise AssertionError("Rim vertices of finite-z cap must have h_normal == 0")
+
+    T0, T1, T2 = Q3[0], Q3[1], Q3[2]
+    cr_rim = cross3(sub3(T1, T0), sub3(T2, T0))
+    if cr_rim == (0, 0, 0):
+        raise AssertionError("Degenerate rim triangle in finite-z cap")
+
+    # Verify exact barycentric + normal consistency and recover exact normal step vector
+    P3_base: list[tuple[Fraction, Fraction, Fraction]] = []
+    n_step: tuple[Fraction, Fraction, Fraction] | None = None
+    for i, (l0, l1, l2) in enumerate(bary):
+        if l0 + l1 + l2 != 1:
+            raise AssertionError(f"Barycentric coords at vertex {i} do not sum to 1")
+        base_pt = (
+            l0 * T0[0] + l1 * T1[0] + l2 * T2[0],
+            l0 * T0[1] + l1 * T1[1] + l2 * T2[1],
+            l0 * T0[2] + l1 * T1[2] + l2 * T2[2],
+        )
+        P3_base.append(base_pt)
+        diff = sub3(Q3[i], base_pt)
+        if H[i] == 0:
+            if diff != (0, 0, 0):
+                raise AssertionError(f"Vertex {i} has h=0 but Q3 != base_pt")
+        else:
+            step = (diff[0] / H[i], diff[1] / H[i], diff[2] / H[i])
+            if n_step is None:
+                if cross3(step, cr_rim) != (0, 0, 0) or dot3(step, cr_rim) <= 0:
+                    raise AssertionError(f"Normal step vector {step} not outward normal to rim")
+                n_step = step
+            elif step != n_step:
+                raise AssertionError(f"Inconsistent normal step at vertex {i}: {step} vs {n_step}")
+    assert n_step is not None
+
+    # 1. Exact planar equilateral concavity & positive Gaussian curvatures
+    planar = _check_planar_3d_cap_exact(P3_base, H, n_step, faces, n_rim=3)
+
+    # 2. ALL F*(V-3) exact 3D strict half-space checks on Q3_exact
+    halfspace_checks = check_exact_3d_halfspaces_lcm(Q3, faces)
+
+    # 3. Exact 3D triangle angles and exact Z_max / D height ratio
+    tmin_3d, tmax_3d = _angle_stats_3d_exact(Q3, faces)
+    h_max = max(H)
+    zmax_sq_over_d_sq = (h_max * h_max * dot3(n_step, n_step)) / planar["diam_sq"]
+    z_max_over_D = 10.0 ** (0.5 * frac_log10(zmax_sq_over_d_sq))
+
+    metrics: dict[str, Any] = {
+        "kind": "convex_cap",
+        "finite_z_certified": True,
+        "V": n,
+        "E": planar["E"],
+        "F": planar["F"],
+        "n_rim": 3,
+        "min_int_deg": planar["min_int_deg"],
+        "num_deg3_int": planar["num_deg3_int"],
+        "purely_stacked": planar["purely_stacked"],
+        "theta_min_deg": round(tmin_3d, 6),
+        "theta_max_deg": round(tmax_3d, 6),
+        "theta_min_flat_deg": planar["theta_min_flat_deg"],
+        "theta_max_flat_deg": planar["theta_max_flat_deg"],
+        "d_min_over_D": planar["d_min_over_D"],
+        "log10_d_min_over_D": planar["log10_d_min_over_D"],
+        "alt_min_over_D": planar["alt_min_over_D"],
+        "log10_alt_min_over_D": planar["log10_alt_min_over_D"],
+        "Z_max_over_D": round(z_max_over_D, 6),
+        "kappa_ratio": planar["kappa_ratio"],
+        "log10_kappa_ratio": planar["log10_kappa_ratio"],
+        "max_p_denom_bits": max(c.denominator.bit_length() for pt in bary for c in pt),
+        "max_z_denom_bits": max(h.denominator.bit_length() for h in H),
+        "max_q3_denom_bits": max(c.denominator.bit_length() for pt in Q3 for c in pt),
+        "is_integer_grid_P": False,
+        "concavity_pairs_checked": planar["concavity_pairs_checked"],
+        "halfspace_checks": halfspace_checks,
+    }
+    return {
+        "P3_base": P3_base,
+        "kappas": planar["kappas"],
+        "fans": planar["fans"],
+        "metrics": metrics,
+    }
+
+
+def check_regtet_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
+    """
+    100% exact Fraction verification of a 4-congruent-cap regular-tetrahedron closed 3D
+    strictly convex polyhedron — supports BOTH:
+      - Track 3 schema (`closed_3d` + `tet_vertices_exact` + `cap_template_*`), and
+      - Track 1 finite-height certified schema (`pts3_exact` + `faces`, 4 congruent 57v caps).
+    """
+    is_track3 = "closed_3d" in d
+    if is_track3:
+        c3 = d["closed_3d"]
+        pts3 = [tuple(parse_frac(c) for c in pt) for pt in c3["pts3_exact"]]
+        faces3 = [tuple(int(i) for i in f) for f in c3["faces"]]
+    else:
+        pts3 = [tuple(parse_frac(c) for c in pt) for pt in d["pts3_exact"]]
+        faces3 = [tuple(int(i) for i in f) for f in d["faces"]]
+
+    V = len(pts3)
+    F = len(faces3)
+
+    # 1. Exact closed orientable triangulated manifold (V - E + F = 2)
+    dir_edges: set[tuple[int, int]] = set()
+    adj3: list[set[int]] = [set() for _ in range(V)]
+    for fi, (a, b, c) in enumerate(faces3):
+        if len({a, b, c}) != 3:
+            raise AssertionError(f"Degenerate 3D face {fi}: {(a, b, c)}")
+        for u, v in ((a, b), (b, c), (c, a)):
+            if (u, v) in dir_edges:
+                raise AssertionError(f"Duplicate 3D directed edge {(u, v)}")
+            dir_edges.add((u, v))
+            adj3[u].add(v)
+            adj3[v].add(u)
+    for u, v in dir_edges:
+        if (v, u) not in dir_edges:
+            raise AssertionError(f"Unmatched 3D boundary edge {(u, v)}")
+    E = len(dir_edges) // 2
+    if V - E + F != 2:
+        raise AssertionError(f"3D Euler != 2: V={V}, E={E}, F={F}")
+
+    # 2. ALL F*(V-3) exact 3D strict half-space inequalities < 0 (exact LCM integer math)
+    halfspace_checks = check_exact_3d_halfspaces_lcm(pts3, faces3)
+    tmin_3d, tmax_3d = _angle_stats_3d_exact(pts3, faces3)
+    degs = [len(s) for s in adj3]
+
+    if is_track3:
+        # 3. Exact 4-cap T_d decomposition, coordinate consistency & Euclidean congruence
+        tet_v = [tuple(parse_frac(c) for c in pt) for pt in d["tet_vertices_exact"]]
+        tet_faces = d["tet_faces"]
+        bary = [tuple(parse_frac(c) for c in bc) for bc in d["cap_template_barycentric_exact"]]
+        Z_cap = [parse_frac(z) for z in d["cap_template_Z_exact"]]
+        F_cap_list = [tuple(int(i) for i in f) for f in d["cap_template_faces"]]
+        eps = parse_frac(d["eps"])
+        if not (eps > 0 and Z_cap[0] == 0 and Z_cap[1] == 0 and Z_cap[2] == 0):
+            raise AssertionError("Invalid eps or non-zero rim Z on regtet template")
+        n_cap = len(bary)
+        F_cap = len(F_cap_list)
+        if V != 4 + 4 * (n_cap - 3) or F != 4 * F_cap:
+            raise AssertionError(f"4-cap vertex/face count mismatch: V={V}, F={F}, cap={n_cap}/{F_cap}")
+
+        edge_sq = {
+            dot3(sub3(tet_v[i], tet_v[j]), sub3(tet_v[i], tet_v[j]))
+            for i in range(4)
+            for j in range(i + 1, 4)
+        }
+        if len(edge_sq) != 1:
+            raise AssertionError(f"Base tetrahedron is not regular: edge_sq={edge_sq}")
+
+        pts3_idx = {pt: idx for idx, pt in enumerate(pts3)}
+        f_set_3d = set(faces3)
+        cap_planes = []
+        for k_f, tf in enumerate(tet_faces):
+            va, vb, vc = [int(i) for i in tf["rim_indices"]]
+            nv = tuple(parse_frac(c) for c in tf["outward_normal"])
+            cr = cross3(sub3(tet_v[vb], tet_v[va]), sub3(tet_v[vc], tet_v[va]))
+            if dot3(cr, nv) <= 0 or cross3(cr, nv) != (0, 0, 0):
+                raise AssertionError(f"Invalid outward normal on tet face {k_f}")
+            P3_k = []
+            vmap = {}
+            for i, (l0, l1, l2) in enumerate(bary):
+                if l0 + l1 + l2 != 1:
+                    raise AssertionError(f"Barycentric sum != 1 at vertex {i}")
+                base_pt = (
+                    l0 * tet_v[va][0] + l1 * tet_v[vb][0] + l2 * tet_v[vc][0],
+                    l0 * tet_v[va][1] + l1 * tet_v[vb][1] + l2 * tet_v[vc][1],
+                    l0 * tet_v[va][2] + l1 * tet_v[vb][2] + l2 * tet_v[vc][2],
+                )
+                P3_k.append(base_pt)
+                lifted_pt = add3(base_pt, scale3(eps * Z_cap[i], nv))
+                if lifted_pt not in pts3_idx:
+                    raise AssertionError(f"Cap {k_f} vertex {i} missing from closed_3d")
+                vmap[i] = pts3_idx[lifted_pt]
+            for a, b, c in F_cap_list:
+                if (vmap[a], vmap[b], vmap[c]) not in f_set_3d:
+                    raise AssertionError(f"Cap {k_f} face {(a, b, c)} missing from closed_3d")
+            cap_planes.append((P3_k, nv))
+
+        P3_0, n0 = cap_planes[0]
+        nv_norm2 = dot3(n0, n0)
+        for k_f in range(1, 4):
+            P3_k, nk = cap_planes[k_f]
+            if dot3(nk, nk) != nv_norm2:
+                raise AssertionError(f"Normal length mismatch on tet face {k_f}")
+            for i in range(3):
+                for j in range(i + 1, 3):
+                    d0 = sub3(P3_0[i], P3_0[j])
+                    dk = sub3(P3_k[i], P3_k[j])
+                    if dot3(d0, d0) != dot3(dk, dk):
+                        raise AssertionError(f"Rim congruence mismatch on tet face {k_f}")
+
+        planar = _check_planar_3d_cap_exact(P3_0, Z_cap, n0, F_cap_list, n_rim=3)
+        metrics: dict[str, Any] = {
+            "kind": "closed_polyhedron",
+            "architecture": "regular_tetrahedron_4_congruent_equilateral_caps",
+            "V": V,
+            "E": E,
+            "F": F,
+            "n_rim": 3,
+            "cap_V": n_cap,
+            "cap_F": F_cap,
+            "min_deg": min(degs),
+            "num_deg3": sum(1 for deg in degs if deg == 3),
+            "halfspace_checks": halfspace_checks,
+            "cap_concavity_pairs_checked": planar["concavity_pairs_checked"],
+            "theta_min_deg": round(tmin_3d, 6),
+            "theta_max_deg": round(tmax_3d, 6),
+            "theta_min_flat_deg": planar["theta_min_flat_deg"],
+            "theta_max_flat_deg": planar["theta_max_flat_deg"],
+            "top_d_min_over_D": planar["d_min_over_D"],
+            "top_log10_d_min_over_D": planar["log10_d_min_over_D"],
+            "max_p_denom_bits": max(c.denominator.bit_length() for pt in pts3 for c in pt),
+            "max_z_denom_bits": max(z.denominator.bit_length() for z in Z_cap),
+        }
+        return {
+            "metrics": metrics,
+            "cap0_P3": P3_0,
+            "cap0_kappas": planar["kappas"],
+            "cap0_fans": planar["fans"],
+        }
+    else:
+        # Track 1 finite-height 4-congruent-cap regular tetrahedron (pts3_exact + faces)
+        if (V - 4) % 4 != 0 or F % 4 != 0:
+            raise AssertionError(f"Expected 4-cap regular tet counts, got V={V}, F={F}")
+        int_per_cap = (V - 4) // 4
+        F_cap = F // 4
+        n_cap = int_per_cap + 3
+        tet_rims = [(0, 1, 2), (0, 3, 1), (0, 2, 3), (1, 3, 2)]
+        caps = []
+        for m in range(4):
+            f_slice = faces3[m * F_cap : (m + 1) * F_cap]
+            r0, r1, r2 = tet_rims[m]
+            vlist = [r0, r1, r2] + list(range(4 + int_per_cap * m, 4 + int_per_cap * (m + 1)))
+            inv_map = {gv: lv for lv, gv in enumerate(vlist)}
+            local_faces = [(inv_map[a], inv_map[b], inv_map[c]) for (a, b, c) in f_slice]
+            local_Q = [pts3[gv] for gv in vlist]
+            caps.append((local_Q, local_faces))
+
+        Q0, F0 = caps[0]
+        # Verify exact orientation-preserving Euclidean congruence of all 4 caps
+        for m in range(1, 4):
+            Qm, Fm = caps[m]
+            if Fm != F0:
+                raise AssertionError(f"Cap {m} face topology differs from Cap 0")
+            for i in range(n_cap):
+                for j in range(i + 1, n_cap):
+                    d0 = sub3(Q0[i], Q0[j])
+                    dm = sub3(Qm[i], Qm[j])
+                    if dot3(d0, d0) != dot3(dm, dm):
+                        raise AssertionError(f"Distance mismatch on cap {m} pair ({i},{j})")
+            det0 = dot3(cross3(sub3(Q0[1], Q0[0]), sub3(Q0[2], Q0[0])), sub3(Q0[3], Q0[0]))
+            detm = dot3(cross3(sub3(Qm[1], Qm[0]), sub3(Qm[2], Qm[0])), sub3(Qm[3], Qm[0]))
+            if not (det0 == detm and det0 > 0):
+                raise AssertionError(f"Orientation mismatch on cap {m}: {det0} vs {detm}")
+
+        # Project Cap 0 orthogonally onto its equilateral base face to verify planar concavity + curvatures
+        T0, T1, T2 = Q0[0], Q0[1], Q0[2]
+        n0 = cross3(sub3(T1, T0), sub3(T2, T0))
+        n0_sq = dot3(n0, n0)
+        P3_0: list[tuple[Fraction, Fraction, Fraction]] = []
+        H0: list[Fraction] = []
+        for q in Q0:
+            h_val = dot3(sub3(q, T0), n0) / n0_sq
+            H0.append(h_val)
+            P3_0.append(sub3(q, scale3(h_val, n0)))
+
+        planar = _check_planar_3d_cap_exact(P3_0, H0, n0, F0, n_rim=3)
+        h_max = max(H0)
+        zmax_sq_over_d_sq = (h_max * h_max * n0_sq) / planar["diam_sq"]
+        z_max_over_D = 10.0 ** (0.5 * frac_log10(zmax_sq_over_d_sq))
+
+        metrics = {
+            "kind": "closed_polyhedron",
+            "architecture": "regular_tetrahedron_4_congruent_equilateral_caps",
+            "finite_z_certified": True,
+            "V": V,
+            "E": E,
+            "F": F,
+            "n_rim": 3,
+            "cap_V": n_cap,
+            "cap_F": F_cap,
+            "min_deg": min(degs),
+            "num_deg3": sum(1 for deg in degs if deg == 3),
+            "halfspace_checks": halfspace_checks,
+            "cap_concavity_pairs_checked": planar["concavity_pairs_checked"],
+            "theta_min_deg": round(tmin_3d, 6),
+            "theta_max_deg": round(tmax_3d, 6),
+            "theta_min_flat_deg": planar["theta_min_flat_deg"],
+            "theta_max_flat_deg": planar["theta_max_flat_deg"],
+            "Z_max_over_D": round(z_max_over_D, 6),
+            "top_d_min_over_D": planar["d_min_over_D"],
+            "top_log10_d_min_over_D": planar["log10_d_min_over_D"],
+            "max_p_denom_bits": max(c.denominator.bit_length() for pt in pts3 for c in pt),
+            "max_z_denom_bits": max(h.denominator.bit_length() for h in H0),
+        }
+        return {
+            "metrics": metrics,
+            "cap0_P3": P3_0,
+            "cap0_kappas": planar["kappas"],
+            "cap0_fans": planar["fans"],
+        }
 
 
 # ---------------------------------------------------------------------------
@@ -875,6 +1463,297 @@ def make_min_fan_sets_exact(
     return sorted(ins_s), sorted(outs_s)
 
 
+def _compute_interior_cut_dominators(
+    fans: list[list[int]],
+    n: int,
+    n_rim: int,
+) -> dict[int, tuple[int, set[int]]]:
+    """Find smallest interior cut-vertex dominator (c, component) for each interior vertex."""
+    int_adj = {v: [w for w in fans[v] if w >= n_rim] for v in range(n_rim, n)}
+    all_int = set(range(n_rim, n))
+    best_cut: dict[int, tuple[int, set[int]]] = {}
+    for c in range(n_rim, n):
+        rem = all_int - {c}
+        seen: set[int] = set()
+        comps: list[set[int]] = []
+        for s in rem:
+            if s in seen:
+                continue
+            comp = {s}
+            q = deque([s])
+            seen.add(s)
+            while q:
+                u = q.popleft()
+                for w in int_adj[u]:
+                    if w != c and w not in seen:
+                        seen.add(w)
+                        comp.add(w)
+                        q.append(w)
+            comps.append(comp)
+        if len(comps) > 1:
+            for comp in comps:
+                if len(comp) < len(all_int) - 1:
+                    for x in comp:
+                        if x not in best_cut or len(comp) < len(best_cut[x][1]):
+                            best_cut[x] = (c, comp)
+    return best_cut
+
+
+def _make_min_edge_clause_cut(
+    x: int,
+    W_xy: list[int],
+    sub_x: set[int],
+    n_rim: int,
+    n: int,
+    local_cut: dict[int, tuple[int, set[int]]],
+) -> tuple[list[int], list[int]]:
+    forced_outs: list[int] = []
+    allowed_pos: set[int] | None = None
+    if x in local_cut:
+        c, comp = local_cut[x]
+        if c not in sub_x:
+            forced_outs.append(c)
+            allowed_pos = comp
+    neg_in = sorted([z for z in sub_x if z != x and W_xy[z] < 0], key=lambda z: W_xy[z])
+    if allowed_pos is not None:
+        pos_out = sorted([u for u in allowed_pos if u not in sub_x and W_xy[u] > 0], key=lambda u: -W_xy[u])
+    else:
+        pos_out = sorted([u for u in range(n_rim, n) if u not in sub_x and W_xy[u] > 0], key=lambda u: -W_xy[u])
+    pos_in_sum = sum(W_xy[u] for u in sub_x if u != x and W_xy[u] > 0)
+    ins: list[int] = []
+    neg_sum = 0
+    for z in neg_in:
+        ins.append(z)
+        neg_sum += W_xy[z]
+        if neg_sum + pos_in_sum < 0:
+            break
+    assert neg_sum + pos_in_sum < 0
+    rem_pos = sum(W_xy[u] for u in pos_out)
+    outs: list[int] = []
+    for u in pos_out:
+        if neg_sum + pos_in_sum + rem_pos < 0:
+            break
+        outs.append(u)
+        rem_pos -= W_xy[u]
+    assert neg_sum + pos_in_sum + rem_pos < 0
+    for i in range(len(ins) - 1, -1, -1):
+        z = ins[i]
+        if neg_sum - W_xy[z] + pos_in_sum + rem_pos < 0:
+            neg_sum -= W_xy[z]
+            ins.pop(i)
+    for i in range(len(outs) - 1, -1, -1):
+        u = outs[i]
+        if neg_sum + pos_in_sum + rem_pos + W_xy[u] < 0:
+            rem_pos += W_xy[u]
+            outs.pop(i)
+    all_outs = list(forced_outs)
+    for u in outs:
+        if u not in all_outs:
+            all_outs.append(u)
+    if forced_outs:
+        assert allowed_pos is not None
+        ext_pos = sum(W_xy[u] for u in range(n_rim, n) if u != x and u not in allowed_pos and W_xy[u] > 0)
+        if neg_sum + pos_in_sum + rem_pos + ext_pos < 0:
+            all_outs = outs
+    return ins, all_outs
+
+
+def _verify_cap_z3_pure_cut_factorized(
+    P: list[Any],
+    kappas: list[Fraction],
+    fans: list[list[int]],
+    n_rim: int,
+    t0: float,
+) -> dict[str, Any]:
+    """
+    100% exact arbitrary-precision LCM integer cut-factorized Z3 CEGAR for large
+    pure-edgeScore caps (mode='A', zero vertex-fan witnesses).
+    """
+    import z3
+
+    n = len(P)
+    is_3d = len(P[0]) == 3
+    Lp = math.lcm(*(c.denominator for pt in P for c in pt))
+    Lk = math.lcm(*(k.denominator for k in kappas[n_rim:]))
+    P_int = [tuple(int(c * Lp) for c in pt) for pt in P]
+    K_int = [0] * n_rim + [int(k * Lk) for k in kappas[n_rim:]]
+
+    best_cut = _compute_interior_cut_dominators(fans, n, n_rim)
+    cut_verts = {c for (c, _) in best_cut.values()}
+    C_global = {v for v in range(n_rim, n) if (v not in best_cut) or (v in cut_verts)}
+    local_cut = {x: (c, comp) for x, (c, comp) in best_cut.items() if x not in C_global and c in C_global}
+
+    W: dict[tuple[int, int], list[int]] = {}
+    for x in range(n_rim, n):
+        px = P_int[x]
+        if is_3d:
+            diffs3 = [(px[0] - P_int[z][0], px[1] - P_int[z][1], px[2] - P_int[z][2]) for z in range(n)]
+            for y in fans[x]:
+                dyx3 = (P_int[y][0] - px[0], P_int[y][1] - px[1], P_int[y][2] - px[2])
+                W[(x, y)] = [0] * n_rim + [
+                    K_int[z] * (dyx3[0] * diffs3[z][0] + dyx3[1] * diffs3[z][1] + dyx3[2] * diffs3[z][2])
+                    for z in range(n_rim, n)
+                ]
+        else:
+            diffs2 = [(px[0] - P_int[z][0], px[1] - P_int[z][1]) for z in range(n)]
+            for y in fans[x]:
+                dyx2 = (P_int[y][0] - px[0], P_int[y][1] - px[1])
+                W[(x, y)] = [0] * n_rim + [
+                    K_int[z] * (dyx2[0] * diffs2[z][0] + dyx2[1] * diffs2[z][1])
+                    for z in range(n_rim, n)
+                ]
+
+    s = z3.SimpleSolver()
+    clauses = []
+    e: dict[tuple[int, int], Any] = {}
+    for x in range(n_rim, n):
+        lits = []
+        for y in fans[x]:
+            var = z3.Bool(f"e_{x}_{y}")
+            e[(x, y)] = var
+            lits.append(var)
+        clauses.append(z3.Or(lits))
+        for i in range(len(lits)):
+            for j in range(i + 1, len(lits)):
+                clauses.append(z3.Or(z3.Not(lits[i]), z3.Not(lits[j])))
+
+    pa: dict[tuple[int, int], Any] = {}
+    scope: dict[int, set[int]] = {}
+    for x in range(n_rim, n):
+        sc = (local_cut[x][1] | {local_cut[x][0]}) if x in local_cut else set(range(n_rim, n))
+        scope[x] = sc
+        for z in sc:
+            if z != x:
+                pa[(x, z)] = z3.Bool(f"pa_{x}_{z}")
+    for (x, z), v_xz in pa.items():
+        if x < z and (z, x) in pa:
+            clauses.append(z3.Or(z3.Not(v_xz), z3.Not(pa[(z, x)])))
+    for x in range(n_rim, n):
+        sc = scope[x]
+        for z in sc:
+            if z == x:
+                continue
+            for y in fans[z]:
+                ne = z3.Not(e[(z, y)])
+                if y < n_rim:
+                    clauses.append(z3.Or(ne, z3.Not(pa[(x, z)])))
+                elif y == x:
+                    clauses.append(z3.Or(ne, pa[(x, z)]))
+                elif y in sc:
+                    clauses.append(z3.Or(ne, z3.Not(pa[(x, y)]), pa[(x, z)]))
+                    clauses.append(z3.Or(ne, pa[(x, y)], z3.Not(pa[(x, z)])))
+                else:
+                    assert x in local_cut and z == local_cut[x][0]
+                    clauses.append(z3.Or(ne, z3.Not(pa[(x, z)])))
+
+    for x in range(n_rim, n):
+        has_cut = x in local_cut
+        c_cut, comp_cut = local_cut[x] if has_cut else (None, None)
+        for y in fans[x]:
+            row = W[(x, y)]
+            if has_cut:
+                assert c_cut is not None and comp_cut is not None
+                pos = sorted([u for u in comp_cut if u != x and row[u] > 0], key=lambda u: -row[u])
+                base_outs = [c_cut]
+                z_iter = comp_cut
+            else:
+                pos = sorted([u for u in range(n_rim, n) if u != x and row[u] > 0], key=lambda u: -row[u])
+                base_outs = []
+                z_iter = range(n_rim, n)
+            max_pos = sum(row[u] for u in pos)
+            for z in z_iter:
+                if z == x or row[z] >= 0:
+                    continue
+                rem = max_pos
+                outs = []
+                for u in pos:
+                    if row[z] + rem < 0:
+                        break
+                    outs.append(u)
+                    rem -= row[u]
+                    if len(outs) > 4:
+                        break
+                if row[z] + rem < 0 and len(outs) <= 4:
+                    clauses.append(
+                        z3.Or([z3.Not(e[(x, y)]), z3.Not(pa[(x, z)])] + [pa[(x, u)] for u in base_outs + outs])
+                    )
+    s.add(clauses)
+
+    iters = 0
+    edge_clauses = 0
+    while True:
+        iters += 1
+        r = s.check()
+        if r == z3.unsat:
+            return {
+                "status": "UNSAT",
+                "mode": "A",
+                "iters": iters,
+                "edge_clauses": edge_clauses,
+                "fan_clauses": 0,
+                "time_s": round(time.time() - t0, 3),
+            }
+        if r != z3.sat:
+            raise AssertionError(f"Unexpected Z3 result: {r}")
+        m = s.model()
+        par = list(range(n_rim)) + [-1] * (n - n_rim)
+        children: list[list[int]] = [[] for _ in range(n)]
+        for x in range(n_rim, n):
+            for y in fans[x]:
+                if z3.is_true(m.evaluate(e[(x, y)], model_completion=True)):
+                    par[x] = y
+                    children[y].append(x)
+                    break
+            assert par[x] != -1
+        sub: list[set[int] | None] = [None] * n
+
+        def get_sub(v: int) -> set[int]:
+            if sub[v] is not None:
+                return sub[v]  # type: ignore[return-value]
+            st = {v} if v >= n_rim else set()
+            for ch_v in children[v]:
+                st |= get_sub(ch_v)
+            sub[v] = st
+            return st
+
+        for v in range(n_rim, n):
+            get_sub(v)
+
+        nc = []
+        for x in range(n_rim, n):
+            y = par[x]
+            row = W[(x, y)]
+            sx = sub[x]
+            assert sx is not None
+            if sum(row[z] for z in sx) < 0:
+                ins, outs = _make_min_edge_clause_cut(x, row, sx, n_rim, n, local_cut)
+                cl = [z3.Not(e[(x, y)])]
+                sc = scope[x]
+                c_x = local_cut[x][0] if x in local_cut else None
+                for z in ins:
+                    if z == x:
+                        continue
+                    if z in sc:
+                        cl.append(z3.Not(pa[(x, z)]))
+                    else:
+                        assert c_x is not None
+                        cl.append(z3.Not(pa[(x, c_x)]))
+                        cl.append(z3.Not(pa[(c_x, z)]))
+                for u in outs:
+                    if u == x:
+                        continue
+                    if u in sc:
+                        cl.append(pa[(x, u)])
+                    else:
+                        assert c_x is not None
+                        cl.append(pa[(c_x, u)])
+                nc.append(z3.Or(cl))
+                edge_clauses += 1
+        if not nc:
+            raise AssertionError(f"SAT (surviving cut forest found under mode=A): par={par}")
+        s.add(nc)
+
+
 def verify_cap_z3_exact(
     P: list[tuple[Fraction, Fraction]],
     kappas: list[Fraction],
@@ -891,18 +1770,31 @@ def verify_cap_z3_exact(
 
     t0 = time.time()
     n = len(P)
-    fan_tests = build_fan_tests_exact(P, fans, n_rim=n_rim, mode=mode, hub_spec=hub_spec)
+    is_3d = len(P[0]) == 3
+    if is_3d and (mode != "A" or hub_spec):
+        raise AssertionError("3D planar embedding Z3 verification supports pure edgeScore (mode='A', hub_spec=None)")
+    fan_tests = [] if is_3d else build_fan_tests_exact(P, fans, n_rim=n_rim, mode=mode, hub_spec=hub_spec)
+    if mode == "A" and not fan_tests and (n - n_rim) > 65:
+        return _verify_cap_z3_pure_cut_factorized(P, kappas, fans, n_rim, t0)
 
     # Precompute exact Fraction edgeScore weights W[(x, y)][z]
     W: dict[tuple[int, int], list[Fraction]] = {}
     for x in range(n_rim, n):
         px = P[x]
-        diffs = [sub2(px, P[z]) for z in range(n)]
-        for y in fans[x]:
-            dyx = sub2(P[y], px)
-            W[(x, y)] = [Fraction(0)] * n_rim + [
-                kappas[z] * dot2(dyx, diffs[z]) for z in range(n_rim, n)
-            ]
+        if is_3d:
+            diffs3 = [sub3(px, P[z]) for z in range(n)]
+            for y in fans[x]:
+                dyx3 = sub3(P[y], px)
+                W[(x, y)] = [Fraction(0)] * n_rim + [
+                    kappas[z] * dot3(dyx3, diffs3[z]) for z in range(n_rim, n)
+                ]
+        else:
+            diffs = [sub2(px, P[z]) for z in range(n)]
+            for y in fans[x]:
+                dyx = sub2(P[y], px)
+                W[(x, y)] = [Fraction(0)] * n_rim + [
+                    kappas[z] * dot2(dyx, diffs[z]) for z in range(n_rim, n)
+                ]
 
     fc_cache: dict[int, tuple[list[Fraction], list[Fraction]]] = {}
 
@@ -1145,6 +2037,50 @@ def verify_file(
             entry["z3_top"] = z3_top
             entry["z3_bot"] = z3_bot
         return entry
+    elif "closed_3d" in d or ("pts3_exact" in d and "faces" in d):
+        res_tet = check_regtet_closed_3d_exact(d)
+        entry = {
+            "id": path.stem,
+            "path": rel,
+            "group": group,
+            **res_tet["metrics"],
+            "geometry_verified": True,
+            "geometry_time_s": round(time.time() - t0, 3),
+        }
+        if run_full:
+            z3_cap = verify_cap_z3_exact(
+                res_tet["cap0_P3"],
+                res_tet["cap0_kappas"],
+                res_tet["cap0_fans"],
+                n_rim=3,
+                mode="A",
+                hub_spec=None,
+            )
+            entry["z3_verified"] = True
+            entry["z3_cap0"] = z3_cap
+        return entry
+    elif "Q3_exact" in d and "barycentric_exact" in d:
+        res_fz = check_finite_z_cap_exact(d)
+        entry = {
+            "id": path.stem,
+            "path": rel,
+            "group": group,
+            **res_fz["metrics"],
+            "geometry_verified": True,
+            "geometry_time_s": round(time.time() - t0, 3),
+        }
+        if run_full:
+            z3_res = verify_cap_z3_exact(
+                res_fz["P3_base"],
+                res_fz["kappas"],
+                res_fz["fans"],
+                n_rim=3,
+                mode="A",
+                hub_spec=None,
+            )
+            entry["z3_verified"] = True
+            entry["z3"] = z3_res
+        return entry
     else:
         cap = load_cap_dict(d)
         res = check_cap_exact(cap)
@@ -1180,9 +2116,13 @@ def format_summary_line(entry: dict[str, Any]) -> str:
             f"tmax={entry['theta_max_deg']:8.4f}d ({entry['geometry_time_s']:.2f}s)"
         )
         if entry.get("z3_verified"):
-            zt = entry["z3_top"]
-            zb = entry["z3_bot"]
-            base += f" | Z3: top={zt['status']}({zt['mode']},{zt['time_s']}s) bot={zb['status']}({zb['mode']},{zb['time_s']}s)"
+            if "z3_top" in entry:
+                zt = entry["z3_top"]
+                zb = entry["z3_bot"]
+                base += f" | Z3: top={zt['status']}({zt['mode']},{zt['time_s']}s) bot={zb['status']}({zb['mode']},{zb['time_s']}s)"
+            elif "z3_cap0" in entry:
+                zc = entry["z3_cap0"]
+                base += f" | Z3(4xCap0): {zc['status']}({zc['mode']},it={zc['iters']},{zc['time_s']}s)"
         return base
     else:
         tag = "CVX" if kind == "convex_cap" else "ABS"
