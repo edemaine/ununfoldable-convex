@@ -222,11 +222,12 @@ def parse_frac(x: Any) -> Fraction:
 
 
 # ---------------------------------------------------------------------------
-# Unified JSON Loader (handles all schemas across Rounds 0-5)
+# Unified JSON Loader (handles all schemas across Rounds 0-6)
 # ---------------------------------------------------------------------------
 
 def load_cap_dict(d: dict[str, Any]) -> dict[str, Any]:
     """Normalize any open-cap JSON dict into a canonical exact-Fraction representation."""
+    z_geom: list[Fraction] | None = None
     if "verts" in d and "denom_P" in d:
         # Barish 71v integer-dyadic format
         dp = int(d["denom_P"])
@@ -243,8 +244,10 @@ def load_cap_dict(d: dict[str, Any]) -> dict[str, Any]:
         P = [(parse_frac(x), parse_frac(y)) for x, y in p_raw]
 
         z_raw = d.get("Z_exact") or d.get("Z") or d.get("Z_str")
+        zg_raw = d.get("Z_geom_exact")
         k_raw = d.get("kappas_exact") or d.get("kappa_str")
         Z = [parse_frac(z) for z in z_raw] if z_raw is not None else None
+        z_geom = [parse_frac(z) for z in zg_raw] if zg_raw is not None else None
         kappas_given = [parse_frac(k) for k in k_raw] if k_raw is not None else None
         if Z is None and kappas_given is None:
             raise ValueError("Missing heights Z or curvatures kappas")
@@ -273,11 +276,16 @@ def load_cap_dict(d: dict[str, Any]) -> dict[str, Any]:
         hub_spec = [(hub, face_to_spoke_pair(set(f1)), face_to_spoke_pair(set(f2)))]
 
     # Determine natural default Z3 verification mode from metadata
+    has_mode_b_claim = (
+        isinstance(d.get("mode_B_exact_z3"), dict)
+        or "Mode B" in str(d.get("architecture", ""))
+        or z_geom is not None
+    )
     has_pure_edge_claim = (
         isinstance(d.get("z3_global_modeA"), dict)
         or (isinstance(d.get("z3_results"), dict) and "mode_A_pure_edgeScore" in d["z3_results"])
         or (isinstance(d.get("audit"), dict) and "z3_pure_exact" in d["audit"])
-        or (Z is None and hub_spec is None)
+        or (Z is None and hub_spec is None and not has_mode_b_claim)
     )
     if hub_spec is not None:
         default_mode = "A"
@@ -290,6 +298,7 @@ def load_cap_dict(d: dict[str, Any]) -> dict[str, Any]:
         "kind": "convex_cap" if Z is not None else "abstract_cap",
         "P": P,
         "Z": Z,
+        "Z_geom": z_geom,
         "kappas_given": kappas_given,
         "faces": faces,
         "n_rim": n_rim,
@@ -351,15 +360,17 @@ def check_cap_exact(cap: dict[str, Any]) -> dict[str, Any]:
     if n - E + F != 1:
         raise AssertionError(f"Euler characteristic != 1: V={n}, E={E}, F={F}")
 
-    # 2. Convex lift checks (if Z is provided)
+    # 2. Convex lift checks (if Z is provided, or optional Z_geom for abstract caps)
     concavity_pairs_checked = 0
-    if Z is not None:
+    geom_concavity_pairs_checked = 0
+    z_lift = Z if Z is not None else cap.get("Z_geom")
+    if z_lift is not None:
         grads: list[tuple[Fraction, Fraction]] = []
         for a, b, c in faces:
             d1 = sub2(P[b], P[a])
             d2 = sub2(P[c], P[a])
-            h1 = Z[b] - Z[a]
-            h2 = Z[c] - Z[a]
+            h1 = z_lift[b] - z_lift[a]
+            h2 = z_lift[c] - z_lift[a]
             D = det2(d1, d2)
             grads.append(((h1 * d2[1] - h2 * d1[1]) / D, (h2 * d1[0] - h1 * d2[0]) / D))
 
@@ -373,9 +384,10 @@ def check_cap_exact(cap: dict[str, Any]) -> dict[str, Any]:
                     raise AssertionError(f"Non-concave interior edge {(u, v)}: fold={fold}")
 
         # Global strict concavity: ALL F * (V - 3) face-vertex pairs!
+        pairs_checked = 0
         for fi, (a, b, c) in enumerate(faces):
             pa, pb, pc = P[a], P[b], P[c]
-            za, zb, zc = Z[a], Z[b], Z[c]
+            za, zb, zc = z_lift[a], z_lift[b], z_lift[c]
             d1 = sub2(pb, pa)
             d2 = sub2(pc, pa)
             D = det2(d1, d2)
@@ -386,22 +398,31 @@ def check_cap_exact(cap: dict[str, Any]) -> dict[str, Any]:
                 lb = det2(dw, d2) / D
                 lc = det2(d1, dw) / D
                 zp = (Fraction(1) - lb - lc) * za + lb * zb + lc * zc
-                if not (Z[w] < zp):
+                if not (z_lift[w] < zp):
                     raise AssertionError(f"Global strict concavity violated at face {fi}, vertex {w}")
-                concavity_pairs_checked += 1
+                pairs_checked += 1
 
-        # Exact Gaussian curvatures kappa_z = (1/2) sum det(g_R, g_L) > 0
-        kappas = [Fraction(0)] * n
-        for z in range(n_rim, n):
-            s = Fraction(0)
-            for fi, (a, b, c) in enumerate(faces):
-                if z == a or z == b or z == c:
-                    succ = b if z == a else (c if z == b else a)
-                    fR = edge_left[(succ, z)]
-                    s += det2(grads[fR], grads[fi])
-            kappas[z] = s / 2
-            if kappas[z] <= 0:
-                raise AssertionError(f"Non-positive Gaussian curvature kappa[{z}] = {kappas[z]}")
+        if Z is not None:
+            concavity_pairs_checked = pairs_checked
+            # Exact Gaussian curvatures kappa_z = (1/2) sum det(g_R, g_L) > 0
+            kappas = [Fraction(0)] * n
+            for z in range(n_rim, n):
+                s = Fraction(0)
+                for fi, (a, b, c) in enumerate(faces):
+                    if z == a or z == b or z == c:
+                        succ = b if z == a else (c if z == b else a)
+                        fR = edge_left[(succ, z)]
+                        s += det2(grads[fR], grads[fi])
+                kappas[z] = s / 2
+                if kappas[z] <= 0:
+                    raise AssertionError(f"Non-positive Gaussian curvature kappa[{z}] = {kappas[z]}")
+        else:
+            geom_concavity_pairs_checked = pairs_checked
+            assert kappas_given is not None and len(kappas_given) == n
+            kappas = list(kappas_given)
+            for z in range(n_rim, n):
+                if kappas[z] <= 0:
+                    raise AssertionError(f"Non-positive abstract curvature kappa[{z}] = {kappas[z]}")
     else:
         assert kappas_given is not None and len(kappas_given) == n
         kappas = list(kappas_given)
@@ -531,6 +552,9 @@ def check_cap_exact(cap: dict[str, Any]) -> dict[str, Any]:
         metrics["concavity_pairs_checked"] = concavity_pairs_checked
     else:
         metrics["max_kappa_denom_bits"] = max(k.denominator.bit_length() for k in k_int)
+        if geom_concavity_pairs_checked > 0:
+            metrics["geom_concave_lift_verified"] = True
+            metrics["geom_concavity_pairs_checked"] = geom_concavity_pairs_checked
 
     return {
         "kappas": kappas,

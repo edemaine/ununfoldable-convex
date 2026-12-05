@@ -1,4 +1,4 @@
-# Research Progression Chronicle (Rounds 0–5)
+# Research Progression Chronicle (Rounds 0–6)
 
 This document chronicles the systematic reduction, de-singularization, and geometric
 improvement of verified counterexamples to Dürer's conjecture (strictly convex
@@ -204,7 +204,7 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
 | :--- | :--- | ---: | ---: | ---: | :---: | ---: | ---: | ---: |
 | [`polyhedron_87v_170f_lens.json`](../examples/champions/polyhedron_87v_170f_lens.json) | Closed 3D lens | **87** (3) | **170** | 3 | — | $179.9974^\circ$ | $-34.05$ / $-34.80$ | 149 / 398 |
 | [`polyhedron_97v_190f_one_ring_zerodeg3.json`](../examples/champions/polyhedron_97v_190f_one_ring_zerodeg3.json) | Closed 3D lens | **97** (3) | **190** | **4** | — | $178.1699^\circ$ | $-13.24$ / $-13.13$ | 53 / 160 |
-| [`cap_31v_3rim_one_ring_zerodeg3.json`](../examples/champions/cap_31v_3rim_one_ring_zerodeg3.json) | 3-rim convex cap | **31** (3) | **57** | **4** | No | $168.1641^\circ$ | $-12.37$ | 48 / 40 |
+| [`r5_cap_31v_3rim_one_ring_zerodeg3.json`](../examples/history/r5_cap_31v_3rim_one_ring_zerodeg3.json) | 3-rim convex cap (R5; polished in R6) | **31** (3) | **57** | **4** | No | $168.1641^\circ$ | $-12.37$ | 48 / 40 |
 | [`cap_57v_3rim_one_ring_truescale_170deg.json`](../examples/champions/cap_57v_3rim_one_ring_truescale_170deg.json) | 3-rim convex cap | 57 (3) | 109 | **4** | No | $169.9793^\circ$ | $-2.77$ | **11 / 14** |
 | [`cap_93v_3rim_161deg_zerodeg3.json`](../examples/champions/cap_93v_3rim_161deg_zerodeg3.json) | 3-rim convex cap | 93 (3) | 181 | **4** | No | $161.1727^\circ$ | $-5.94$ | 27 / 37 |
 | [`cap_123v_3rim_158deg_zerodeg3.json`](../examples/champions/cap_123v_3rim_158deg_zerodeg3.json) | 3-rim convex cap | 123 (3) | 241 | **4** | No | **$158.3342^\circ$** | $-7.99$ | 34 / 44 |
@@ -230,7 +230,8 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
 2. **The Two-Point "One Ring" Zero-Deg-3 Pareto Frontier (`31v / 97v` vs. `57v` 1× True Scale):**
    - Replacing all three 7v stacked pockets in the 28v bent-arm cap with 8v non-stacked
      NS8 gadgets and lifting the 23v macro cap and 8v core pocket $H$ via decoupled exact
-     LPs produced [`cap_31v_3rim_one_ring_zerodeg3.json`](../examples/champions/cap_31v_3rim_one_ring_zerodeg3.json):
+     LPs produced [`r5_cap_31v_3rim_one_ring_zerodeg3.json`](../examples/history/r5_cap_31v_3rim_one_ring_zerodeg3.json)
+     (superseded in Round 6 by the polished [`cap_31v_3rim_one_ring_zerodeg3.json`](../examples/champions/cap_31v_3rim_one_ring_zerodeg3.json)):
      **31 vertices / 57 faces**, **zero degree-3 vertices** ($\min d_{\text{int}} = 4$),
      $\theta_{\max} = 168.1641^\circ$, $\log_{10}(d_{\min}/D) = -12.37$ (+20.3 orders of
      magnitude better spread than the 28v stacked cap!), compact 48b/40b coordinates,
@@ -259,10 +260,63 @@ $T_3$) break the $4V_{\text{cap}} - 8$ scaling down to $\approx 3 V_{\text{cap}}
 
 ---
 
+## Round 6: Zero-Splitter Strictly Convex Caps, `31v` Polish, Blind & Open-Spiral Benchmarks, and Landscape Obstruction Theorems
+
+| File | Type | $V$ ($n_{\text{rim}}$) | $F$ | $\min d_{\text{int}}$ | Z3 Mode | $\theta_{\min}$ | $\theta_{\max}$ | $d_{\min}/D$ ($\log_{10}$) | $P / Z$ bits |
+| :--- | :--- | ---: | ---: | ---: | :---: | ---: | ---: | ---: | ---: |
+| [`cap_54v_3rim_nosplitter_ns8_spread.json`](../examples/champions/cap_54v_3rim_nosplitter_ns8_spread.json) | **3-rim convex cap** (zero splitters, NS8) | **54** (3) | **103** | **4** | Mode A (pure) | $0.2640^\circ$ | $179.4493^\circ$ | $1/396.0$ ($-2.60$) | **10 / 24** |
+| [`cap_51v_6rim_nosplitter_barish7.json`](../examples/champions/cap_51v_6rim_nosplitter_barish7.json) | **6-rim convex cap** (zero splitters, Barish7) | **51** (6) | **94** | 3 | Mode A (pure) | $0.0549^\circ$ | $179.4237^\circ$ | $1/483.1$ ($-2.68$) | **11 / 30** |
+| [`cap_31v_3rim_one_ring_zerodeg3.json`](../examples/champions/cap_31v_3rim_one_ring_zerodeg3.json) | **3-rim convex cap** (R6 polish, $\kappa_r=3.96\times 10^7$) | **31** (3) | **57** | **4** | Mode B | $0.0000^\circ$ | **$168.0213^\circ$** | $4.48\times 10^{-13}$ ($-12.35$) | 47 / 47 |
+| [`abstract_cap_42v_3rim_blind_deg4.json`](../examples/champions/abstract_cap_42v_3rim_blind_deg4.json) | *Abstract* 3-rim cap (100% blind, zero Barish pockets) | **42** (3) | **79** | **4** | Mode B | $0.7777^\circ$ | $174.9207^\circ$ | **$1/153.3$ ($-2.19$)** | 14 / — |
+| [`abstract_cap_22v_4rim_spread_deg4.json`](../examples/champions/abstract_cap_22v_4rim_spread_deg4.json) | *Abstract* 4-rim cap (spread champion, 7.5× wider than R2) | **22** (4) | **38** | **4** | Mode B | $0.0317^\circ$ | $179.6091^\circ$ | **$1/49.8$ ($-1.70$)** | 14 / — |
+| [`abstract_cap_55v_4rim_clamshell_spiral.json`](../examples/champions/abstract_cap_55v_4rim_clamshell_spiral.json) | *Abstract* 4-rim Clamshell Open-Spiral (flat-rim liftable, abstract peak weights) | 55 (4) | 104 | 3 | Mode B | **$1.0081^\circ$** | **$169.8937^\circ$** | $1/549.8$ ($-2.74$) | 14 / — |
+
+**Key advances in Round 6:**
+
+1. **Zero-Splitter Strictly Convex Caps (`54v` 3-Rim & `51v` 6-Rim, Pure `edgeScore` UNSAT):**
+   - Eliminating all macro splitter vertices from the forced 3-cycle architecture yields
+     two compact, true-scale, strictly convex caps verified UNSAT under pure `edgeScore`
+     (Mode A with empty `hub_spec`):
+     - [`cap_54v_3rim_nosplitter_ns8_spread.json`](../examples/champions/cap_54v_3rim_nosplitter_ns8_spread.json):
+       **54 vertices / 103 faces**, 3-rim, **zero splitters**, **zero degree-3 vertices**
+       ($\min d_{\text{int}} = 4$), $d_{\min}/D = 1/396.0$ ($\log_{10} = -2.60$),
+       10-bit $P$ / 24-bit $Z$, all 5,253 global concavity inequalities strictly satisfied.
+     - [`cap_51v_6rim_nosplitter_barish7.json`](../examples/champions/cap_51v_6rim_nosplitter_barish7.json):
+       **51 vertices / 94 faces**, 6-rim, **zero splitters**, $d_{\min}/D = 1/483.1$
+       ($\log_{10} = -2.68$), 11-bit $P$ / 30-bit $Z$, all 4,512 global concavity
+       inequalities strictly satisfied.
+2. **Polished `31v` Zero-Deg-3 Strictly Convex Champion:**
+   - Re-optimizing the 31-vertex bent-arm NS8 cap produced
+     [`cap_31v_3rim_one_ring_zerodeg3.json`](../examples/champions/cap_31v_3rim_one_ring_zerodeg3.json)
+     (moving the Round 5 version to [`r5_cap_31v_3rim_one_ring_zerodeg3.json`](../examples/history/r5_cap_31v_3rim_one_ring_zerodeg3.json)):
+     curvature dynamic range tightens by **$6.0\times$** (from $\kappa_{\max}/\kappa_{\min} = 2.36\times 10^8$
+     down to **$3.96\times 10^7$**), $\theta_{\max}$ improves from $168.1641^\circ$ to
+     **$168.0213^\circ$**, and vertex separation improves slightly to $d_{\min}/D = 4.48\times 10^{-13}$
+     with 47-bit $P/Z$ denominators.
+3. **Non-Barish Abstract Benchmarks (Blind Search, 22v Spread, and Pocket-Free Clamshell Open-Spiral):**
+   - **100% blind-discovered zero-deg-3 3-rim cap (`42v / 79f`):**
+     [`abstract_cap_42v_3rim_blind_deg4.json`](../examples/champions/abstract_cap_42v_3rim_blind_deg4.json)
+     contains **zero Barish pockets**, achieves $\min d_{\text{int}} = 4$,
+     $d_{\min}/D = 1/153.3$, $\theta_{\min} = 0.7777^\circ$, $\theta_{\max} = 174.9207^\circ$,
+     and exact Mode-B Z3 UNSAT with abstract weights.
+   - **Widest `22v` zero-deg-3 abstract cap (`22v / 38f`):**
+     [`abstract_cap_22v_4rim_spread_deg4.json`](../examples/champions/abstract_cap_22v_4rim_spread_deg4.json)
+     achieves $d_{\min}/D = 1/49.8$ ($\log_{10} = -1.70$) — **$7.5\times$ wider** than
+     Round 2's [`r2_abstract_22v_4rim_drawable.json`](../examples/history/r2_abstract_22v_4rim_drawable.json)
+     ($1/371.7$) — with $\min d_{\text{int}} = 4$ and exact Mode-B Z3 UNSAT.
+   - **Pocket-free Clamshell Open-Spiral (`55v / 104f`):**
+     [`abstract_cap_55v_4rim_clamshell_spiral.json`](../examples/champions/abstract_cap_55v_4rim_clamshell_spiral.json)
+     has $\theta_{\min} = 1.0081^\circ$, $\theta_{\max} = 169.8937^\circ$, $d_{\min}/D = 1/549.8$,
+     and an exact flat-rim strictly concave geometric lift (`Z_geom_exact`, all 5,408
+     face-vertex pairs strictly verified), achieving exact Mode-B Z3 UNSAT under
+     abstract peak weights (illuminating the Outward Curvature-Amplification Law below).
+
+---
+
 ## Key Minimality & Obstruction Theorems
 
 Several sharp structural boundaries emerged from exhaustive search, exact convex LP
-diagnostics, and Z3 verification across Rounds 1–5:
+diagnostics, and Z3 verification across Rounds 1–6:
 
 1. **Tightness of the 28-Vertex Single Bent-Arm Hub Family (Round 4):**
    - Every pocket tip in `cap_28v_3rim_stacked.json` is load-bearing: deleting any single
@@ -321,10 +375,59 @@ diagnostics, and Z3 verification across Rounds 1–5:
      secondary $q$-collector vertices beneath the outer wall triangles).
 
 5. **Pure `edgeScore` vs. Hub-Fan Trade-Off:**
-   - Forced 3-cycle caps (`50v` S7, `57v` S8/NS8/F8, `93v` NS13, `120v` MW15, `123v` NS18)
+   - Forced 3-cycle caps (`50v` S7, `51v` / `54v` zero-splitter, `57v` S8/NS8/F8, `93v` NS13, `120v` MW15, `123v` NS18)
      achieve **pure `edgeScore` UNSAT** (Mode A with *zero* vertex-fan witnesses),
      unlocking both 1× zero-zoom drawability ($d_{\min}/D = 1/63.7$) and sub-$158^\circ$
      strictly convex triangle angles ($\theta_{\max} = 157.76^\circ$).
    - Conversely, exploiting a **single hub-fan witness** at `r` eliminates the 3-cycle
      overhead entirely, cutting 3-rim cap size to **28v** (stacked) / **31v** (zero-deg-3)
      and closed 3D polyhedron size via 2-cap lenses to **87v** (stacked) / **97v** (zero-deg-3).
+
+6. **Macroscopic Finite-Height 3D Open Caps (`V ≤ 24`) — Tallness Helps Unfolding & Universal Cracked-Shell Escape (Round 6):**
+   - Exhaustive finite-height 3D unfolding analysis across small strictly convex open caps
+     with $V \le 24$ shows that moving away from the shallow-cap limit ($s \to 0^+$)
+     makes unfolding dramatically *easier*: macroscopic height increases non-overlapping
+     unfolding feasibility by **$19\times\text{–}124\times$**.
+   - Across all tested finite-height geometries, every surviving unfolding exploits a
+     universal **`cut_rim_entries = 1` cracked-shell escape**, where the cut tree enters
+     from a single rim vertex and peels the tall cap open like a cracked shell without
+     triggering shallow-cap first-order overlap obstructions.
+
+7. **Open-Spiral Maxwell–Cremona Obstructions (Round 6):**
+   - Attempting to build strictly convex pocket-free open-spiral / pinwheel counterexamples
+     encounters three coupled geometric obstructions governed by the Maxwell–Cremona
+     correspondence:
+     1. **Direct-Edge Twin-Peak Escape:** Direct triangulation edges joining spiral peaks
+        immediately provide a valid escape cut unless mediated by intermediate barrier vertices.
+     2. **`BG82` 189/191 Penrose Staircase:** Enforcing cyclic rotational symmetry on
+        balanced spiral gradients triggers a 189/191 cyclic-height contradiction
+        ("Penrose staircase") in the Maxwell–Cremona reciprocal stress-force diagram.
+     3. **Outward Curvature-Amplification Law on Clamshell Open-Spiral Diodes:** Even when
+        a pocket-free open-spiral triangulation admits an exact flat-rim strictly concave
+        geometric lift — demonstrated explicitly by the 55-vertex 3-Clamshell cap
+        [`abstract_cap_55v_4rim_clamshell_spiral.json`](../examples/champions/abstract_cap_55v_4rim_clamshell_spiral.json)
+        (`5,408` exact concavity pairs verified) — strict concavity forces Gaussian
+        curvature to amplify *outward* along the clamshell diode arms rather than
+        concentrating on the inner peaks, blocking strictly convex lifting of the
+        abstract peak-weight Mode-B UNSAT certificate.
+
+8. **Blind Small-Blocker Threshold (`k = 4` SAT vs. `k = 5, 6` Abstract Mode-B UNSAT & Maxwell–Cremona Barrier) (Round 6):**
+   - Systematic blind search over small $k$-vertex force-child blockers without any
+     Barish-pocket prior establishes a sharp combinatorial threshold:
+     - **`k = 4` is SAT** (no 4-vertex abstract or convex force-child blocker exists).
+     - **`k = 5, 6` achieves abstract Mode-B UNSAT**, yielding **83 distinct blind
+       gadgets** and assembling directly into the 100% blind-discovered, zero-Barish-pocket
+       42-vertex 3-rim zero-deg-3 cap
+       [`abstract_cap_42v_3rim_blind_deg4.json`](../examples/champions/abstract_cap_42v_3rim_blind_deg4.json).
+     - **Maxwell–Cremona strict-convex barrier:** Although 83 blind gadgets achieve Mode-B
+       UNSAT with abstract weights at $k = 5, 6$, the Maxwell–Cremona equilibrium
+       constraints block strictly convex height lifts at $k = 5, 6$, explaining why all
+       known strictly convex force-child gadgets still require $\ge 7$ vertices (Barish7 / S7)
+       or $\ge 8$ vertices with $\min d_{\text{int}} = 4$ (NS8).
+
+9. **Mode-B Straight-Spoke Lemma & `< 30°` Blocking-Wedge Concavity Ceiling (Round 6):**
+   - Dropping $C_3$ rotational symmetry does not remove the fundamental angular bottleneck
+     of Mode-B vertex-fan blocking: the **Mode-B Straight-Spoke Lemma** shows that
+     blocking both fan arcs across a straight spoke imposes a **`< 30°` blocking-wedge
+     concavity ceiling**, sharply constraining how compactly Mode-B blockers can be
+     packed into a strictly concave triangulation even in fully asymmetric layouts.
