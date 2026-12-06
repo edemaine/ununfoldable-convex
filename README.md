@@ -1,8 +1,22 @@
 # More Counterexamples to Dürer's Conjecture
 
-This repository builds directly on **Robert D. Barish's breakthrough disproof of Dürer's conjecture** ([RBarish-UTokyo/Durer-Counterexample-Lean4](https://github.com/RBarish-UTokyo/Durer-Counterexample-Lean4), 2026), which gave the first machine-verified strictly convex triangulated polyhedron with no non-overlapping edge unfolding (a 71-vertex shallow cap assembled into a 276-vertex, 548-face closed polyhedron, with maximum triangle angle $\approx 180^\circ$, minimum vertex separation $d_{\min}/D \approx 1.5 \times 10^{-35}$, and height scale $s = 2^{-32768}$).
+A curated, machine-verified archive of strictly convex triangulated open caps,
+closed 3D polyhedra, and **1:1 true-scale 3D-printable / paper-craft models**
+that admit **no non-overlapping edge unfolding** (counterexamples to Dürer's
+conjecture), together with standalone exact-rational (`Fraction`) + Z3 and
+200-to-266-bit outward-rounded interval-arithmetic (`mpmath.iv`) verifiers and
+publication-grade vector figures.
 
-Starting from Barish's construction, this archive pushes counterexamples to Dürer's conjecture across every major geometric axis — **vertex count**, **macroscopic 3D height and volume**, **tactile dihedral bend angles**, **minimum edge length and face angle**, **maximum triangle angle**, and **eliminating all degree-3 vertices** ($\min\deg = 4$). Every example in `examples/` is stored with exact rational (or integer) coordinates and verified with **zero float64 screening** using standalone exact-rational (`Fraction`) + Z3 and 200-to-266-bit outward-rounded interval-arithmetic (`mpmath.iv`) verifiers.
+This work builds directly on **Robert D. Barish's 2026 breakthrough**
+([RBarish-UTokyo/Durer-Counterexample-Lean4](https://github.com/RBarish-UTokyo/Durer-Counterexample-Lean4)),
+which gave the first counterexample to Dürer's conjecture (a 71-vertex shallow
+cap assembled into a 276-vertex closed polyhedron, verified in Lean 4). Starting
+from Barish's construction, this archive pushes counterexamples across every
+major geometric axis — **vertex count**, **macroscopic 3D height and volume**,
+**tactile dihedral bend angles**, **minimum edge length and face angle**,
+**maximum triangle angle**, and **eliminating all degree-3 vertices**
+($\min\deg = 4$). Every example in `examples/` is stored with exact rational (or
+integer) coordinates and verified with **zero float64 screening**.
 
 For the full chronological round-by-round history, historical stepping stones (`examples/history/`), and proved minimality/obstruction theorems, see [`docs/PROGRESSION.md`](docs/PROGRESSION.md). Complete auto-generated metrics for all 109 verified JSON files live in [`catalog.json`](catalog.json).
 
