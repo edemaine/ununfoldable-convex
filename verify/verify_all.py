@@ -709,8 +709,9 @@ def check_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
     top_Z = top_cap["Z"]
     bot_Z = bot_cap["Z"]
     assert top_Z is not None and bot_Z is not None
-    s_top = parse_frac(d.get("s_top", 1))
-    s_bot = parse_frac(d.get("s_bot", 1))
+    s_default = parse_frac(d.get("s_z", 1))
+    s_top = parse_frac(d.get("s_top", s_default))
+    s_bot = parse_frac(d.get("s_bot", s_default))
     for i in range(Vt):
         p3 = (top_cap["P"][i][0], top_cap["P"][i][1], s_top * top_Z[i])
         if p3 not in pts3_set:
