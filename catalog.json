@@ -1,9 +1,9 @@
 {
   "generated_by": "verify/verify_all.py",
   "verification_mode": "quick",
-  "count": 81,
-  "champions_count": 42,
-  "history_count": 39,
+  "count": 89,
+  "champions_count": 46,
+  "history_count": 43,
   "entries": [
     {
       "id": "abstract_cap_22v_4rim_spread_deg4",
@@ -29,7 +29,7 @@
       "is_integer_grid_P": false,
       "max_kappa_denom_bits": 14,
       "geometry_verified": true,
-      "geometry_time_s": 0.005
+      "geometry_time_s": 0.011
     },
     {
       "id": "abstract_cap_42v_3rim_blind_deg4",
@@ -55,7 +55,7 @@
       "is_integer_grid_P": false,
       "max_kappa_denom_bits": 1,
       "geometry_verified": true,
-      "geometry_time_s": 0.01
+      "geometry_time_s": 0.018
     },
     {
       "id": "abstract_cap_55v_4rim_clamshell_spiral",
@@ -83,7 +83,7 @@
       "geom_concave_lift_verified": true,
       "geom_concavity_pairs_checked": 5408,
       "geometry_verified": true,
-      "geometry_time_s": 0.017
+      "geometry_time_s": 0.027
     },
     {
       "id": "abstract_cap_63v_9rim_140deg",
@@ -109,7 +109,7 @@
       "is_integer_grid_P": false,
       "max_kappa_denom_bits": 1,
       "geometry_verified": true,
-      "geometry_time_s": 0.02
+      "geometry_time_s": 0.028
     },
     {
       "id": "cap_123v_3rim_158deg_zerodeg3",
@@ -136,7 +136,7 @@
       "max_z_denom_bits": 44,
       "concavity_pairs_checked": 28920,
       "geometry_verified": true,
-      "geometry_time_s": 0.084
+      "geometry_time_s": 0.096
     },
     {
       "id": "cap_28v_3rim_stacked",
@@ -163,7 +163,7 @@
       "max_z_denom_bits": 381,
       "concavity_pairs_checked": 1275,
       "geometry_verified": true,
-      "geometry_time_s": 0.016
+      "geometry_time_s": 0.024
     },
     {
       "id": "cap_300v_63rim_6xmwf39_k9d3_153deg",
@@ -190,7 +190,7 @@
       "max_z_denom_bits": 409,
       "concavity_pairs_checked": 158895,
       "geometry_verified": true,
-      "geometry_time_s": 1.0
+      "geometry_time_s": 1.019
     },
     {
       "id": "cap_30v_3rim_zerodeg3",
@@ -217,7 +217,7 @@
       "max_z_denom_bits": 343,
       "concavity_pairs_checked": 1485,
       "geometry_verified": true,
-      "geometry_time_s": 0.023
+      "geometry_time_s": 0.026
     },
     {
       "id": "cap_480v_99rim_6xmwf63_k15d6_151deg",
@@ -244,7 +244,7 @@
       "max_z_denom_bits": 667,
       "concavity_pairs_checked": 409743,
       "geometry_verified": true,
-      "geometry_time_s": 9.428
+      "geometry_time_s": 9.007
     },
     {
       "id": "cap_51v_6rim_nosplitter_barish7",
@@ -271,7 +271,7 @@
       "max_z_denom_bits": 30,
       "concavity_pairs_checked": 4512,
       "geometry_verified": true,
-      "geometry_time_s": 0.038
+      "geometry_time_s": 0.044
     },
     {
       "id": "cap_54v_3rim_nosplitter_ns8_spread",
@@ -298,7 +298,7 @@
       "max_z_denom_bits": 24,
       "concavity_pairs_checked": 5253,
       "geometry_verified": true,
-      "geometry_time_s": 0.037
+      "geometry_time_s": 0.036
     },
     {
       "id": "cap_57v_3rim_drawable_3digit_int",
@@ -326,7 +326,7 @@
       "max_z_denom_bits": 27,
       "concavity_pairs_checked": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.02
+      "geometry_time_s": 0.03
     },
     {
       "id": "cap_57v_3rim_f8_max_thetamin",
@@ -354,7 +354,7 @@
       "max_z_denom_bits": 28,
       "concavity_pairs_checked": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.019
+      "geometry_time_s": 0.032
     },
     {
       "id": "cap_57v_3rim_ns8_zerodeg3_lowobtuse",
@@ -382,7 +382,7 @@
       "max_z_denom_bits": 38,
       "concavity_pairs_checked": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.021
+      "geometry_time_s": 0.028
     },
     {
       "id": "cap_57v_3rim_ns8_zerodeg3_spread",
@@ -409,7 +409,7 @@
       "max_z_denom_bits": 41,
       "concavity_pairs_checked": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.025
+      "geometry_time_s": 0.035
     },
     {
       "id": "cap_57v_3rim_one_ring_truescale_170deg",
@@ -436,7 +436,7 @@
       "max_z_denom_bits": 14,
       "concavity_pairs_checked": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.043
+      "geometry_time_s": 0.039
     },
     {
       "id": "cap_57v_3rim_s8_equil_spread",
@@ -463,7 +463,7 @@
       "max_z_denom_bits": 40,
       "concavity_pairs_checked": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.025
+      "geometry_time_s": 0.033
     },
     {
       "id": "cap_57v_6rim_drawable_3digit_int",
@@ -491,7 +491,7 @@
       "max_z_denom_bits": 27,
       "concavity_pairs_checked": 5724,
       "geometry_verified": true,
-      "geometry_time_s": 0.02
+      "geometry_time_s": 0.031
     },
     {
       "id": "cap_57v_6rim_f8_joint_spread",
@@ -519,7 +519,7 @@
       "max_z_denom_bits": 29,
       "concavity_pairs_checked": 5724,
       "geometry_verified": true,
-      "geometry_time_s": 0.02
+      "geometry_time_s": 0.027
     },
     {
       "id": "cap_57v_6rim_ns8_zerodeg3_spread",
@@ -547,7 +547,7 @@
       "max_z_denom_bits": 33,
       "concavity_pairs_checked": 5724,
       "geometry_verified": true,
-      "geometry_time_s": 0.019
+      "geometry_time_s": 0.023
     },
     {
       "id": "cap_57v_6rim_s8_flatrim",
@@ -574,7 +574,7 @@
       "max_z_denom_bits": 41,
       "concavity_pairs_checked": 5724,
       "geometry_verified": true,
-      "geometry_time_s": 0.026
+      "geometry_time_s": 0.033
     },
     {
       "id": "cap_57v_6rim_s8_ultra_spread",
@@ -601,7 +601,7 @@
       "max_z_denom_bits": 38,
       "concavity_pairs_checked": 5724,
       "geometry_verified": true,
-      "geometry_time_s": 0.025
+      "geometry_time_s": 0.028
     },
     {
       "id": "cap_57v_f8_r9_physical_certified",
@@ -634,7 +634,106 @@
       "concavity_pairs_checked": 5886,
       "halfspace_checks": 5886,
       "geometry_verified": true,
+      "geometry_time_s": 0.06
+    },
+    {
+      "id": "cap_57v_ns8_r10_tactile_dihedral_certified",
+      "path": "examples/champions/cap_57v_ns8_r10_tactile_dihedral_certified.json",
+      "group": "champions",
+      "kind": "convex_cap",
+      "finite_z_certified": true,
+      "V": 57,
+      "E": 165,
+      "F": 109,
+      "n_rim": 3,
+      "min_int_deg": 4,
+      "num_deg3_int": 0,
+      "purely_stacked": false,
+      "theta_min_deg": 0.778672,
+      "theta_max_deg": 176.002169,
+      "theta_min_flat_deg": 0.824839,
+      "theta_max_flat_deg": 175.732401,
+      "d_min_over_D": 0.003056059,
+      "log10_d_min_over_D": -2.5148,
+      "alt_min_over_D": 0.0001785013,
+      "log10_alt_min_over_D": -3.7484,
+      "Z_max_over_D": 0.12,
+      "kappa_ratio": 9814385.0,
+      "log10_kappa_ratio": 6.9919,
+      "max_p_denom_bits": 35,
+      "max_z_denom_bits": 35,
+      "max_q3_denom_bits": 35,
+      "is_integer_grid_P": false,
+      "concavity_pairs_checked": 5886,
+      "halfspace_checks": 5886,
+      "geometry_verified": true,
+      "geometry_time_s": 0.067
+    },
+    {
+      "id": "cap_57v_ns8_r10_tactile_fat1x_certified",
+      "path": "examples/champions/cap_57v_ns8_r10_tactile_fat1x_certified.json",
+      "group": "champions",
+      "kind": "convex_cap",
+      "finite_z_certified": true,
+      "V": 57,
+      "E": 165,
+      "F": 109,
+      "n_rim": 3,
+      "min_int_deg": 4,
+      "num_deg3_int": 0,
+      "purely_stacked": false,
+      "theta_min_deg": 1.045565,
+      "theta_max_deg": 174.639877,
+      "theta_min_flat_deg": 1.117197,
+      "theta_max_flat_deg": 174.71668,
+      "d_min_over_D": 0.003197208,
+      "log10_d_min_over_D": -2.4952,
+      "alt_min_over_D": 0.0002303085,
+      "log10_alt_min_over_D": -3.6377,
+      "Z_max_over_D": 0.12,
+      "kappa_ratio": 71897340.0,
+      "log10_kappa_ratio": 7.8567,
+      "max_p_denom_bits": 35,
+      "max_z_denom_bits": 35,
+      "max_q3_denom_bits": 35,
+      "is_integer_grid_P": false,
+      "concavity_pairs_checked": 5886,
+      "halfspace_checks": 5886,
+      "geometry_verified": true,
       "geometry_time_s": 0.068
+    },
+    {
+      "id": "cap_57v_ns8_r10_tall_superdome_certified",
+      "path": "examples/champions/cap_57v_ns8_r10_tall_superdome_certified.json",
+      "group": "champions",
+      "kind": "convex_cap",
+      "finite_z_certified": true,
+      "V": 57,
+      "E": 165,
+      "F": 109,
+      "n_rim": 3,
+      "min_int_deg": 4,
+      "num_deg3_int": 0,
+      "purely_stacked": false,
+      "theta_min_deg": 0.159559,
+      "theta_max_deg": 178.607981,
+      "theta_min_flat_deg": 0.187105,
+      "theta_max_flat_deg": 178.793172,
+      "d_min_over_D": 0.0004554515,
+      "log10_d_min_over_D": -3.3416,
+      "alt_min_over_D": 7.483611e-06,
+      "log10_alt_min_over_D": -5.1259,
+      "Z_max_over_D": 0.195,
+      "kappa_ratio": 527795800000.0,
+      "log10_kappa_ratio": 11.7225,
+      "max_p_denom_bits": 30,
+      "max_z_denom_bits": 45,
+      "max_q3_denom_bits": 45,
+      "is_integer_grid_P": false,
+      "concavity_pairs_checked": 5886,
+      "halfspace_checks": 5886,
+      "geometry_verified": true,
+      "geometry_time_s": 0.062
     },
     {
       "id": "cap_57v_ns8_r9_physical_zm12_certified",
@@ -667,40 +766,7 @@
       "concavity_pairs_checked": 5886,
       "halfspace_checks": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.066
-    },
-    {
-      "id": "cap_57v_ns8_r9_tall_domed_certified",
-      "path": "examples/champions/cap_57v_ns8_r9_tall_domed_certified.json",
-      "group": "champions",
-      "kind": "convex_cap",
-      "finite_z_certified": true,
-      "V": 57,
-      "E": 165,
-      "F": 109,
-      "n_rim": 3,
-      "min_int_deg": 4,
-      "num_deg3_int": 0,
-      "purely_stacked": false,
-      "theta_min_deg": 0.1595,
-      "theta_max_deg": 178.607583,
-      "theta_min_flat_deg": 0.187105,
-      "theta_max_flat_deg": 178.793172,
-      "d_min_over_D": 0.0004554515,
-      "log10_d_min_over_D": -3.3416,
-      "alt_min_over_D": 7.483611e-06,
-      "log10_alt_min_over_D": -5.1259,
-      "Z_max_over_D": 0.1898,
-      "kappa_ratio": 493550500000.0,
-      "log10_kappa_ratio": 11.6933,
-      "max_p_denom_bits": 27,
-      "max_z_denom_bits": 39,
-      "max_q3_denom_bits": 39,
-      "is_integer_grid_P": false,
-      "concavity_pairs_checked": 5886,
-      "halfspace_checks": 5886,
-      "geometry_verified": true,
-      "geometry_time_s": 0.067
+      "geometry_time_s": 0.06
     },
     {
       "id": "cap_93v_3rim_161deg_zerodeg3",
@@ -727,7 +793,7 @@
       "max_z_denom_bits": 37,
       "concavity_pairs_checked": 16290,
       "geometry_verified": true,
-      "geometry_time_s": 0.059
+      "geometry_time_s": 0.06
     },
     {
       "id": "cap_flagship1a_57v_220v_sub168_certified",
@@ -760,7 +826,7 @@
       "concavity_pairs_checked": 5886,
       "halfspace_checks": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.062
+      "geometry_time_s": 0.063
     },
     {
       "id": "cap_flagship1b_57v_220v_truescale169_certified",
@@ -793,7 +859,7 @@
       "concavity_pairs_checked": 5886,
       "halfspace_checks": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.071
+      "geometry_time_s": 0.068
     },
     {
       "id": "cap_flagship2_93v_364v_sub165_certified",
@@ -826,14 +892,15 @@
       "concavity_pairs_checked": 16290,
       "halfspace_checks": 16290,
       "geometry_verified": true,
-      "geometry_time_s": 0.143
+      "geometry_time_s": 0.118
     },
     {
-      "id": "polyhedron_112v_220f_regtet_zerodeg3",
-      "path": "examples/champions/polyhedron_112v_220f_regtet_zerodeg3.json",
+      "id": "polyhedron_112v_220f_regtet_zerodeg3_r10_finite_z_certified",
+      "path": "examples/champions/polyhedron_112v_220f_regtet_zerodeg3_r10_finite_z_certified.json",
       "group": "champions",
       "kind": "closed_polyhedron",
       "architecture": "regular_tetrahedron_4_congruent_equilateral_caps",
+      "finite_z_certified": true,
       "V": 112,
       "E": 330,
       "F": 220,
@@ -845,15 +912,16 @@
       "halfspace_checks": 23980,
       "cap_concavity_pairs_checked": 1485,
       "theta_min_deg": 0.0,
-      "theta_max_deg": 179.500004,
+      "theta_max_deg": 179.5,
       "theta_min_flat_deg": 0.0,
       "theta_max_flat_deg": 179.5,
+      "Z_max_over_D": 2.44949e-10,
       "top_d_min_over_D": 1.650668e-23,
       "top_log10_d_min_over_D": -22.7823,
-      "max_p_denom_bits": 387,
-      "max_z_denom_bits": 359,
+      "max_p_denom_bits": 412,
+      "max_z_denom_bits": 392,
       "geometry_verified": true,
-      "geometry_time_s": 0.425
+      "geometry_time_s": 0.455
     },
     {
       "id": "polyhedron_1156v_2308f_regtet_snsfq46_k8d2_153deg",
@@ -880,7 +948,7 @@
       "max_p_denom_bits": 191,
       "max_z_denom_bits": 183,
       "geometry_verified": true,
-      "geometry_time_s": 2.822
+      "geometry_time_s": 2.372
     },
     {
       "id": "polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg",
@@ -907,7 +975,7 @@
       "max_p_denom_bits": 474,
       "max_z_denom_bits": 466,
       "geometry_verified": true,
-      "geometry_time_s": 20.666
+      "geometry_time_s": 18.302
     },
     {
       "id": "polyhedron_220v_436f_drawable_tet",
@@ -934,7 +1002,7 @@
       "max_p_denom_bits": 14,
       "max_z_denom_bits": 274,
       "geometry_verified": true,
-      "geometry_time_s": 20.93
+      "geometry_time_s": 17.395
     },
     {
       "id": "polyhedron_220v_436f_f8_r9_physical_certified",
@@ -963,7 +1031,94 @@
       "max_p_denom_bits": 33,
       "max_z_denom_bits": 35,
       "geometry_verified": true,
-      "geometry_time_s": 0.278
+      "geometry_time_s": 0.204
+    },
+    {
+      "id": "polyhedron_220v_436f_ns8_r10_tactile_dihedral_certified",
+      "path": "examples/champions/polyhedron_220v_436f_ns8_r10_tactile_dihedral_certified.json",
+      "group": "champions",
+      "kind": "closed_polyhedron",
+      "architecture": "regular_tetrahedron_4_congruent_equilateral_caps",
+      "finite_z_certified": true,
+      "V": 220,
+      "E": 654,
+      "F": 436,
+      "n_rim": 3,
+      "cap_V": 57,
+      "cap_F": 109,
+      "min_deg": 4,
+      "num_deg3": 0,
+      "halfspace_checks": 94612,
+      "cap_concavity_pairs_checked": 5886,
+      "theta_min_deg": 0.778672,
+      "theta_max_deg": 176.002169,
+      "theta_min_flat_deg": 0.824839,
+      "theta_max_flat_deg": 175.732401,
+      "Z_max_over_D": 0.12,
+      "top_d_min_over_D": 0.003056059,
+      "top_log10_d_min_over_D": -2.5148,
+      "max_p_denom_bits": 35,
+      "max_z_denom_bits": 37,
+      "geometry_verified": true,
+      "geometry_time_s": 0.199
+    },
+    {
+      "id": "polyhedron_220v_436f_ns8_r10_tactile_fat1x_certified",
+      "path": "examples/champions/polyhedron_220v_436f_ns8_r10_tactile_fat1x_certified.json",
+      "group": "champions",
+      "kind": "closed_polyhedron",
+      "architecture": "regular_tetrahedron_4_congruent_equilateral_caps",
+      "finite_z_certified": true,
+      "V": 220,
+      "E": 654,
+      "F": 436,
+      "n_rim": 3,
+      "cap_V": 57,
+      "cap_F": 109,
+      "min_deg": 4,
+      "num_deg3": 0,
+      "halfspace_checks": 94612,
+      "cap_concavity_pairs_checked": 5886,
+      "theta_min_deg": 1.045565,
+      "theta_max_deg": 174.639877,
+      "theta_min_flat_deg": 1.117197,
+      "theta_max_flat_deg": 174.71668,
+      "Z_max_over_D": 0.12,
+      "top_d_min_over_D": 0.003197208,
+      "top_log10_d_min_over_D": -2.4952,
+      "max_p_denom_bits": 35,
+      "max_z_denom_bits": 37,
+      "geometry_verified": true,
+      "geometry_time_s": 0.224
+    },
+    {
+      "id": "polyhedron_220v_436f_ns8_r10_tall_superdome_certified",
+      "path": "examples/champions/polyhedron_220v_436f_ns8_r10_tall_superdome_certified.json",
+      "group": "champions",
+      "kind": "closed_polyhedron",
+      "architecture": "regular_tetrahedron_4_congruent_equilateral_caps",
+      "finite_z_certified": true,
+      "V": 220,
+      "E": 654,
+      "F": 436,
+      "n_rim": 3,
+      "cap_V": 57,
+      "cap_F": 109,
+      "min_deg": 4,
+      "num_deg3": 0,
+      "halfspace_checks": 94612,
+      "cap_concavity_pairs_checked": 5886,
+      "theta_min_deg": 0.159559,
+      "theta_max_deg": 178.607981,
+      "theta_min_flat_deg": 0.187105,
+      "theta_max_flat_deg": 178.793172,
+      "Z_max_over_D": 0.195,
+      "top_d_min_over_D": 0.0004554515,
+      "top_log10_d_min_over_D": -3.3416,
+      "max_p_denom_bits": 45,
+      "max_z_denom_bits": 47,
+      "geometry_verified": true,
+      "geometry_time_s": 0.224
     },
     {
       "id": "polyhedron_220v_436f_ns8_r9_physical_zm12_certified",
@@ -992,36 +1147,7 @@
       "max_p_denom_bits": 29,
       "max_z_denom_bits": 31,
       "geometry_verified": true,
-      "geometry_time_s": 0.248
-    },
-    {
-      "id": "polyhedron_220v_436f_ns8_r9_tall_domed_certified",
-      "path": "examples/champions/polyhedron_220v_436f_ns8_r9_tall_domed_certified.json",
-      "group": "champions",
-      "kind": "closed_polyhedron",
-      "architecture": "regular_tetrahedron_4_congruent_equilateral_caps",
-      "finite_z_certified": true,
-      "V": 220,
-      "E": 654,
-      "F": 436,
-      "n_rim": 3,
-      "cap_V": 57,
-      "cap_F": 109,
-      "min_deg": 4,
-      "num_deg3": 0,
-      "halfspace_checks": 94612,
-      "cap_concavity_pairs_checked": 5886,
-      "theta_min_deg": 0.1595,
-      "theta_max_deg": 178.607583,
-      "theta_min_flat_deg": 0.187105,
-      "theta_max_flat_deg": 178.793172,
-      "Z_max_over_D": 0.1898,
-      "top_d_min_over_D": 0.0004554515,
-      "top_log10_d_min_over_D": -3.3416,
-      "max_p_denom_bits": 39,
-      "max_z_denom_bits": 41,
-      "geometry_verified": true,
-      "geometry_time_s": 0.272
+      "geometry_time_s": 0.18
     },
     {
       "id": "polyhedron_87v_170f_lens_r8_finite_z_certified",
@@ -1053,11 +1179,11 @@
       "H_total_over_D": 1.024295e-12,
       "max_q3_denom_bits": 434,
       "geometry_verified": true,
-      "geometry_time_s": 0.162
+      "geometry_time_s": 0.125
     },
     {
-      "id": "polyhedron_94v_184f_zerodeg3",
-      "path": "examples/champions/polyhedron_94v_184f_zerodeg3.json",
+      "id": "polyhedron_94v_184f_zerodeg3_r10_finite_z_certified",
+      "path": "examples/champions/polyhedron_94v_184f_zerodeg3_r10_finite_z_certified.json",
       "group": "champions",
       "kind": "closed_polyhedron",
       "V": 94,
@@ -1079,8 +1205,13 @@
       "bot_log10_d_min_over_D": -23.1277,
       "max_p_denom_bits": 92,
       "max_z_denom_bits": 435,
+      "finite_z_certified": true,
+      "Z_top_over_D": 4.999938e-10,
+      "Z_bot_over_D": 4.999938e-13,
+      "H_total_over_D": 5.004937e-10,
+      "max_q3_denom_bits": 471,
       "geometry_verified": true,
-      "geometry_time_s": 1.412
+      "geometry_time_s": 1.131
     },
     {
       "id": "polyhedron_97v_190f_zerodeg3_r8_finite_z_certified",
@@ -1112,7 +1243,7 @@
       "H_total_over_D": 5.633623e-05,
       "max_q3_denom_bits": 171,
       "geometry_verified": true,
-      "geometry_time_s": 2.446
+      "geometry_time_s": 1.825
     },
     {
       "id": "polyhedron_flagship1a_57v_220v_sub168_certified",
@@ -1141,7 +1272,7 @@
       "max_p_denom_bits": 33,
       "max_z_denom_bits": 35,
       "geometry_verified": true,
-      "geometry_time_s": 0.288
+      "geometry_time_s": 0.185
     },
     {
       "id": "polyhedron_flagship1b_57v_220v_truescale169_certified",
@@ -1170,7 +1301,7 @@
       "max_p_denom_bits": 29,
       "max_z_denom_bits": 31,
       "geometry_verified": true,
-      "geometry_time_s": 0.253
+      "geometry_time_s": 0.17
     },
     {
       "id": "polyhedron_flagship2_93v_364v_sub165_certified",
@@ -1199,7 +1330,7 @@
       "max_p_denom_bits": 33,
       "max_z_denom_bits": 35,
       "geometry_verified": true,
-      "geometry_time_s": 0.584
+      "geometry_time_s": 0.43
     },
     {
       "id": "r0_barish_71v_3rim",
@@ -1226,7 +1357,7 @@
       "max_z_denom_bits": 297,
       "concavity_pairs_checked": 9316,
       "geometry_verified": true,
-      "geometry_time_s": 0.067
+      "geometry_time_s": 0.073
     },
     {
       "id": "r1_abstract_22v_3rim",
@@ -1252,7 +1383,7 @@
       "is_integer_grid_P": false,
       "max_kappa_denom_bits": 60,
       "geometry_verified": true,
-      "geometry_time_s": 0.006
+      "geometry_time_s": 0.012
     },
     {
       "id": "r1_cap_63v_4rim_clean",
@@ -1279,7 +1410,7 @@
       "max_z_denom_bits": 158,
       "concavity_pairs_checked": 7200,
       "geometry_verified": true,
-      "geometry_time_s": 0.044
+      "geometry_time_s": 0.041
     },
     {
       "id": "r1_cap_71v_3rim_nonstacked",
@@ -1306,7 +1437,7 @@
       "max_z_denom_bits": 136,
       "concavity_pairs_checked": 9316,
       "geometry_verified": true,
-      "geometry_time_s": 0.144
+      "geometry_time_s": 0.136
     },
     {
       "id": "r2_abstract_22v_4rim_drawable",
@@ -1332,7 +1463,7 @@
       "is_integer_grid_P": false,
       "max_kappa_denom_bits": 1,
       "geometry_verified": true,
-      "geometry_time_s": 0.007
+      "geometry_time_s": 0.011
     },
     {
       "id": "r2_cap_67v_6rim_drawable",
@@ -1359,7 +1490,7 @@
       "max_z_denom_bits": 757,
       "concavity_pairs_checked": 8064,
       "geometry_verified": true,
-      "geometry_time_s": 0.21
+      "geometry_time_s": 0.186
     },
     {
       "id": "r2_cap_68v_3rim_stacked",
@@ -1386,7 +1517,7 @@
       "max_z_denom_bits": 96,
       "concavity_pairs_checked": 8515,
       "geometry_verified": true,
-      "geometry_time_s": 0.046
+      "geometry_time_s": 0.042
     },
     {
       "id": "r2_polyhedron_196v_388f",
@@ -1413,7 +1544,7 @@
       "max_p_denom_bits": 49,
       "max_z_denom_bits": 104,
       "geometry_verified": true,
-      "geometry_time_s": 0.214
+      "geometry_time_s": 0.181
     },
     {
       "id": "r3_cap_50v_3rim_stacked_cycle",
@@ -1440,7 +1571,7 @@
       "max_z_denom_bits": 181,
       "concavity_pairs_checked": 4465,
       "geometry_verified": true,
-      "geometry_time_s": 0.038
+      "geometry_time_s": 0.031
     },
     {
       "id": "r3_cap_57v_3rim_167deg_zerodeg3",
@@ -1467,7 +1598,7 @@
       "max_z_denom_bits": 229,
       "concavity_pairs_checked": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.11
+      "geometry_time_s": 0.099
     },
     {
       "id": "r3_polyhedron_156v_308f_lens",
@@ -1494,7 +1625,7 @@
       "max_p_denom_bits": 81,
       "max_z_denom_bits": 187,
       "geometry_verified": true,
-      "geometry_time_s": 0.208
+      "geometry_time_s": 0.146
     },
     {
       "id": "r3_polyhedron_192v_380f",
@@ -1521,7 +1652,7 @@
       "max_p_denom_bits": 49,
       "max_z_denom_bits": 204,
       "geometry_verified": true,
-      "geometry_time_s": 0.219
+      "geometry_time_s": 0.189
     },
     {
       "id": "r3_polyhedron_220v_436f_167deg_zerodeg3",
@@ -1548,7 +1679,7 @@
       "max_p_denom_bits": 17,
       "max_z_denom_bits": 183,
       "geometry_verified": true,
-      "geometry_time_s": 24.751
+      "geometry_time_s": 21.07
     },
     {
       "id": "r4_cap_57v_3rim_165deg_zerodeg3",
@@ -1575,7 +1706,7 @@
       "max_z_denom_bits": 27,
       "concavity_pairs_checked": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.129
+      "geometry_time_s": 0.123
     },
     {
       "id": "r4_cap_57v_3rim_drawable_regular_tet",
@@ -1602,7 +1733,7 @@
       "max_z_denom_bits": 30,
       "concavity_pairs_checked": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.048
+      "geometry_time_s": 0.04
     },
     {
       "id": "r4_cap_57v_3rim_f8_max_thetamin",
@@ -1629,7 +1760,7 @@
       "max_z_denom_bits": 17,
       "concavity_pairs_checked": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.028
+      "geometry_time_s": 0.038
     },
     {
       "id": "r4_cap_57v_3rim_ns8_drawable_zerodeg3",
@@ -1683,7 +1814,7 @@
       "max_z_denom_bits": 34,
       "concavity_pairs_checked": 5724,
       "geometry_verified": true,
-      "geometry_time_s": 0.046
+      "geometry_time_s": 0.043
     },
     {
       "id": "r4_polyhedron_104v_204f_tet",
@@ -1710,7 +1841,7 @@
       "max_p_denom_bits": 193,
       "max_z_denom_bits": 487,
       "geometry_verified": true,
-      "geometry_time_s": 0.167
+      "geometry_time_s": 0.135
     },
     {
       "id": "r4_polyhedron_153v_302f_lens",
@@ -1737,7 +1868,7 @@
       "max_p_denom_bits": 81,
       "max_z_denom_bits": 267,
       "geometry_verified": true,
-      "geometry_time_s": 0.182
+      "geometry_time_s": 0.157
     },
     {
       "id": "r5_cap_120v_27rim_157deg_zerodeg3",
@@ -1764,7 +1895,7 @@
       "max_z_denom_bits": 24,
       "concavity_pairs_checked": 24687,
       "geometry_verified": true,
-      "geometry_time_s": 1.123
+      "geometry_time_s": 0.977
     },
     {
       "id": "r5_cap_31v_3rim_one_ring_zerodeg3",
@@ -1791,7 +1922,7 @@
       "max_z_denom_bits": 40,
       "concavity_pairs_checked": 1596,
       "geometry_verified": true,
-      "geometry_time_s": 0.035
+      "geometry_time_s": 0.029
     },
     {
       "id": "r5_polyhedron_87v_170f_lens",
@@ -1818,7 +1949,7 @@
       "max_p_denom_bits": 149,
       "max_z_denom_bits": 398,
       "geometry_verified": true,
-      "geometry_time_s": 0.104
+      "geometry_time_s": 0.09
     },
     {
       "id": "r5_polyhedron_97v_190f_one_ring_zerodeg3",
@@ -1845,7 +1976,7 @@
       "max_p_denom_bits": 53,
       "max_z_denom_bits": 160,
       "geometry_verified": true,
-      "geometry_time_s": 2.175
+      "geometry_time_s": 1.853
     },
     {
       "id": "r6_cap_31v_3rim_one_ring_zerodeg3",
@@ -1872,7 +2003,7 @@
       "max_z_denom_bits": 47,
       "concavity_pairs_checked": 1596,
       "geometry_verified": true,
-      "geometry_time_s": 0.06
+      "geometry_time_s": 0.058
     },
     {
       "id": "r7_cap_180v_39rim_6xmwf23_k5d1_155deg",
@@ -1899,7 +2030,7 @@
       "max_z_denom_bits": 30,
       "concavity_pairs_checked": 56463,
       "geometry_verified": true,
-      "geometry_time_s": 0.215
+      "geometry_time_s": 0.175
     },
     {
       "id": "r7_cap_240v_51rim_6xmwf31_k7d2_154deg",
@@ -1926,7 +2057,7 @@
       "max_z_denom_bits": 37,
       "concavity_pairs_checked": 101199,
       "geometry_verified": true,
-      "geometry_time_s": 0.308
+      "geometry_time_s": 0.302
     },
     {
       "id": "r7_cap_57v_3rim_ns8_drawable_finite_z_certified",
@@ -1959,7 +2090,7 @@
       "concavity_pairs_checked": 5886,
       "halfspace_checks": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.055
+      "geometry_time_s": 0.057
     },
     {
       "id": "r7_cap_57v_3rim_ns8_finite_z_certified",
@@ -1992,7 +2123,7 @@
       "concavity_pairs_checked": 5886,
       "halfspace_checks": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.066
+      "geometry_time_s": 0.06
     },
     {
       "id": "r7_polyhedron_220v_436f_drawable_tet_finite_z_certified",
@@ -2021,7 +2152,7 @@
       "max_p_denom_bits": 31,
       "max_z_denom_bits": 33,
       "geometry_verified": true,
-      "geometry_time_s": 0.201
+      "geometry_time_s": 0.192
     },
     {
       "id": "r7_polyhedron_220v_436f_regular_tet_finite_z_certified",
@@ -2050,7 +2181,7 @@
       "max_p_denom_bits": 31,
       "max_z_denom_bits": 33,
       "geometry_verified": true,
-      "geometry_time_s": 0.245
+      "geometry_time_s": 0.191
     },
     {
       "id": "r7_polyhedron_364v_724f_regtet_161deg",
@@ -2077,7 +2208,7 @@
       "max_p_denom_bits": 52,
       "max_z_denom_bits": 44,
       "geometry_verified": true,
-      "geometry_time_s": 0.305
+      "geometry_time_s": 0.369
     },
     {
       "id": "r7_polyhedron_484v_964f_regtet_158deg",
@@ -2104,7 +2235,7 @@
       "max_p_denom_bits": 52,
       "max_z_denom_bits": 44,
       "geometry_verified": true,
-      "geometry_time_s": 0.513
+      "geometry_time_s": 0.524
     },
     {
       "id": "r8_cap_360v_75rim_6xmwf47_k11d4_152deg",
@@ -2131,7 +2262,7 @@
       "max_z_denom_bits": 432,
       "concavity_pairs_checked": 229551,
       "geometry_verified": true,
-      "geometry_time_s": 2.564
+      "geometry_time_s": 2.456
     },
     {
       "id": "r8_cap_420v_87rim_6xmwf55_k13d5_152deg",
@@ -2158,7 +2289,7 @@
       "max_z_denom_bits": 532,
       "concavity_pairs_checked": 313167,
       "geometry_verified": true,
-      "geometry_time_s": 5.027
+      "geometry_time_s": 4.649
     },
     {
       "id": "r8_cap_57v_3rim_ns8_finite_z_certified",
@@ -2191,7 +2322,7 @@
       "concavity_pairs_checked": 5886,
       "halfspace_checks": 5886,
       "geometry_verified": true,
-      "geometry_time_s": 0.079
+      "geometry_time_s": 0.068
     },
     {
       "id": "r8_polyhedron_220v_436f_regular_tet_finite_z_certified",
@@ -2220,7 +2351,7 @@
       "max_p_denom_bits": 39,
       "max_z_denom_bits": 41,
       "geometry_verified": true,
-      "geometry_time_s": 0.285
+      "geometry_time_s": 0.215
     },
     {
       "id": "r8_polyhedron_868v_1732f_regtet_snsf34_154deg",
@@ -2247,7 +2378,67 @@
       "max_p_denom_bits": 335,
       "max_z_denom_bits": 313,
       "geometry_verified": true,
-      "geometry_time_s": 38.645
+      "geometry_time_s": 30.275
+    },
+    {
+      "id": "r9_cap_57v_ns8_tall_domed_certified",
+      "path": "examples/history/r9_cap_57v_ns8_tall_domed_certified.json",
+      "group": "history",
+      "kind": "convex_cap",
+      "finite_z_certified": true,
+      "V": 57,
+      "E": 165,
+      "F": 109,
+      "n_rim": 3,
+      "min_int_deg": 4,
+      "num_deg3_int": 0,
+      "purely_stacked": false,
+      "theta_min_deg": 0.1595,
+      "theta_max_deg": 178.607583,
+      "theta_min_flat_deg": 0.187105,
+      "theta_max_flat_deg": 178.793172,
+      "d_min_over_D": 0.0004554515,
+      "log10_d_min_over_D": -3.3416,
+      "alt_min_over_D": 7.483611e-06,
+      "log10_alt_min_over_D": -5.1259,
+      "Z_max_over_D": 0.1898,
+      "kappa_ratio": 493550500000.0,
+      "log10_kappa_ratio": 11.6933,
+      "max_p_denom_bits": 27,
+      "max_z_denom_bits": 39,
+      "max_q3_denom_bits": 39,
+      "is_integer_grid_P": false,
+      "concavity_pairs_checked": 5886,
+      "halfspace_checks": 5886,
+      "geometry_verified": true,
+      "geometry_time_s": 0.06
+    },
+    {
+      "id": "r9_polyhedron_112v_220f_regtet_zerodeg3",
+      "path": "examples/history/r9_polyhedron_112v_220f_regtet_zerodeg3.json",
+      "group": "history",
+      "kind": "closed_polyhedron",
+      "architecture": "regular_tetrahedron_4_congruent_equilateral_caps",
+      "V": 112,
+      "E": 330,
+      "F": 220,
+      "n_rim": 3,
+      "cap_V": 30,
+      "cap_F": 55,
+      "min_deg": 4,
+      "num_deg3": 0,
+      "halfspace_checks": 23980,
+      "cap_concavity_pairs_checked": 1485,
+      "theta_min_deg": 0.0,
+      "theta_max_deg": 179.500004,
+      "theta_min_flat_deg": 0.0,
+      "theta_max_flat_deg": 179.5,
+      "top_d_min_over_D": 1.650668e-23,
+      "top_log10_d_min_over_D": -22.7823,
+      "max_p_denom_bits": 387,
+      "max_z_denom_bits": 359,
+      "geometry_verified": true,
+      "geometry_time_s": 0.372
     },
     {
       "id": "r9_polyhedron_1636v_3268f_regtet_snsfq66_k12d4_152deg",
@@ -2274,7 +2465,63 @@
       "max_p_denom_bits": 324,
       "max_z_denom_bits": 316,
       "geometry_verified": true,
-      "geometry_time_s": 7.369
+      "geometry_time_s": 6.204
+    },
+    {
+      "id": "r9_polyhedron_220v_436f_ns8_tall_domed_certified",
+      "path": "examples/history/r9_polyhedron_220v_436f_ns8_tall_domed_certified.json",
+      "group": "history",
+      "kind": "closed_polyhedron",
+      "architecture": "regular_tetrahedron_4_congruent_equilateral_caps",
+      "finite_z_certified": true,
+      "V": 220,
+      "E": 654,
+      "F": 436,
+      "n_rim": 3,
+      "cap_V": 57,
+      "cap_F": 109,
+      "min_deg": 4,
+      "num_deg3": 0,
+      "halfspace_checks": 94612,
+      "cap_concavity_pairs_checked": 5886,
+      "theta_min_deg": 0.1595,
+      "theta_max_deg": 178.607583,
+      "theta_min_flat_deg": 0.187105,
+      "theta_max_flat_deg": 178.793172,
+      "Z_max_over_D": 0.1898,
+      "top_d_min_over_D": 0.0004554515,
+      "top_log10_d_min_over_D": -3.3416,
+      "max_p_denom_bits": 39,
+      "max_z_denom_bits": 41,
+      "geometry_verified": true,
+      "geometry_time_s": 0.185
+    },
+    {
+      "id": "r9_polyhedron_94v_184f_zerodeg3",
+      "path": "examples/history/r9_polyhedron_94v_184f_zerodeg3.json",
+      "group": "history",
+      "kind": "closed_polyhedron",
+      "V": 94,
+      "E": 276,
+      "F": 184,
+      "n_rim": 3,
+      "min_deg": 4,
+      "num_deg3": 0,
+      "halfspace_checks": 16744,
+      "top_V": 30,
+      "top_F": 55,
+      "bot_V": 67,
+      "bot_F": 129,
+      "theta_min_deg": 0.0,
+      "theta_max_deg": 179.785553,
+      "top_d_min_over_D": 9.607369e-24,
+      "top_log10_d_min_over_D": -23.0174,
+      "bot_d_min_over_D": 7.451813e-24,
+      "bot_log10_d_min_over_D": -23.1277,
+      "max_p_denom_bits": 92,
+      "max_z_denom_bits": 435,
+      "geometry_verified": true,
+      "geometry_time_s": 1.045
     }
   ]
 }
