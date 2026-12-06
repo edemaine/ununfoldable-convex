@@ -1021,8 +1021,8 @@ def check_finite_z_cap_exact(d: dict[str, Any]) -> dict[str, Any]:
     equilateral triangle (Q3_exact + barycentric_exact/lambdas_exact + h_normal_exact/h_exact + faces).
     """
     Q3 = [tuple(parse_frac(c) for c in q) for q in d["Q3_exact"]]
-    bary_raw = d.get("barycentric_exact") or d["lambdas_exact"]
-    h_raw = d.get("h_normal_exact") or d["h_exact"]
+    bary_raw = d.get("barycentric_exact") or d.get("lambdas_exact") or d["barycentric_lambdas"]
+    h_raw = d.get("h_normal_exact") or d.get("h_exact") or d["normal_heights_h"]
     bary = [tuple(parse_frac(c) for c in b) for b in bary_raw]
     H = [parse_frac(h) for h in h_raw]
     faces = [tuple(int(i) for i in f) for f in d["faces"]]
@@ -2134,7 +2134,7 @@ def verify_file(
             entry["z3_verified"] = True
             entry["z3_cap0"] = z3_cap
         return entry
-    elif "Q3_exact" in d and ("barycentric_exact" in d or "lambdas_exact" in d):
+    elif "Q3_exact" in d and ("barycentric_exact" in d or "lambdas_exact" in d or "barycentric_lambdas" in d):
         res_fz = check_finite_z_cap_exact(d)
         entry = {
             "id": path.stem,

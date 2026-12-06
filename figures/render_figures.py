@@ -10,11 +10,11 @@ Render publication-grade PNG + SVG figures for the Dürer counterexamples repo:
          single bent-arm hub mechanism (r, l, w_H2, 7v gadget H) and Mode-A
          hub-fan witness faces f1=(r,B,A) and f2=(r,l,H_A1).
   2. figures/progression_pareto.{png,svg}
-     Clean 2x2 multi-panel chart showing verified progress across Rounds 0-11:
-       (a) Closed 3D Polyhedron Vertices V (276 -> 87; d>=4 ties general at 87v Lens & 104v RegTet!) + R11 >1/5 Super-Dome, 101.5x Tactile, & 208v Zero-Splitter Tet
-       (b) Strictly Convex 3-Rim Cap Vertices V (71 -> 28; d>=4 ties general at 28v via Universal NS7 + Wide NS8!)
-       (c) Strictly Convex Max Angle theta_max (Closed 3D & Cap -> 151.85 deg SNSF-Q86; R11 Sealed 150.00 deg: Inside-Out A1-A2 & Swing-Door B1-B2)
-       (d) True-Scale Drawability log10(d_min / D) (-34.82 -> -1.78 = 1/60.5) & R11 Physical-3D (1/4.88 Super-Dome, 101.5x delta_min, kappa=10^6.185, 208v 0-Split)
+     Clean 2x2 multi-panel chart showing verified progress across Rounds 0-12:
+       (a) Closed 3D Polyhedron Vertices V (276 -> 87; R12 266-bit finite-Z 87v Lens & 104v RegTet d>=4!) + R12 196v Sub-200 Super-Dome (Z/D=0.236, 2.174x vol, 0 fans!)
+       (b) Strictly Convex 3-Rim Cap Vertices V (71 -> 28; R12 28v Sharpness & 3 Exact Obstruction Theorems + R12 51v NS7 Super-Dome Cap!)
+       (c) Strictly Convex Max Angle theta_max (Closed 3D & Cap -> 151.85 deg SNSF-Q86; R8-R11 Sealed 150.00 deg Barrier)
+       (d) True-Scale Drawability log10(d_min / D) (-34.82 -> -1.78 = 1/60.5) & R12 Physical-3D Super-Dome (1/4.24, 41.02 deg) + Rim-Subtension Dichotomy (PENT5 72 deg)
 """
 
 from __future__ import annotations
@@ -332,27 +332,27 @@ def render_progression_pareto() -> None:
     c_slate = "#475569"
     c_emerald = "#059669"
 
-    # ---- (a) Closed 3D Polyhedron Vertices V + R11 Zero-Deg-3 Parity & Physical-3D Breakthroughs ----
+    # ---- (a) Closed 3D Polyhedron Vertices V + R12 266-Bit Finite-Z 87v/104v & 196v Sub-200 Super-Dome ----
     ax = axes[0, 0]
     labels_a = [
         "Barish\n(2026)",
         "R2\nTet",
         "R3\nLens",
         "R10 Cert\nRegTet\n(d>=4)",
-        "R11\nRegTet\n(d>=4)",
+        "R12 Cert\nRegTet\n(d>=4)",
         "R10 Cert\nLens\n(d>=4)",
         "R8 Cert\nLens\n(d>=3)",
-        "R11\nLens\n(d>=4)",
+        "R12 Cert\nLens\n(d>=4)",
     ]
     vals_a = [
         276,
         by_id["r2_polyhedron_196v_388f"]["V"],
         by_id["r3_polyhedron_156v_308f_lens"]["V"],
-        by_id["polyhedron_112v_220f_regtet_zerodeg3_r10_finite_z_certified"]["V"],
-        by_id["polyhedron_104v_204f_regtet_zerodeg3"]["V"],
-        by_id["polyhedron_94v_184f_zerodeg3_r10_finite_z_certified"]["V"],
-        by_id["polyhedron_87v_170f_lens_r8_finite_z_certified"]["V"],
-        by_id["polyhedron_87v_170f_zerodeg3"]["V"],
+        by_id["r10_polyhedron_112v_220f_regtet_zerodeg3_r10_finite_z_certified"]["V"],
+        by_id["polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified"]["V"],
+        by_id["r10_polyhedron_94v_184f_zerodeg3_r10_finite_z_certified"]["V"],
+        by_id["r8_polyhedron_87v_170f_lens_r8_finite_z_certified"]["V"],
+        by_id["polyhedron_87v_170f_zerodeg3_r12_finite_z_certified"]["V"],
     ]
     xs_a = np.arange(len(labels_a))
     colors_a = [c_slate, "#64748b", "#0ea5e9", "#0d9488", c_emerald, c_teal, "#6366f1", c_red]
@@ -360,7 +360,7 @@ def render_progression_pareto() -> None:
     ax.plot(xs_a, vals_a, color="#0f172a", lw=1.1, ls="--", alpha=0.45, zorder=2)
     for i, (b, v) in enumerate(zip(bars, vals_a)):
         is_best = i == len(vals_a) - 1
-        is_r11 = i in (4, 7)
+        is_r12 = i in (4, 7)
         is_cert = i in (3, 5, 6)
         ax.text(
             b.get_x() + b.get_width() / 2,
@@ -369,33 +369,33 @@ def render_progression_pareto() -> None:
             ha="center",
             va="bottom",
             fontsize=8.4,
-            fontweight="bold" if (is_r11 or is_cert) else "normal",
+            fontweight="bold" if (is_r12 or is_cert) else "normal",
             color=c_red if is_best else (c_emerald if i == 4 else (c_teal if i in (3, 5) else ("#4338ca" if i == 6 else "#0f172a"))),
         )
     ax.axhline(100, color="#94a3b8", ls=":", lw=1.1, zorder=1)
     ax.annotate(
-        "R11: ZERO deg-3 penalty!\n87v Lens & 104v RegTet (d≥4)\ntie ALL general records!",
+        "R12: 266-bit finite-Z certified!\n87v Lens (H/D=2.50e-10, 245× R8)\n& 104v RegTet (Z/D=4.90e-10, d≥4)",
         xy=(7.0, 108),
-        xytext=(5.35, 198),
-        fontsize=7.35,
+        xytext=(5.15, 200),
+        fontsize=7.15,
         fontweight="bold",
         color="#991b1b",
         ha="center",
         bbox=dict(boxstyle="round,pad=0.3", fc="#fef2f2", ec="#fca5a5", lw=0.9),
         arrowprops=dict(arrowstyle="->", color=c_red, lw=1.2, connectionstyle="arc3,rad=0.14"),
     )
-    fz_tall = by_id["polyhedron_220v_436f_ns8_r11_superdome_zm2048_certified"]
+    fz_tall = by_id["polyhedron_196v_ns7_r12_sub200_zm2360_certified"]
     fz_208 = by_id["polyhedron_208v_412f_r11_54v_nosplitter_zm08_certified"]
     or_364 = by_id["polyhedron_flagship2_93v_364v_sub165_certified"]
     ax.text(
         0.985,
         0.968,
-        f"R11 Physical-3D Finite-Z Breakthroughs (216b iv, 1:1 STL):\n"
-        f"• 220v Super-Dome (d≥4): Z/D = 1/{1.0/fz_tall['Z_max_over_D']:.2f} (>1/5!, 2.018× vol)\n"
-        f"• 220v Tactile (d≥4): δ_min = 2.80e-3° (101.5× R9!), κ=10^6.185\n"
-        f"• 208v 54v Zero-Splitter Tet (d≥4): Z/D = 1/{1.0/fz_208['Z_max_over_D']:.1f} (1.485× vol)",
+        f"R12 Physical-3D Finite-Z Breakthroughs (216b iv, 1:1 STL):\n"
+        f"• R12 196v Sub-200 Super-Dome (d≥4): Z/D = 1/{1.0/fz_tall['Z_max_over_D']:.2f} (0.236, 2.174× vol, 0 fans!)\n"
+        f"• R11 220v Tactile (d≥4): δ_min = 2.80e-3° (101.5× R9!), κ = 10^6.185\n"
+        f"• R11 208v 54v Zero-Splitter Tet (d≥4): Z/D = 1/{1.0/fz_208['Z_max_over_D']:.1f} (1.485× vol)",
         transform=ax.transAxes,
-        fontsize=6.95,
+        fontsize=6.75,
         fontweight="bold",
         color="#065f46",
         ha="right",
@@ -404,40 +404,41 @@ def render_progression_pareto() -> None:
         zorder=6,
     )
     ax.set_xticks(xs_a)
-    ax.set_xticklabels(labels_a, fontsize=7.1)
-    ax.set_ylim(0, 395)
+    ax.set_xticklabels(labels_a, fontsize=7.0)
+    ax.set_ylim(0, 398)
     ax.set_ylabel("Closed Polyhedron Vertices (V)", fontsize=9.5)
-    ax.set_title("(a) Closed 3D Polyhedra (d≥4 Ties 87v/104v!) & R11 >1/5 Super-Dome", fontsize=9.6, fontweight="bold", pad=8)
+    ax.set_title("(a) Closed 3D Polyhedra (R12 266b 87v/104v!) & 196v Sub-200 Super-Dome", fontsize=9.4, fontweight="bold", pad=8)
     ax.grid(axis="y", linestyle=":", alpha=0.4, zorder=0)
 
-    # ---- (b) Strictly Convex 3-Rim Cap Vertices V ----
+    # ---- (b) Strictly Convex 3-Rim Cap Vertices V + R12 28v Sharpness & 51v NS7 Super-Dome ----
     ax = axes[0, 1]
     labels_b = [
         "Barish\n(2026)",
         "R2\nStacked",
-        "R6 NoSplit\n(d>=4)",
+        "R12 NS7\nDome (d≥4)",
         "R3\nCycle",
-        "R9 NS8\n(d>=4)",
+        "R9 NS8\n(d≥4)",
         "R4\nStacked",
-        "R11 NS7\n(d>=4)",
+        "R11/12 NS7\n(d≥4)",
     ]
     vals_b = [
         by_id["r0_barish_71v_3rim"]["V"],
         by_id["r2_cap_68v_3rim_stacked"]["V"],
-        by_id["cap_54v_3rim_nosplitter_ns8_spread"]["V"],
+        by_id["cap_51v_ns7_r12_sub200_zm2360_certified"]["V"],
         by_id["r3_cap_50v_3rim_stacked_cycle"]["V"],
         by_id["r9_cap_30v_3rim_zerodeg3"]["V"],
         by_id["cap_28v_3rim_stacked"]["V"],
         by_id["cap_28v_3rim_zerodeg3"]["V"],
     ]
     xs_b = np.arange(len(labels_b))
-    colors_b = [c_slate, "#64748b", "#0d9488", c_blue, c_teal, "#6366f1", c_red]
+    colors_b = [c_slate, "#64748b", c_emerald, c_blue, c_teal, "#6366f1", c_red]
     bars_b = ax.bar(xs_b, vals_b, width=0.56, color=colors_b, edgecolor="#0f172a", lw=0.8, zorder=3)
     ax.plot(xs_b, vals_b, color="#0f172a", lw=1.15, ls="--", alpha=0.45, zorder=2)
     for i, (b, v) in enumerate(zip(bars_b, vals_b)):
         is_best = i == 6
         is_stk = i == 5
-        is_zd3 = i in (2, 4)
+        is_dome = i == 2
+        is_zd3 = i == 4
         ax.text(
             b.get_x() + b.get_width() / 2,
             v + 1.6,
@@ -445,8 +446,8 @@ def render_progression_pareto() -> None:
             ha="center",
             va="bottom",
             fontsize=8.7,
-            fontweight="bold" if (is_best or is_stk or is_zd3) else "normal",
-            color=c_red if is_best else ("#4338ca" if is_stk else (c_teal if is_zd3 else "#0f172a")),
+            fontweight="bold" if (is_best or is_stk or is_dome or is_zd3) else "normal",
+            color=c_red if is_best else (c_emerald if is_dome else ("#4338ca" if is_stk else (c_teal if is_zd3 else "#0f172a"))),
         )
     abs22 = by_id["r1_abstract_22v_3rim"]["V"]
     ax.axhline(abs22, color=c_purple, ls="--", lw=1.4, zorder=4)
@@ -462,10 +463,10 @@ def render_progression_pareto() -> None:
         zorder=5,
     )
     ax.annotate(
-        "R11 BREAKTHROUGH: 28v (d≥4)!\nUniversal NS7 + Homotopy Wide NS8\neliminates deg-3 penalty (−60.6% vs Barish)!",
+        "R12 SHARPNESS (3 Exact Theorems):\n2,530 6v acute + 800 7v obtuse + 43\ncontractions → 0 (<28v); 3+2+2+3×7 tight!",
         xy=(6, 35.5),
-        xytext=(4.55, 76.5),
-        fontsize=7.35,
+        xytext=(4.60, 77.5),
+        fontsize=7.1,
         fontweight="bold",
         color="#991b1b",
         ha="center",
@@ -473,10 +474,10 @@ def render_progression_pareto() -> None:
         arrowprops=dict(arrowstyle="->", color=c_red, lw=1.2, connectionstyle="arc3,rad=-0.16"),
     )
     ax.annotate(
-        "R11: 54v zero-splitter\nnow macroscopic finite-Z\n(208v Tet, Z/D = 1/12.5!)",
-        xy=(2, 60.5),
-        xytext=(1.70, 80.5),
-        fontsize=7.1,
+        "R12: 51v NS7 Super-Dome!\n1st sub-200v (196v) macro Tet\nZ/D=0.236, Θ=41.0°, 0 fans",
+        xy=(2.0, 60.5),
+        xytext=(1.55, 81.5),
+        fontsize=6.95,
         fontweight="bold",
         color="#065f46",
         ha="center",
@@ -484,10 +485,10 @@ def render_progression_pareto() -> None:
         arrowprops=dict(arrowstyle="->", color=c_emerald, lw=1.05, connectionstyle="arc3,rad=0.10"),
     )
     ax.set_xticks(xs_b)
-    ax.set_xticklabels(labels_b, fontsize=7.8)
-    ax.set_ylim(0, 96)
+    ax.set_xticklabels(labels_b, fontsize=7.6)
+    ax.set_ylim(0, 98)
     ax.set_ylabel("3-Rim Convex Cap Vertices (V)", fontsize=9.5)
-    ax.set_title("(b) Strictly Convex 3-Rim Caps (71 → 28v; R11 d≥4 Ties 28v via NS7!)", fontsize=9.8, fontweight="bold", pad=8)
+    ax.set_title("(b) Strictly Convex 3-Rim Caps (R12 28v Sharpness & 51v NS7 Super-Dome)", fontsize=9.5, fontweight="bold", pad=8)
     ax.grid(axis="y", linestyle=":", alpha=0.4, zorder=0)
 
     # ---- (c) Strictly Convex Max Angle theta_max (Caps, Closed 3D, & Finite-Z) ----
@@ -691,14 +692,15 @@ def render_progression_pareto() -> None:
     ax.set_xlim(-0.52, 6.52)
 
     ax.annotate(
-        "R11 Physical-3D Super-Dome, Tactile, & 0-Splitter (1:1 STL):\n"
-        "• R11 Super-Dome: Z/D = 1/4.88 (>1/5!, 2.018× vol, Θ=32.4°, d≥4)\n"
-        "• R11 Tactile: δ_min = 2.80e-3° (101.5× R9!), 0 fans, Z/D=1/11.1\n"
-        "• R11 Low-κ Pure-Edge: κ = 10^6.185 (lowest!), 0 ext/0 fan\n"
-        "• R11 208v 54v 0-Split Tet (Z/D=1/12.5) & 5.94× F8 (δ=3.76e-4°)",
+        "R12 Super-Dome Record & Rim-Subtension Dichotomy:\n"
+        "• R12 196v/388f Sub-200 Dome (51v NS7, d≥4, 0 fans):\n"
+        "  Z/D = 0.2360 = 1/4.24, Vol = 2.174×, Θ_cap = 41.02°!\n"
+        "• R12 Rim-Subtension Dichotomy: 3-rim 120° > 90° blocks\n"
+        "  k≥4 cores (0/250); 5-rim PENT5 72° opens 17.61° window!\n"
+        "• R11 Tactile & Low-κ (220v): δ_min=2.80e-3°, κ=10^6.185",
         xy=(4, vals_d[4] - 1.2),
-        xytext=(1.15, -30.5),
-        fontsize=7.05,
+        xytext=(0.75, -33.2),
+        fontsize=6.85,
         fontweight="bold",
         color="#065f46",
         ha="left",
@@ -709,11 +711,11 @@ def render_progression_pareto() -> None:
     ax.set_xticklabels(labels_d, fontsize=7.9)
     ax.set_ylim(-39.5, 2.6)
     ax.set_ylabel("log10(d_min / D)   [higher = more drawable]", fontsize=9.5)
-    ax.set_title("(d) True-Scale Spread (-34.82 → -1.78) & R11 Physical-3D (>1/5, 101.5× δ_min)", fontsize=9.5, fontweight="bold", pad=8)
+    ax.set_title("(d) True-Scale Spread (-34.82 → -1.78) & R12 196v Super-Dome (1/4.24)", fontsize=9.5, fontweight="bold", pad=8)
     ax.grid(True, linestyle=":", alpha=0.4, zorder=0)
 
     fig.suptitle(
-        "Dürer Conjecture Counterexamples: Verified Record Progression (Rounds 0–11)",
+        "Dürer Conjecture Counterexamples: Verified Record Progression (Rounds 0–12)",
         fontsize=13.5,
         fontweight="bold",
         y=0.985,
