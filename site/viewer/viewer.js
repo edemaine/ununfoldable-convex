@@ -296,6 +296,24 @@ function updateHudBadge(data, hScale, useTutte) {
   }
 }
 
+const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+function updateEdgeTheme() {
+  const isDark = darkMedia.matches;
+  const isWire = displayModeSel.value === "wireframe";
+  if (edgeLines) {
+    edgeLines.material.color.setHex(isDark && isWire ? 0xcbd5e1 : 0x0f172a);
+  }
+  if (rimGroup) {
+    const rimCol = isDark && isWire ? 0xf8fafc : 0x020617;
+    rimGroup.traverse((child) => {
+      if (child.material?.color) child.material.color.setHex(rimCol);
+    });
+  }
+}
+
+darkMedia.addEventListener("change", updateEdgeTheme);
+
 function applyVisibility() {
   const mode = displayModeSel.value;
   if (solidMesh) solidMesh.visible = mode !== "wireframe";
@@ -303,6 +321,7 @@ function applyVisibility() {
   if (rimGroup) rimGroup.visible = toggleRim.checked && mode !== "solid";
   if (vertMesh) vertMesh.visible = toggleVerts.checked;
   vertLegend.style.display = toggleVerts.checked ? "flex" : "none";
+  updateEdgeTheme();
 }
 
 function setCameraPreset(preset) {

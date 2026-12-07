@@ -169,6 +169,7 @@ function buildHtml(bodyHtml) {
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <style>
     :root {
+      color-scheme: light dark;
       --bg: #ffffff;
       --surface: #f8fafc;
       --border: #e2e8f0;
@@ -176,7 +177,35 @@ function buildHtml(bodyHtml) {
       --muted: #475569;
       --accent: #0369a1;
       --accent-hover: #075985;
+      --btn-bg: #0369a1;
+      --btn-hover: #075985;
       --code-bg: #f1f5f9;
+      --pre-bg: #0f172a;
+      --pre-text: #e2e8f0;
+      --topbar-bg: rgba(255, 255, 255, 0.94);
+      --row-hover: #f8fafc;
+      --fig-bg: #ffffff;
+      --fig-filter: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --border: #30363d;
+        --text: #e6edf3;
+        --muted: #9198a1;
+        --accent: #58a6ff;
+        --accent-hover: #79c0ff;
+        --btn-bg: #1f6feb;
+        --btn-hover: #388bfd;
+        --code-bg: #1f242c;
+        --pre-bg: #161b22;
+        --pre-text: #e6edf3;
+        --topbar-bg: rgba(13, 17, 23, 0.92);
+        --row-hover: #161b22;
+        --fig-bg: #ffffff;
+        --fig-filter: brightness(0.94) contrast(1.02);
+      }
     }
     * { box-sizing: border-box; }
     body {
@@ -191,7 +220,7 @@ function buildHtml(bodyHtml) {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.94);
+      background: var(--topbar-bg);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
@@ -226,12 +255,12 @@ function buildHtml(bodyHtml) {
     }
     .nav a:hover { color: var(--accent); }
     .nav a.btn-viewer {
-      background: var(--accent);
+      background: var(--btn-bg);
       color: #fff;
       padding: 0.32rem 0.75rem;
       border-radius: 6px;
     }
-    .nav a.btn-viewer:hover { background: var(--accent-hover); color: #fff; }
+    .nav a.btn-viewer:hover { background: var(--btn-hover); color: #fff; }
     main {
       max-width: 1180px;
       margin: 0 auto;
@@ -257,7 +286,7 @@ function buildHtml(bodyHtml) {
     ul { padding-left: 1.4rem; }
     li { margin: 0.45rem 0; }
     a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    a:hover { color: var(--accent-hover); text-decoration: underline; }
     hr {
       border: 0;
       border-top: 1px solid var(--border);
@@ -273,7 +302,8 @@ function buildHtml(bodyHtml) {
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 0.5rem;
-      background: #fff;
+      background: var(--fig-bg);
+      filter: var(--fig-filter);
     }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -283,8 +313,9 @@ function buildHtml(bodyHtml) {
       border-radius: 4px;
     }
     pre {
-      background: #0f172a;
-      color: #e2e8f0;
+      background: var(--pre-bg);
+      color: var(--pre-text);
+      border: 1px solid var(--border);
       padding: 1rem 1.15rem;
       border-radius: 8px;
       overflow-x: auto;
@@ -319,10 +350,13 @@ function buildHtml(bodyHtml) {
       text-align: left;
     }
     tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: #f8fafc; }
+    tbody tr:hover { background: var(--row-hover); }
     td img {
       margin: 0 auto;
-      border-radius: 4px;
+      border-radius: 5px;
+      padding: 3px;
+      background: var(--fig-bg);
+      filter: var(--fig-filter);
       transition: transform 0.15s ease;
     }
     td a:hover img { transform: scale(1.03); }
