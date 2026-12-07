@@ -183,6 +183,261 @@ def exact_angle_deg(
     return ang
 
 
+def _exact_feature_size_sq_2d(
+    P: list[tuple[Fraction, Fraction]],
+    faces: list[tuple[int, int, int]],
+) -> Fraction:
+    """
+    100% exact Fraction minimum squared Euclidean distance between any vertex v
+    and any non-incident edge segment (u, w) in 2D. Uses exact LCM integer scaling
+    and exact integer bounding-box pruning (zero floating-point screening).
+    """
+    n = len(P)
+    L = 1
+    for x, y in P:
+        L = math.lcm(L, x.denominator, y.denominator)
+    I = [(int(x * L), int(y * L)) for x, y in P]
+
+    edges_set: set[tuple[int, int]] = set()
+    for a, b, c in faces:
+        for u, w in ((a, b), (b, c), (c, a)):
+            edges_set.add((u, w) if u < w else (w, u))
+    edges = sorted(edges_set)
+
+    best_num: int | None = None
+    best_den = 1
+
+    def update_seg(vx: int, vy: int, ax: int, ay: int, bx: int, by: int) -> None:
+        nonlocal best_num, best_den
+        dx = bx - ax
+        dy = by - ay
+        l2 = dx * dx + dy * dy
+        apx = vx - ax
+        apy = vy - ay
+        t_num = apx * dx + apy * dy
+        if t_num <= 0:
+            num, den = apx * apx + apy * apy, 1
+        elif t_num >= l2:
+            bpx = vx - bx
+            bpy = vy - by
+            num, den = bpx * bpx + bpy * bpy, 1
+        else:
+            cr = apx * dy - apy * dx
+            num, den = cr * cr, l2
+        if best_num is None or num * best_den < best_num * den:
+            best_num = num
+            best_den = den
+
+    for a, b, c in faces:
+        pa, pb, pc = I[a], I[b], I[c]
+        update_seg(pa[0], pa[1], pb[0], pb[1], pc[0], pc[1])
+        update_seg(pb[0], pb[1], pc[0], pc[1], pa[0], pa[1])
+        update_seg(pc[0], pc[1], pa[0], pa[1], pb[0], pb[1])
+
+    assert best_num is not None and best_num > 0
+
+    for u, w in edges:
+        ax, ay = I[u]
+        bx, by = I[w]
+        min_x = ax if ax < bx else bx
+        max_x = bx if ax < bx else ax
+        min_y = ay if ay < by else by
+        max_y = by if ay < by else ay
+        dx = bx - ax
+        dy = by - ay
+        l2 = dx * dx + dy * dy
+        for v in range(n):
+            if v == u or v == w:
+                continue
+            vx, vy = I[v]
+            bx_d = min_x - vx if vx < min_x else (vx - max_x if vx > max_x else 0)
+            by_d = min_y - vy if vy < min_y else (vy - max_y if vy > max_y else 0)
+            if (bx_d * bx_d + by_d * by_d) * best_den >= best_num:
+                continue
+            apx = vx - ax
+            apy = vy - ay
+            t_num = apx * dx + apy * dy
+            if t_num <= 0:
+                num, den = apx * apx + apy * apy, 1
+            elif t_num >= l2:
+                bpx = vx - bx
+                bpy = vy - by
+                num, den = bpx * bpx + bpy * bpy, 1
+            else:
+                cr = apx * dy - apy * dx
+                num, den = cr * cr, l2
+            if num * best_den < best_num * den:
+                best_num = num
+                best_den = den
+
+    return Fraction(best_num, best_den * L * L)
+
+
+def _exact_feature_size_sq_3d(
+    Q: list[tuple[Fraction, Fraction, Fraction]],
+    faces: list[tuple[int, int, int]],
+) -> tuple[Fraction, Fraction]:
+    """
+    100% exact Fraction minimum squared Euclidean distance between any vertex v
+    and any non-incident edge segment (u, w) in 3D, together with exact 3D
+    diameter squared (using exact LCM integer scaling + bounding-box pruning).
+    """
+    n = len(Q)
+    L = 1
+    for x, y, z in Q:
+        L = math.lcm(L, x.denominator, y.denominator, z.denominator)
+    I = [(int(x * L), int(y * L), int(z * L)) for x, y, z in Q]
+
+    edges_set: set[tuple[int, int]] = set()
+    for a, b, c in faces:
+        for u, w in ((a, b), (b, c), (c, a)):
+            edges_set.add((u, w) if u < w else (w, u))
+    edges = sorted(edges_set)
+
+    cx = sum(p[0] for p in I) // n
+    cy = sum(p[1] for p in I) // n
+    cz = sum(p[2] for p in I) // n
+    radii_sq = [(p[0] - cx) ** 2 + (p[1] - cy) ** 2 + (p[2] - cz) ** 2 for p in I]
+    order = sorted(range(n), key=lambda idx: radii_sq[idx], reverse=True)
+    diam_sq_int = 0
+    for a_pos in range(n):
+        i = order[a_pos]
+        ri2 = radii_sq[i]
+        pi = I[i]
+        if 4 * ri2 <= diam_sq_int:
+            break
+        px, py, pz = pi
+        for b_pos in range(a_pos + 1, n):
+            j = order[b_pos]
+            rj2 = radii_sq[j]
+            rem = diam_sq_int - ri2 - rj2
+            if rem >= 0 and rem * rem >= 4 * ri2 * rj2:
+                break
+            qx, qy, qz = I[j]
+            d2 = (px - qx) ** 2 + (py - qy) ** 2 + (pz - qz) ** 2
+            if d2 > diam_sq_int:
+                diam_sq_int = d2
+    assert diam_sq_int > 0
+
+    best_num: int | None = None
+    best_den = 1
+
+    def update_seg(
+        vx: int, vy: int, vz: int,
+        ax: int, ay: int, az: int,
+        bx: int, by: int, bz: int,
+    ) -> None:
+        nonlocal best_num, best_den
+        dx = bx - ax
+        dy = by - ay
+        dz = bz - az
+        l2 = dx * dx + dy * dy + dz * dz
+        apx = vx - ax
+        apy = vy - ay
+        apz = vz - az
+        t_num = apx * dx + apy * dy + apz * dz
+        if t_num <= 0:
+            num, den = apx * apx + apy * apy + apz * apz, 1
+        elif t_num >= l2:
+            bpx = vx - bx
+            bpy = vy - by
+            bpz = vz - bz
+            num, den = bpx * bpx + bpy * bpy + bpz * bpz, 1
+        else:
+            cx_ = apy * dz - apz * dy
+            cy_ = apz * dx - apx * dz
+            cz_ = apx * dy - apy * dx
+            num, den = cx_ * cx_ + cy_ * cy_ + cz_ * cz_, l2
+        if best_num is None or num * best_den < best_num * den:
+            best_num = num
+            best_den = den
+
+    for a, b, c in faces:
+        pa, pb, pc = I[a], I[b], I[c]
+        update_seg(pa[0], pa[1], pa[2], pb[0], pb[1], pb[2], pc[0], pc[1], pc[2])
+        update_seg(pb[0], pb[1], pb[2], pc[0], pc[1], pc[2], pa[0], pa[1], pa[2])
+        update_seg(pc[0], pc[1], pc[2], pa[0], pa[1], pa[2], pb[0], pb[1], pb[2])
+
+    assert best_num is not None and best_num > 0
+
+    if n > 250:
+        import bisect
+        xs_sorted = sorted((I[v][0], v) for v in range(n))
+        x_vals = [t[0] for t in xs_sorted]
+        for u, w in edges:
+            ax, ay, az = I[u]
+            bx, by, bz = I[w]
+            min_x, max_x = (ax, bx) if ax < bx else (bx, ax)
+            min_y, max_y = (ay, by) if ay < by else (by, ay)
+            min_z, max_z = (az, bz) if az < bz else (bz, az)
+            dx, dy, dz = bx - ax, by - ay, bz - az
+            l2 = dx * dx + dy * dy + dz * dz
+            r_bound = math.isqrt(best_num // best_den) + 1
+            lo_idx = bisect.bisect_left(x_vals, min_x - r_bound)
+            hi_idx = bisect.bisect_right(x_vals, max_x + r_bound)
+            for pos in range(lo_idx, hi_idx):
+                v = xs_sorted[pos][1]
+                if v == u or v == w:
+                    continue
+                vx, vy, vz = I[v]
+                bx_d = min_x - vx if vx < min_x else (vx - max_x if vx > max_x else 0)
+                by_d = min_y - vy if vy < min_y else (vy - max_y if vy > max_y else 0)
+                bz_d = min_z - vz if vz < min_z else (vz - max_z if vz > max_z else 0)
+                if (bx_d * bx_d + by_d * by_d + bz_d * bz_d) * best_den >= best_num:
+                    continue
+                apx, apy, apz = vx - ax, vy - ay, vz - az
+                t_num = apx * dx + apy * dy + apz * dz
+                if t_num <= 0:
+                    num, den = apx * apx + apy * apy + apz * apz, 1
+                elif t_num >= l2:
+                    bpx, bpy, bpz = vx - bx, vy - by, vz - bz
+                    num, den = bpx * bpx + bpy * bpy + bpz * bpz, 1
+                else:
+                    cx_ = apy * dz - apz * dy
+                    cy_ = apz * dx - apx * dz
+                    cz_ = apx * dy - apy * dx
+                    num, den = cx_ * cx_ + cy_ * cy_ + cz_ * cz_, l2
+                if num * best_den < best_num * den:
+                    best_num = num
+                    best_den = den
+    else:
+        for u, w in edges:
+            ax, ay, az = I[u]
+            bx, by, bz = I[w]
+            min_x, max_x = (ax, bx) if ax < bx else (bx, ax)
+            min_y, max_y = (ay, by) if ay < by else (by, ay)
+            min_z, max_z = (az, bz) if az < bz else (bz, az)
+            dx, dy, dz = bx - ax, by - ay, bz - az
+            l2 = dx * dx + dy * dy + dz * dz
+            for v in range(n):
+                if v == u or v == w:
+                    continue
+                vx, vy, vz = I[v]
+                bx_d = min_x - vx if vx < min_x else (vx - max_x if vx > max_x else 0)
+                by_d = min_y - vy if vy < min_y else (vy - max_y if vy > max_y else 0)
+                bz_d = min_z - vz if vz < min_z else (vz - max_z if vz > max_z else 0)
+                if (bx_d * bx_d + by_d * by_d + bz_d * bz_d) * best_den >= best_num:
+                    continue
+                apx, apy, apz = vx - ax, vy - ay, vz - az
+                t_num = apx * dx + apy * dy + apz * dz
+                if t_num <= 0:
+                    num, den = apx * apx + apy * apy + apz * apz, 1
+                elif t_num >= l2:
+                    bpx, bpy, bpz = vx - bx, vy - by, vz - bz
+                    num, den = bpx * bpx + bpy * bpy + bpz * bpz, 1
+                else:
+                    cx_ = apy * dz - apz * dy
+                    cy_ = apz * dx - apx * dz
+                    cz_ = apx * dy - apy * dx
+                    num, den = cx_ * cx_ + cy_ * cy_ + cz_ * cz_, l2
+                if num * best_den < best_num * den:
+                    best_num = num
+                    best_den = den
+
+    L2 = L * L
+    return Fraction(best_num, best_den * L2), Fraction(diam_sq_int, L2)
+
+
 def exact_angle_3d_deg(
     u: tuple[Fraction, Fraction, Fraction],
     v: tuple[Fraction, Fraction, Fraction],
@@ -594,6 +849,10 @@ def check_cap_exact(cap: dict[str, Any]) -> dict[str, Any]:
     assert alt_min_sq is not None and alt_min_sq > 0
     log10_altmin_D = 0.5 * (frac_log10(alt_min_sq) - frac_log10(diam_sq))
 
+    feat_min_sq = _exact_feature_size_sq_2d(P, faces)
+    assert feat_min_sq > 0
+    log10_feat_D = 0.5 * (frac_log10(feat_min_sq) - frac_log10(diam_sq))
+
     k_int = [kappas[z] for z in range(n_rim, n)]
     k_max = max(k_int)
     k_min = min(k_int)
@@ -618,6 +877,8 @@ def check_cap_exact(cap: dict[str, Any]) -> dict[str, Any]:
         "log10_d_min_over_D": round(log10_dmin_D, 4),
         "alt_min_over_D": float(f"{10.0 ** log10_altmin_D:.6e}") if log10_altmin_D > -300 else 0.0,
         "log10_alt_min_over_D": round(log10_altmin_D, 4),
+        "feature_size_over_D": float(f"{10.0 ** log10_feat_D:.6e}") if log10_feat_D > -300 else 0.0,
+        "log10_feature_size_over_D": round(log10_feat_D, 4),
         "kappa_ratio": float(f"{10.0 ** log10_k_ratio:.6e}") if log10_k_ratio < 300 else float("inf"),
         "log10_kappa_ratio": round(log10_k_ratio, 4),
         "max_p_denom_bits": max_p_denom_bits,
@@ -744,6 +1005,10 @@ def check_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
         "top_log10_d_min_over_D": tm["log10_d_min_over_D"],
         "bot_d_min_over_D": bm["d_min_over_D"],
         "bot_log10_d_min_over_D": bm["log10_d_min_over_D"],
+        "top_feature_size_over_D": tm["feature_size_over_D"],
+        "top_log10_feature_size_over_D": tm["log10_feature_size_over_D"],
+        "bot_feature_size_over_D": bm["feature_size_over_D"],
+        "bot_log10_feature_size_over_D": bm["log10_feature_size_over_D"],
         "max_p_denom_bits": max(tm["max_p_denom_bits"], bm["max_p_denom_bits"]),
         "max_z_denom_bits": max(tm["max_z_denom_bits"], bm["max_z_denom_bits"]),
     }
@@ -765,6 +1030,10 @@ def check_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
         metrics["Z_bot_over_D"] = float(f"{10.0 ** (frac_log10(z_bot_max) - 0.5 * frac_log10(diam_sq)):.6e}")
         metrics["H_total_over_D"] = float(f"{10.0 ** (frac_log10(h_total) - 0.5 * frac_log10(diam_sq)):.6e}")
         metrics["max_q3_denom_bits"] = max(c.denominator.bit_length() for pt in pts3 for c in pt)
+        feat3_sq, diam3_sq = _exact_feature_size_sq_3d(pts3, faces3)
+        log10_feat3_D = 0.5 * (frac_log10(feat3_sq) - frac_log10(diam3_sq))
+        metrics["feature_size_over_D"] = float(f"{10.0 ** log10_feat3_D:.6e}") if log10_feat3_D > -300 else 0.0
+        metrics["log10_feature_size_over_D"] = round(log10_feat3_D, 4)
 
     return {
         "metrics": metrics,
@@ -969,6 +1238,10 @@ def _check_planar_3d_cap_exact(
     assert alt_min_sq is not None and alt_min_sq > 0
     log10_altmin_D = 0.5 * (frac_log10(alt_min_sq) - frac_log10(diam_sq))
 
+    feat_min_sq, _ = _exact_feature_size_sq_3d(P3, faces)
+    assert feat_min_sq > 0
+    log10_feat_D = 0.5 * (frac_log10(feat_min_sq) - frac_log10(diam_sq))
+
     k_int = [kappas[z] for z in range(n_rim, n)]
     log10_k_ratio = frac_log10(max(k_int)) - frac_log10(min(k_int))
     int_degs = [len(fans[v]) for v in range(n_rim, n)]
@@ -988,6 +1261,8 @@ def _check_planar_3d_cap_exact(
         "log10_d_min_over_D": round(log10_dmin_D, 4),
         "alt_min_over_D": float(f"{10.0 ** log10_altmin_D:.6e}") if log10_altmin_D > -300 else 0.0,
         "log10_alt_min_over_D": round(log10_altmin_D, 4),
+        "feature_size_over_D": float(f"{10.0 ** log10_feat_D:.6e}") if log10_feat_D > -300 else 0.0,
+        "log10_feature_size_over_D": round(log10_feat_D, 4),
         "kappa_ratio": float(f"{10.0 ** log10_k_ratio:.6e}") if log10_k_ratio < 300 else float("inf"),
         "log10_kappa_ratio": round(log10_k_ratio, 4),
         "diam_sq": diam_sq,
@@ -1070,6 +1345,8 @@ def check_finite_z_cap_exact(d: dict[str, Any]) -> dict[str, Any]:
 
     # 3. Exact 3D triangle angles and exact Z_max / D height ratio
     tmin_3d, tmax_3d = _angle_stats_3d_exact(Q3, faces)
+    feat3_sq, diam3_sq = _exact_feature_size_sq_3d(Q3, faces)
+    log10_feat3_D = 0.5 * (frac_log10(feat3_sq) - frac_log10(diam3_sq))
     h_max = max(H)
     zmax_sq_over_d_sq = (h_max * h_max * dot3(n_step, n_step)) / planar["diam_sq"]
     z_max_over_D = 10.0 ** (0.5 * frac_log10(zmax_sq_over_d_sq))
@@ -1092,6 +1369,10 @@ def check_finite_z_cap_exact(d: dict[str, Any]) -> dict[str, Any]:
         "log10_d_min_over_D": planar["log10_d_min_over_D"],
         "alt_min_over_D": planar["alt_min_over_D"],
         "log10_alt_min_over_D": planar["log10_alt_min_over_D"],
+        "feature_size_over_D": float(f"{10.0 ** log10_feat3_D:.6e}") if log10_feat3_D > -300 else 0.0,
+        "log10_feature_size_over_D": round(log10_feat3_D, 4),
+        "feature_size_flat_over_D": planar["feature_size_over_D"],
+        "log10_feature_size_flat_over_D": planar["log10_feature_size_over_D"],
         "Z_max_over_D": round(z_max_over_D, 6) if z_max_over_D >= 1e-4 else float(f"{z_max_over_D:.6e}"),
         "kappa_ratio": planar["kappa_ratio"],
         "log10_kappa_ratio": planar["log10_kappa_ratio"],
@@ -1230,6 +1511,8 @@ def check_regtet_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
                         raise AssertionError(f"Rim congruence mismatch on tet face {k_f}")
 
         planar = _check_planar_3d_cap_exact(P3_0, Z_cap, n0, F_cap_list, n_rim=3)
+        feat3_sq, diam3_sq = _exact_feature_size_sq_3d(pts3, faces3)
+        log10_feat3_D = 0.5 * (frac_log10(feat3_sq) - frac_log10(diam3_sq))
         metrics: dict[str, Any] = {
             "kind": "closed_polyhedron",
             "architecture": "regular_tetrahedron_4_congruent_equilateral_caps",
@@ -1249,6 +1532,10 @@ def check_regtet_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
             "theta_max_flat_deg": planar["theta_max_flat_deg"],
             "top_d_min_over_D": planar["d_min_over_D"],
             "top_log10_d_min_over_D": planar["log10_d_min_over_D"],
+            "feature_size_over_D": float(f"{10.0 ** log10_feat3_D:.6e}") if log10_feat3_D > -300 else 0.0,
+            "log10_feature_size_over_D": round(log10_feat3_D, 4),
+            "top_feature_size_over_D": planar["feature_size_over_D"],
+            "top_log10_feature_size_over_D": planar["log10_feature_size_over_D"],
             "max_p_denom_bits": max(c.denominator.bit_length() for pt in pts3 for c in pt),
             "max_z_denom_bits": max(z.denominator.bit_length() for z in Z_cap),
         }
@@ -1305,6 +1592,8 @@ def check_regtet_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
             P3_0.append(sub3(q, scale3(h_val, n0)))
 
         planar = _check_planar_3d_cap_exact(P3_0, H0, n0, F0, n_rim=3)
+        feat3_sq, diam3_sq = _exact_feature_size_sq_3d(pts3, faces3)
+        log10_feat3_D = 0.5 * (frac_log10(feat3_sq) - frac_log10(diam3_sq))
         h_max = max(H0)
         zmax_sq_over_d_sq = (h_max * h_max * n0_sq) / planar["diam_sq"]
         z_max_over_D = 10.0 ** (0.5 * frac_log10(zmax_sq_over_d_sq))
@@ -1330,6 +1619,10 @@ def check_regtet_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
             "Z_max_over_D": round(z_max_over_D, 6) if z_max_over_D >= 1e-4 else float(f"{z_max_over_D:.6e}"),
             "top_d_min_over_D": planar["d_min_over_D"],
             "top_log10_d_min_over_D": planar["log10_d_min_over_D"],
+            "feature_size_over_D": float(f"{10.0 ** log10_feat3_D:.6e}") if log10_feat3_D > -300 else 0.0,
+            "log10_feature_size_over_D": round(log10_feat3_D, 4),
+            "top_feature_size_over_D": planar["feature_size_over_D"],
+            "top_log10_feature_size_over_D": planar["log10_feature_size_over_D"],
             "max_p_denom_bits": max(c.denominator.bit_length() for pt in pts3 for c in pt),
             "max_z_denom_bits": max(h.denominator.bit_length() for h in H0),
         }

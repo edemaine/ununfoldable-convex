@@ -89,6 +89,26 @@ CLOSED_3D_SPECS: list[tuple[str, str, str]] = [
         r"$V=220,\; F=436,\; \min\,\deg=4,\; \kappa = 10^{6.19},\; Z_{\max}/D = 1/20.0$",
     ),
     (
+        "examples/champions/polyhedron_220v_436f_r13_ns8_maxfmin_zm040_certified.json",
+        "Largest 3D Feature Size & Vertex Separation (Zero-Deg-3)",
+        r"$V=220,\; F=436,\; \min\,\deg=4,\; f_{\min}/D = 1/1{,}467,\; d/D = 1/229,\; Z_{\max}/D = 1/25.0$",
+    ),
+    (
+        "examples/champions/polyhedron_220v_436f_r13_ns8_macro_zm080_certified.json",
+        "Domed High-Feature-Size 3D Polyhedron (Zero-Deg-3)",
+        r"$V=220,\; F=436,\; \min\,\deg=4,\; f_{\min}/D = 1/2{,}192,\; d/D = 1/249,\; Z_{\max}/D = 1/12.5$",
+    ),
+    (
+        "examples/champions/polyhedron_220v_436f_r13_ns8_onering_zm090_certified.json",
+        "Balanced 3D-Printable Feature-Size Combo (Zero-Deg-3)",
+        r"$V=220,\; F=436,\; \min\,\deg=4,\; f_{\min}/D = 1/2{,}505,\; d/D = 1/285,\; Z_{\max}/D = 1/11.1$",
+    ),
+    (
+        "examples/champions/polyhedron_220v_436f_r13_f8_maxfmin_zm050_certified.json",
+        "Symmetric Twin-Wing Feature-Size 3D Polyhedron",
+        r"$V=220,\; F=436,\; \min\,\deg=3,\; f_{\min}/D = 1/3{,}533,\; d/D = 1/369,\; Z_{\max}/D = 1/20.0$",
+    ),
+    (
         "examples/champions/polyhedron_220v_436f_ns8_r9_physical_zm12_certified.json",
         "Most Spread-Out Macroscopic 3D Polyhedron",
         r"$V=220,\; F=436,\; \min\,\deg=4,\; d/D = 1/293,\; Z_{\max}/D = 1/8.33$",
@@ -135,6 +155,31 @@ CAP_SPECS: list[tuple[str, str, str]] = [
         "examples/champions/cap_51v_6rim_nosplitter_barish7.json",
         "Smallest Zero-Splitter Cap (6-Rim)",
         r"$V=51\ (n_{\mathrm{rim}}=6),\; F=94,\; \min\,d_{\mathrm{int}}=3,\; d_{\min}/D = 1/483$",
+    ),
+    (
+        "examples/champions/cap_57v_6rim_s8_max_feature.json",
+        "Largest Feature Size Cap Overall (6-Rim)",
+        r"$V=57\ (n_{\mathrm{rim}}=6),\; F=106,\; \min\,d_{\mathrm{int}}=3,\; f_{\min}/D = 1/382,\; d_{\min}/D = 1/192$",
+    ),
+    (
+        "examples/champions/cap_57v_3rim_s8_flatrim_max_feature.json",
+        "Largest Feature Size 3-Rim Flat-Rim Cap",
+        r"$V=57\ (n_{\mathrm{rim}}=3),\; F=109,\; \min\,d_{\mathrm{int}}=3,\; f_{\min}/D = 1/615,\; d_{\min}/D = 1/210$",
+    ),
+    (
+        "examples/champions/cap_57v_6rim_ns8_zerodeg3_max_feature.json",
+        "Largest Feature Size Zero-Deg-3 Cap (6-Rim)",
+        r"$V=57\ (n_{\mathrm{rim}}=6),\; F=106,\; \min\,d_{\mathrm{int}}=4,\; f_{\min}/D = 1/916,\; d_{\min}/D = 1/167$",
+    ),
+    (
+        "examples/champions/cap_57v_3rim_ns8_zerodeg3_max_feature.json",
+        "Largest Feature Size Zero-Deg-3 3-Rim Cap (Flat-Rim)",
+        r"$V=57\ (n_{\mathrm{rim}}=3),\; F=109,\; \min\,d_{\mathrm{int}}=4,\; f_{\min}/D = 1/1{,}287,\; d_{\min}/D = 1/225$",
+    ),
+    (
+        "examples/champions/cap_57v_6rim_f8_max_feature.json",
+        "Largest Feature Size Twin-Wing Cap (6-Rim)",
+        r"$V=57\ (n_{\mathrm{rim}}=6),\; F=106,\; \min\,d_{\mathrm{int}}=3,\; f_{\min}/D = 1/1{,}721,\; d_{\min}/D = 1/194$",
     ),
     (
         "examples/champions/cap_57v_6rim_s8_ultra_spread.json",
