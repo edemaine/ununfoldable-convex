@@ -19,7 +19,10 @@ run_cmd do
     ``Durer.ChallengeResults.champion_cap57_equilFlatRim_3rim,
     ``Durer.ChallengeResults.champion_tet104_zerodeg3,
     ``Durer.ChallengeResults.champion_lens87_zerodeg3,
-    ``Durer.ChallengeResults.champion_tet2116_lowAngle_15185
+    ``Durer.ChallengeResults.champion_tet2116_lowAngle_15185,
+    ``Durer.ChallengeResults.champion_tet220_maxFeature,
+    ``Durer.ChallengeResults.champion_cap57_maxFeature_6rim,
+    ``Durer.ChallengeResults.champion_cap57_maxFeature_flatRim_3rim
   ]
   for name in flagshipNames do
     let axs ← collectAxioms name

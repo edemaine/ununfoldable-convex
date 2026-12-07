@@ -3,6 +3,7 @@ module
 public import Durer.Defs
 public import Durer.Lrat
 public import Durer.Polytope
+public import Durer.FeatureSize
 public import Durer.Sanity
 public import Durer.Forest
 public import Durer.Interval
