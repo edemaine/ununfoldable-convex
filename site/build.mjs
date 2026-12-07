@@ -1,0 +1,447 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import MarkdownIt from "markdown-it";
+import katex from "katex";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "..");
+const OUT_DIR = path.join(REPO_ROOT, "_site");
+
+const GITHUB_REPO = "https://github.com/edemaine/ununfoldable-convex";
+const PAGES_BASE = "https://edemaine.github.io/ununfoldable-convex/";
+
+// ---------------------------------------------------------------------------
+// Minimal, rock-solid markdown-it KaTeX plugin (static build-time rendering)
+// ---------------------------------------------------------------------------
+function katexPlugin(md) {
+  // Inline math: $...$
+  md.inline.ruler.after("escape", "math_inline", (state, silent) => {
+    const start = state.pos;
+    if (state.src[start] !== "$") return false;
+    // Ignore $$ here (handled by block rule or skipped)
+    if (state.src[start + 1] === "$") return false;
+    // Do not open inline math if followed by whitespace
+    if (start + 1 >= state.posMax || /\s/.test(state.src[start + 1])) return false;
+
+    let match = start + 1;
+    while (match < state.posMax) {
+      if (state.src[match] === "\\") {
+        match += 2;
+        continue;
+      }
+      if (state.src[match] === "$") break;
+      match++;
+    }
+    if (match >= state.posMax) return false;
+    // Do not close if preceded by whitespace
+    if (/\s/.test(state.src[match - 1])) return false;
+    // Do not close if immediately followed by a digit (currency like $5)
+    if (match + 1 < state.posMax && /[0-9]/.test(state.src[match + 1])) return false;
+
+    const content = state.src.slice(start + 1, match);
+    if (!content.trim()) return false;
+
+    if (!silent) {
+      const token = state.push("math_inline", "math", 0);
+      token.markup = "$";
+      token.content = content;
+    }
+    state.pos = match + 1;
+    return true;
+  });
+
+  // Display math: $$...$$
+  md.block.ruler.after("blockquote", "math_block", (state, startLine, endLine, silent) => {
+    let pos = state.bMarks[startLine] + state.tShift[startLine];
+    let max = state.eMarks[startLine];
+    if (pos + 2 > max || state.src.slice(pos, pos + 2) !== "$$") return false;
+
+    pos += 2;
+    let firstLine = state.src.slice(pos, max);
+    if (silent) return true;
+
+    let nextLine = startLine;
+    let content = "";
+    if (firstLine.trim().endsWith("$$")) {
+      content = firstLine.trim().slice(0, -2);
+    } else {
+      const lines = [firstLine];
+      let found = false;
+      for (nextLine = startLine + 1; nextLine < endLine; nextLine++) {
+        const lpos = state.bMarks[nextLine] + state.tShift[nextLine];
+        const lmax = state.eMarks[nextLine];
+        const line = state.src.slice(lpos, lmax);
+        if (line.trim().endsWith("$$")) {
+          lines.push(line.trim().slice(0, -2));
+          found = true;
+          break;
+        }
+        lines.push(line);
+      }
+      if (!found) return false;
+      content = lines.join("\n");
+    }
+
+    state.line = nextLine + 1;
+    const token = state.push("math_block", "math", 0);
+    token.block = true;
+    token.content = content.trim();
+    token.map = [startLine, state.line];
+    token.markup = "$$";
+    return true;
+  });
+
+  md.renderer.rules.math_inline = (tokens, idx) =>
+    katex.renderToString(tokens[idx].content, {
+      throwOnError: true,
+      displayMode: false,
+      strict: "warn",
+    });
+
+  md.renderer.rules.math_block = (tokens, idx) =>
+    `<div class="math-block">${katex.renderToString(tokens[idx].content, {
+      throwOnError: true,
+      displayMode: true,
+      strict: "warn",
+    })}</div>\n`;
+}
+
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "")
+    .replace(/&[a-z]+;/g, "")
+    .replace(/[^\w\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
+}
+
+function addHeadingIds(html) {
+  const seen = new Map();
+  return html.replace(/<(h[1-6])>([\s\S]*?)<\/\1>/g, (full, tag, inner) => {
+    let id = slugify(inner);
+    if (!id) return full;
+    const count = seen.get(id) ?? 0;
+    seen.set(id, count + 1);
+    if (count > 0) id = `${id}-${count}`;
+    return `<${tag} id="${id}">${inner}</${tag}>`;
+  });
+}
+
+function rewriteLinksForPages(html) {
+  // On the web page itself, swap the top "Web Page" link to "GitHub Repository"
+  html = html.replace(
+    `<a href="${PAGES_BASE}"><strong>Web Page</strong></a>`,
+    `<a href="${GITHUB_REPO}"><strong>GitHub Repository</strong></a>`
+  );
+
+  // Rewrite links to the Pages base URL to relative paths so local preview works too
+  html = html.replaceAll(`href="${PAGES_BASE}`, 'href="');
+
+  // Rewrite directory links (ending in '/') to GitHub tree view (since Pages has no dir listings)
+  const dirLinks = ["examples/", "examples/history/", "models/", "figures/", "verify/"];
+  for (const dir of dirLinks) {
+    html = html.replaceAll(`href="${dir}"`, `href="${GITHUB_REPO}/tree/main/${dir}"`);
+  }
+
+  // Rewrite Markdown documentation links to GitHub blob view
+  html = html.replaceAll(
+    'href="docs/PROGRESSION.md"',
+    `href="${GITHUB_REPO}/blob/main/docs/PROGRESSION.md"`
+  );
+
+  // Wrap tables in a horizontally scrollable container for smaller viewports
+  html = html.replace(/<table>/g, '<div class="table-wrap"><table>');
+  html = html.replace(/<\/table>/g, "</table></div>");
+  return html;
+}
+
+function buildHtml(bodyHtml) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ununfoldable Convex Polyhedra — More Counterexamples to Dürer's Conjecture</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0369a1;
+      --accent-hover: #075985;
+      --code-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.1rem;
+      font-size: 0.9rem;
+    }
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .nav a:hover { color: var(--accent); }
+    .nav a.btn-viewer {
+      background: var(--accent);
+      color: #fff;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+    }
+    .nav a.btn-viewer:hover { background: var(--accent-hover); color: #fff; }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    h1 {
+      font-size: 2rem;
+      line-height: 1.22;
+      margin: 0 0 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: 1.45rem;
+      margin: 2.25rem 0 0.9rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      font-size: 1.15rem;
+      margin: 1.65rem 0 0.6rem;
+    }
+    p { margin: 0.85rem 0; }
+    ul { padding-left: 1.4rem; }
+    li { margin: 0.45rem 0; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    main > p > img {
+      margin: 1rem auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem;
+      background: #fff;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.14em 0.36em;
+      border-radius: 4px;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.5;
+      font-size: 0.86rem;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface);
+      font-weight: 600;
+      white-space: nowrap;
+      text-align: left;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    td img {
+      margin: 0 auto;
+      border-radius: 4px;
+      transition: transform 0.15s ease;
+    }
+    td a:hover img { transform: scale(1.03); }
+    .katex { font-size: 1.02em; }
+    footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.86rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">Ununfoldable Convex Polyhedra</a>
+      <nav class="nav">
+        <a href="#highlights">Highlights</a>
+        <a href="#current-best-results">Results</a>
+        <a href="#featured-11-true-scale-3d-printable-paper-craft-models">Models</a>
+        <a href="#independent-verification">Verification</a>
+        <a href="${GITHUB_REPO}">GitHub</a>
+        <a class="btn-viewer" href="viewer/">3D Viewer</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+${bodyHtml}
+  </main>
+  <footer>
+    <span>Built statically from <code>README.md</code> with KaTeX.</span>
+    <span><a href="${GITHUB_REPO}">edemaine/ununfoldable-convex</a> · <a href="viewer/">Interactive 3D Viewer</a></span>
+  </footer>
+</body>
+</html>
+`;
+}
+
+function copyDir(src, dst, filterFn = null) {
+  if (!fs.existsSync(src)) return;
+  fs.mkdirSync(dst, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const s = path.join(src, entry.name);
+    const d = path.join(dst, entry.name);
+    if (filterFn && !filterFn(s, entry)) continue;
+    if (entry.isDirectory()) {
+      copyDir(s, d, filterFn);
+    } else {
+      fs.copyFileSync(s, d);
+    }
+  }
+}
+
+function main() {
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+
+  // 1. Render README.md -> _site/index.html with static KaTeX
+  const md = new MarkdownIt({ html: true, linkify: false, typographer: false });
+  md.use(katexPlugin);
+
+  const readmeSrc = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
+  let rendered = md.render(readmeSrc);
+  rendered = addHeadingIds(rendered);
+  rendered = rewriteLinksForPages(rendered);
+
+  fs.writeFileSync(path.join(OUT_DIR, "index.html"), buildHtml(rendered), "utf8");
+
+  // 2. Copy static site assets
+  fs.writeFileSync(path.join(OUT_DIR, ".nojekyll"), "", "utf8");
+
+  // Figures: all SVGs in figures/examples/ + progression_pareto.svg
+  copyDir(path.join(REPO_ROOT, "figures", "examples"), path.join(OUT_DIR, "figures", "examples"));
+  fs.mkdirSync(path.join(OUT_DIR, "figures"), { recursive: true });
+  fs.copyFileSync(
+    path.join(REPO_ROOT, "figures", "progression_pareto.svg"),
+    path.join(OUT_DIR, "figures", "progression_pareto.svg")
+  );
+
+  // Models, examples, catalog.json
+  copyDir(path.join(REPO_ROOT, "models"), path.join(OUT_DIR, "models"));
+  copyDir(path.join(REPO_ROOT, "examples"), path.join(OUT_DIR, "examples"));
+  fs.copyFileSync(path.join(REPO_ROOT, "catalog.json"), path.join(OUT_DIR, "catalog.json"));
+
+  // Interactive 3D viewer app
+  copyDir(path.join(__dirname, "viewer"), path.join(OUT_DIR, "viewer"));
+
+  // Self-hosted KaTeX CSS & fonts
+  const katexDist = path.join(__dirname, "node_modules", "katex", "dist");
+  fs.mkdirSync(path.join(OUT_DIR, "vendor", "katex"), { recursive: true });
+  fs.copyFileSync(
+    path.join(katexDist, "katex.min.css"),
+    path.join(OUT_DIR, "vendor", "katex", "katex.min.css")
+  );
+  copyDir(path.join(katexDist, "fonts"), path.join(OUT_DIR, "vendor", "katex", "fonts"));
+
+  // Self-hosted Three.js ESM + OrbitControls
+  const threeDir = path.join(__dirname, "node_modules", "three");
+  const vendorThree = path.join(OUT_DIR, "vendor", "three");
+  fs.mkdirSync(vendorThree, { recursive: true });
+  fs.copyFileSync(
+    path.join(threeDir, "build", "three.module.min.js"),
+    path.join(vendorThree, "three.module.min.js")
+  );
+  fs.copyFileSync(
+    path.join(threeDir, "build", "three.core.min.js"),
+    path.join(vendorThree, "three.core.min.js")
+  );
+  fs.copyFileSync(
+    path.join(threeDir, "examples", "jsm", "controls", "OrbitControls.js"),
+    path.join(vendorThree, "OrbitControls.js")
+  );
+
+  console.log(`Built static site into ${OUT_DIR}`);
+}
+
+main();

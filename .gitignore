@@ -7,3 +7,5 @@ venv/
 Thumbs.db
 *.tmp
 *.bak
+_site/
+site/node_modules/
