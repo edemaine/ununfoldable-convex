@@ -270,6 +270,9 @@ function buildHtml(bodyHtml) {
       margin: 0 auto;
       padding: 2rem 1.25rem 4rem;
     }
+    h1, h2, h3, h4, h5, h6 {
+      scroll-margin-top: 4.25rem;
+    }
     h1 {
       font-size: 2rem;
       line-height: 1.22;
