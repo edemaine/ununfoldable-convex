@@ -261,6 +261,27 @@ python verify/verify_r11_tactile.py examples/champions/polyhedron_220v_436f_r11_
 python verify/verify_onering_standalone.py examples/champions/polyhedron_flagship2_93v_364v_sub165_certified.json
 ```
 
+### 4. Lean 4 Formal Verification (`lean/`)
+
+All six flagship counterexamples — and all four conjecture refutations matching Barish's `Challenge.lean` definitions verbatim ([`lean/Durer/Defs.lean`](lean/Durer/Defs.lean)) — are independently machine-verified in Lean 4.35.0 + Mathlib under [`lean/`](lean/) with **zero `sorry`**, **zero `admit`**, **zero `native_decide`**, and **only standard Lean axioms** (`[propext, Classical.choice, Quot.sound]`, transitively audited across all 12,444 declarations in [`lean/Audit.lean`](lean/Audit.lean)):
+
+| Formalized Flagship | Module | Verified Properties |
+| :--- | :--- | :--- |
+| **87-Vertex Smallest Closed Polyhedron** (2-cap lens) | [`Lens87ZeroDeg3.lean`](lean/Durer/Champions/Lens87ZeroDeg3.lean) | $V=87, F=170, \min\deg \ge 4$, `HasNoNet`, `¬ DurerConjecture`, `¬ StrongFlatDurer` |
+| **104-Vertex Smallest Regular Tetrahedron** | [`Tet104Asymptotic.lean`](lean/Durer/Champions/Tet104Asymptotic.lean) | $V=104, F=204, \min\deg \ge 4$, `HasNoNet`, `¬ DurerConjecture`, `¬ StrongFlatDurer` |
+| **196-Vertex Macroscopic Super-Dome** ($s = 1$, $Z/D = 1/4.24$) | [`Tet196SuperDome.lean`](lean/Durer/Champions/Tet196SuperDome.lean) | $V=196, F=388, \min\deg \ge 4$, literal $s=1$ coordinates, `HasNoNet`, `¬ DurerConjecture` |
+| **220-Vertex Macroscopic Pure-Edge Tet** ($s = 1$, $Z/D = 1/20$) | [`Tet220PureEdge.lean`](lean/Durer/Champions/Tet220PureEdge.lean) | $V=220, F=436, \min\deg \ge 4$, literal $s=1$ coordinates, `HasNoNet`, `¬ DurerConjecture` |
+| **57-Vertex Ultra-Spread Caps** ($d_{\min}/D > 1/61$ & $1/102$) | [`Cap57Spread.lean`](lean/Durer/Champions/Cap57Spread.lean) | $58\text{v}$ pyramids, literal `IsCap S e₃ 0`, `MinEdgeRatioGE`, `¬ FlatCapUniform`, `¬ FlatCapSqueeze` |
+| **2,116-Vertex Lowest-Angle Tetrahedron** ($\theta_{\max} < 151.85^\circ$) | [`Tet2116LowAngle.lean`](lean/Durer/Champions/Tet2116LowAngle.lean) | $V=2{,}116, F=4{,}228, \min\deg \ge 4$, `MaxFaceAngleLT` ($< 151.85^\circ$), `HasNoNet`, `¬ DurerConjecture` |
+
+All top-level theorems are collected in [`lean/Durer/ChallengeResults.lean`](lean/Durer/ChallengeResults.lean). To verify from scratch (configured with `--threads=1 --memory=3072` per Lean process in [`lean/lakefile.toml`](lean/lakefile.toml)):
+
+```bash
+cd lean
+lake exe cache get
+lake build Durer.ChallengeResults Audit
+```
+
 ---
 
 ## Repository Layout
@@ -274,6 +295,7 @@ python verify/verify_onering_standalone.py examples/champions/polyhedron_flagshi
 ├── examples/
 │   ├── champions/       # 51 current record holders (closed 3D, caps, abstract benchmarks)
 │   └── history/         # 58 archived stepping stones from Rounds 0–12 (including Barish's 71-vertex baseline)
+├── lean/                # Standalone Lean 4.35.0 + Mathlib formal proofs & axiom audit (6 flagships)
 ├── models/              # 78 watertight 1:1 STL/OBJ meshes & 12 raw hairline SVGs
 ├── figures/             # 28 per-example SVGs (examples/) & 64 round-by-round .png/.svg pairs
 ├── site/                # GitHub Pages static site builder (KaTeX) & interactive 3D viewer

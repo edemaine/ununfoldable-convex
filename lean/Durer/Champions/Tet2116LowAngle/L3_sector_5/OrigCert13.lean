@@ -1,0 +1,32 @@
+module
+
+public import Durer.AsymptoticCapBridge.HierLrat
+public import Durer.Champions.Tet2116LowAngle.BaseData
+public import Durer.Champions.Tet2116LowAngle.EdgeDefs
+public import Durer.Champions.Tet2116LowAngle.L3_sector_5.Meta
+public import Durer.Champions.Tet2116LowAngle.L3_sector_5.Clauses
+
+public section
+
+namespace Durer.Champions.Tet2116LowAngle.L3_sector_5
+
+open Durer Durer.Cert Durer.AsymptoticCapBridge Durer.Champions.Tet2116LowAngle
+
+set_option maxRecDepth 4000
+
+private lemma hOrig_13_p0 : checkSubOrigRange 2 6 capC capNbrs capPx capPy capKap nodeU nodeFb capSep2 nodeGuards nodeChildEdges node_varOf clauseDB 11942 40 = true := by decide +kernel
+private lemma hOrig_13_p1 : checkSubOrigRange 2 6 capC capNbrs capPx capPy capKap nodeU nodeFb capSep2 nodeGuards nodeChildEdges node_varOf clauseDB 11982 40 = true := by decide +kernel
+private lemma hOrig_13_p2 : checkSubOrigRange 2 6 capC capNbrs capPx capPy capKap nodeU nodeFb capSep2 nodeGuards nodeChildEdges node_varOf clauseDB 12022 40 = true := by decide +kernel
+private lemma hOrig_13_p3 : checkSubOrigRange 2 6 capC capNbrs capPx capPy capKap nodeU nodeFb capSep2 nodeGuards nodeChildEdges node_varOf clauseDB 12062 40 = true := by decide +kernel
+private lemma hOrig_13_p4 : checkSubOrigRange 2 6 capC capNbrs capPx capPy capKap nodeU nodeFb capSep2 nodeGuards nodeChildEdges node_varOf clauseDB 12102 40 = true := by decide +kernel
+private lemma hOrig_13_p5 : checkSubOrigRange 2 6 capC capNbrs capPx capPy capKap nodeU nodeFb capSep2 nodeGuards nodeChildEdges node_varOf clauseDB 12142 40 = true := by decide +kernel
+private lemma hOrig_13_p6 : checkSubOrigRange 2 6 capC capNbrs capPx capPy capKap nodeU nodeFb capSep2 nodeGuards nodeChildEdges node_varOf clauseDB 12182 40 = true := by decide +kernel
+private lemma hOrig_13_p7 : checkSubOrigRange 2 6 capC capNbrs capPx capPy capKap nodeU nodeFb capSep2 nodeGuards nodeChildEdges node_varOf clauseDB 12222 40 = true := by decide +kernel
+private lemma hOrig_13_p8 : checkSubOrigRange 2 6 capC capNbrs capPx capPy capKap nodeU nodeFb capSep2 nodeGuards nodeChildEdges node_varOf clauseDB 12262 40 = true := by decide +kernel
+private lemma hOrig_13_p9 : checkSubOrigRange 2 6 capC capNbrs capPx capPy capKap nodeU nodeFb capSep2 nodeGuards nodeChildEdges node_varOf clauseDB 12302 40 = true := by decide +kernel
+
+theorem hOrig_13 : checkSubOrigRange 2 6 capC capNbrs capPx capPy capKap nodeU nodeFb capSep2 nodeGuards nodeChildEdges node_varOf clauseDB 11942 400 = true := checkSubOrigRange_append 360 40 11942 (checkSubOrigRange_append 320 40 11942 (checkSubOrigRange_append 280 40 11942 (checkSubOrigRange_append 240 40 11942 (checkSubOrigRange_append 200 40 11942 (checkSubOrigRange_append 160 40 11942 (checkSubOrigRange_append 120 40 11942 (checkSubOrigRange_append 80 40 11942 (checkSubOrigRange_append 40 40 11942 (hOrig_13_p0) hOrig_13_p1) hOrig_13_p2) hOrig_13_p3) hOrig_13_p4) hOrig_13_p5) hOrig_13_p6) hOrig_13_p7) hOrig_13_p8) hOrig_13_p9
+
+end Durer.Champions.Tet2116LowAngle.L3_sector_5
+
+end

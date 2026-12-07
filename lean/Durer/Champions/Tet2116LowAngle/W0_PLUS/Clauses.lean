@@ -1,0 +1,23 @@
+module
+
+public import Durer.Lrat
+public import Durer.Champions.Tet2116LowAngle.W0_PLUS.Clauses0
+
+public section
+
+namespace Durer.Champions.Tet2116LowAngle.W0_PLUS
+
+open Durer.Cert
+
+@[expose] def nOrig : Nat := 3442
+@[expose] def nTotal : Nat := 7567
+
+@[expose] def clauseTree : CTree := ctreePart_0
+
+@[expose] noncomputable def clauseDB (i : Nat) : Nat := clauseTree.get i
+
+theorem hEmptyClause : clauseOf clauseDB (nTotal - 1) = [] := by decide +kernel
+
+end Durer.Champions.Tet2116LowAngle.W0_PLUS
+
+end

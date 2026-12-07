@@ -1,0 +1,50 @@
+module
+
+public import Durer.AsymptoticCapBridge.LensBridge
+public import Durer.Champions.Lens87ZeroDeg3.Bot.Data
+public import Durer.Champions.Lens87ZeroDeg3.Bot.CA.Vars
+public import Durer.Champions.Lens87ZeroDeg3.Bot.CA.Clauses
+
+public section
+
+namespace Durer.Champions.Lens87ZeroDeg3.Bot.CA
+
+open Durer.AsymptoticCapBridge
+open Durer.Champions.Lens87ZeroDeg3.Bot (capC capNbrs)
+
+private lemma checkOrigRange2_cat (s c1 c2 : ℕ)
+    (h1 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB s c1 = true)
+    (h2 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB (s + c1) c2 = true) :
+    checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB s (c1 + c2) = true := by
+  induction c1 generalizing s with
+  | zero => simpa using h2
+  | succ k ih =>
+    rw [Nat.succ_add]
+    simp only [checkOrigRange2, Bool.and_eq_true] at h1 ⊢
+    exact ⟨h1.1, ih (s + 1) h1.2 (by simpa [Nat.add_assoc, Nat.add_comm 1 k] using h2)⟩
+
+private lemma hSub_0_0 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB 0 400 = true := by decide +kernel
+private lemma hSub_0_1 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB 400 400 = true := by decide +kernel
+private lemma hSub_0_2 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB 800 400 = true := by decide +kernel
+private lemma hSub_0_3 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB 1200 400 = true := by decide +kernel
+private lemma hSub_0_4 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB 1600 400 = true := by decide +kernel
+private lemma hSub_0_5 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB 2000 400 = true := by decide +kernel
+
+theorem hOrigChunk_0 :
+    checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB 0 2400 = true := by
+  have h0 := hSub_0_0
+  have h1 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB 0 800 = true :=
+    checkOrigRange2_cat 0 400 400 h0 hSub_0_1
+  have h2 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB 0 1200 = true :=
+    checkOrigRange2_cat 0 800 400 h1 hSub_0_2
+  have h3 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB 0 1600 = true :=
+    checkOrigRange2_cat 0 1200 400 h2 hSub_0_3
+  have h4 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB 0 2000 = true :=
+    checkOrigRange2_cat 0 1600 400 h3 hSub_0_4
+  have h5 : checkOrigRange2 capC r1 r2 r3 capNbrs caseFanSpecs caseVarOf caseEdgeWLo caseSubCaps clauseDB 0 2400 = true :=
+    checkOrigRange2_cat 0 2000 400 h4 hSub_0_5
+  exact h5
+
+end Durer.Champions.Lens87ZeroDeg3.Bot.CA
+
+end
