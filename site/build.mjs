@@ -142,15 +142,19 @@ function rewriteLinksForPages(html) {
   html = html.replaceAll(`href="${PAGES_BASE}`, 'href="');
 
   // Rewrite directory links (ending in '/') to GitHub tree view (since Pages has no dir listings)
-  const dirLinks = ["examples/", "examples/history/", "models/", "figures/", "verify/"];
+  const dirLinks = ["examples/", "examples/history/", "models/", "figures/", "verify/", "lean/"];
   for (const dir of dirLinks) {
     html = html.replaceAll(`href="${dir}"`, `href="${GITHUB_REPO}/tree/main/${dir}"`);
   }
 
-  // Rewrite Markdown documentation links to GitHub blob view
+  // Rewrite Markdown documentation & Lean source links to GitHub blob view
   html = html.replaceAll(
     'href="docs/PROGRESSION.md"',
     `href="${GITHUB_REPO}/blob/main/docs/PROGRESSION.md"`
+  );
+  html = html.replace(
+    /href="lean\/([^"]+)"/g,
+    `href="${GITHUB_REPO}/blob/main/lean/$1"`
   );
 
   // Wrap tables in a horizontally scrollable container for smaller viewports
