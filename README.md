@@ -1,78 +1,195 @@
-# More Counterexamples to Dürer's Conjecture
+# Ununfoldable Convex Polyhedra: More Counterexamples to Dürer's Conjecture
 
-A curated, machine-verified archive of strictly convex triangulated open caps,
-closed 3D polyhedra, and **1:1 true-scale 3D-printable / paper-craft models**
-that admit **no non-overlapping edge unfolding** (counterexamples to Dürer's
-conjecture), together with standalone exact-rational (`Fraction`) + Z3 and
-200-to-266-bit outward-rounded interval-arithmetic (`mpmath.iv`) verifiers and
-publication-grade vector figures.
+An ***edge unfolding*** (or ***net***) of a convex polyhedron cuts along a
+subset of its edges so that the surface unfolds flat into the plane as a single
+connected piece without overlap (the cut edges form a spanning tree of the
+vertices, and the interiors of the unfolded faces are pairwise disjoint).
+***Dürer's conjecture*** (formalized by Shephard in 1975) asked whether every
+convex polyhedron admits a non-overlapping edge unfolding; a polyhedron that
+does not is ***ununfoldable***.
 
-This work builds directly on **Robert D. Barish's 2026 breakthrough**
-([RBarish-UTokyo/Durer-Counterexample-Lean4](https://github.com/RBarish-UTokyo/Durer-Counterexample-Lean4)),
-which gave the first counterexample to Dürer's conjecture (a 71-vertex shallow
-cap assembled into a 276-vertex closed polyhedron, verified in Lean 4). Starting
-from Barish's construction, this archive pushes counterexamples across every
-major geometric axis — **vertex count**, **macroscopic 3D height and volume**,
-**tactile dihedral bend angles**, **minimum edge length and face angle**,
-**maximum triangle angle**, and **eliminating all degree-3 vertices**
-($\min\deg = 4$). Every example in `examples/` is stored with exact rational (or
-integer) coordinates and verified with **zero float64 screening**.
+In 2026, **Robert D. Barish**
+([RBarish-UTokyo/Durer-Counterexample-Lean4](https://github.com/RBarish-UTokyo/Durer-Counterexample-Lean4))
+disproved Dürer's conjecture by constructing the first ununfoldable convex
+polyhedron, verified in Lean 4: a 276-vertex strictly convex polyhedron. His
+construction starts with a ***cap***—a strictly convex triangulated polyhedral
+surface homeomorphic to a disk and bounded by a polygonal ***rim***. Barish
+constructed a 71-vertex shallow cap that is itself ununfoldable as a single
+piece, and glued four copies onto the faces of a tetrahedron to form a closed
+ununfoldable polyhedron.
 
-For the full chronological round-by-round history, historical stepping stones (`examples/history/`), and proved minimality/obstruction theorems, see [`docs/PROGRESSION.md`](docs/PROGRESSION.md). Complete auto-generated metrics for all 109 verified JSON files live in [`catalog.json`](catalog.json).
+Building on Barish's breakthrough, this repository contains more
+machine-verified ununfoldable strictly convex triangulated caps and closed 3D
+polyhedra, optimizing along several geometric and combinatorial metrics:
 
-![Verified Record Progression](figures/progression_pareto.png)
-*(Vector version: [`figures/progression_pareto.svg`](figures/progression_pareto.svg))*
+- ***Combinatorial complexity*** ($V$, $F$, $n_{\text{rim}}$): Number of
+  vertices $V$ and triangular faces $F$. For caps, $n_{\text{rim}}$ is the
+  number of boundary vertices along the rim. Minimizing $V$ and $F$ yields
+  simpler examples that are easier to analyze, verify, and construct.
+- ***Minimum vertex degree*** ($\min\deg$, $\min d_{\text{int}}$): Minimum
+  number of incident edges at any vertex (or any interior vertex of a cap).
+  Achieving $\min\deg = 4$ eliminates all degree-3 vertices (making the
+  polyhedron ***non-stacked***).
+- ***3D height*** ($Z_{\max}/D$, $H/D$), ***volume***, and ***cap curvature***
+  ($\Theta_{\text{cap}}$): For a cap mounted on a base triangle of diameter $D$,
+  $Z_{\max}/D$ is the maximum orthogonal height above the rim plane divided by
+  $D$; for a 2-cap lens, $H/D$ is the total thickness divided by $D$. Volume is
+  measured as a multiple of the underlying flat-faced regular tetrahedron, and
+  $\Theta_{\text{cap}} = \sum_v K_v$ is the sum of Gaussian curvatures (angle
+  defects) over the cap's interior vertices. Whereas Barish's original
+  construction is microscopically shallow ($s = 2^{-32768}$), maximizing these
+  quantities produces visibly domed 3D shapes that can be seen and fabricated at
+  true scale without height exaggeration.
+- ***Minimum dihedral bend angle*** ($\delta_{\min}$) and ***curvature ratio***
+  ($\kappa$): $\delta_{\min}$ is the smallest exterior dihedral angle
+  ($180^\circ$ minus the interior dihedral angle) across any interior edge of a
+  cap, and $\kappa = K_{\max}/K_{\min}$ is the ratio between the largest and
+  smallest interior vertex angle defects. Larger $\delta_{\min}$ gives sharper,
+  more visible creases rather than nearly coplanar faces, while smaller $\kappa$
+  reduces extreme scale hierarchies between vertices (down from
+  $\kappa \approx 10^{89}$ in Barish's baseline).
+- ***Minimum vertex separation*** ($d_{\min}/D$, written $d/D$): Shortest
+  Euclidean distance between any two distinct vertices divided by the diameter
+  $D$ (in 3D relative to the rim diameter for finite-height caps, or in the 2D
+  projection for shallow caps). Maximizing $d_{\min}/D$ avoids deeply nested
+  microscopic features ($1.5 \times 10^{-35}$ in Barish's baseline), so vertices
+  are well spaced enough to draw, score, and physically fabricate.
+- ***Minimum and maximum face angles*** ($\theta_{\min}$, $\theta_{\max}$,
+  $\theta_{\max}^{3\text{D}}$): Smallest and largest interior angles across all
+  triangular faces (in 3D for closed polyhedra, or in the 2D base projection
+  for shallow caps). Keeping angles away from $0^\circ$ and $180^\circ$ avoids
+  thin sliver triangles, improves geometric conditioning, and tests how close
+  ununfoldable polyhedra can get to well-shaped or acute triangulations.
+
+Every example is stored in [`examples/`](examples/) with exact rational (or
+integer) coordinates and checked by [standalone verifiers](verify/) using the
+[Z3](https://github.com/Z3Prover/z3) SMT solver together with exact rational
+arithmetic ([`Fraction`](https://docs.python.org/3/library/fractions.html)) and
+200-to-266-bit outward-rounded interval arithmetic
+([`mpmath.iv`](https://mpmath.org/doc/current/contexts.html#interval-arithmetic-iv)),
+without relying on floating-point approximations. The repository also includes
+[3D-printable meshes and paper-craft layouts](models/) and
+[vector figures](figures/).
+
+For the full chronological round-by-round history, historical stepping stones ([`examples/history/`](examples/history/)), and proved minimality/obstruction theorems, see [`docs/PROGRESSION.md`](docs/PROGRESSION.md). Complete auto-generated metrics for all 109 verified JSON files live in [`catalog.json`](catalog.json).
+
+---
+
+## Highlights
+
+### 1. Most Spread-Out Macroscopic 3D Polyhedron (220 vertices, 436 faces)
+
+At true 1:1 scale, this $A_4$-symmetric 4-cap domed tetrahedron separates every
+pair of vertices by at least $d_{\min}/D = 1/293$ (over 32 orders of magnitude
+wider than Barish's $1.5 \times 10^{-35}$ baseline), with minimum face angle
+$\theta_{\min} = 1.06^\circ$, no degree-3 vertices ($\min\deg = 4$), and
+visible 3D dome height $Z_{\max}/D = 1/8.33$. Certified finite-Z directly at
+its exact rational 3D coordinates. ([JSON](examples/champions/polyhedron_220v_436f_ns8_r9_physical_zm12_certified.json) · [3D model](models/polyhedron_220v_ns8_r9_physical_zm12_1to1_100mm.stl) · [Cap SVG](models/cap_57v_ns8_r9_physical_zm12_raw_hairline.svg); see also the shallow 6-rim cap reaching $d_{\min}/D = 1/60.5$: [SVG](figures/examples/cap_57v_6rim_s8_ultra_spread.svg) · [JSON](examples/champions/cap_57v_6rim_s8_ultra_spread.json))
+
+![Most Spread-Out Macroscopic 3D Polyhedron](figures/examples/polyhedron_220v_436f_ns8_r9_physical_zm12_certified.svg)
+
+### 2. Symmetric Twin-Wing Polyhedron & Largest Minimum Face Angle in 3D (220 vertices, 436 faces)
+
+Allowing degree-3 vertices ($\min\deg = 3$) yields an $A_4$-symmetric domed
+tetrahedron whose caps have bilaterally balanced twin-wing fans radiating from
+a clean central equilateral triangle. Every 3D triangular face has all angles
+at least $\theta_{\min} = 2.17^\circ$ (and at most $174.83^\circ$), with
+true-scale 3D dome height $Z_{\max}/D = 1/13.5$ and vertex separation
+$d_{\min}/D = 1/425$, certified finite-Z with zero vertex-fan witnesses. ([JSON](examples/champions/polyhedron_220v_436f_f8_r9_physical_certified.json) · [3D model](models/polyhedron_220v_f8_r9_physical_1to1_100mm.stl); see also the shallow twin-wing equilateral cap reaching $d_{\min}/D = 1/101.1$: [SVG](figures/examples/cap_57v_3rim_s8_equil_spread.svg) · [JSON](examples/champions/cap_57v_3rim_s8_equil_spread.json))
+
+![Largest Minimum Face Angle in Macroscopic 3D](figures/examples/polyhedron_220v_436f_f8_r9_physical_certified.svg)
+
+### 3. Tallest Macroscopic 3D Dome (196 vertices, 388 faces)
+
+Gluing four 51-vertex caps onto a regular tetrahedron pushes true-scale 3D dome
+height to $Z_{\max}/D = 0.2360 \approx 1/4.24$—more than doubling the volume of
+the underlying flat tetrahedron ($2.174\times$, total cap curvature
+$\Theta_{\text{cap}} = 41.0^\circ$)—while staying under 200 vertices with
+$\min\deg = 4$ and requiring zero vertex-fan overlap witnesses. ([JSON](examples/champions/polyhedron_196v_ns7_r12_sub200_zm2360_certified.json) · [3D model](models/polyhedron_196v_ns7_r12_sub200_zm2360_1to1_100mm.stl) · [Cap SVG](models/cap_51v_ns7_r12_sub200_zm2360_100mm_raw_hairline.svg))
+
+![Tallest Macroscopic 3D Dome](figures/examples/polyhedron_196v_ns7_r12_sub200_zm2360_certified.svg)
+
+### 4. Smallest Closed 3D Polyhedron (87 vertices, 170 faces)
+
+Cuts Barish's 276 vertices by more than $3\times$ while eliminating every
+degree-3 vertex ($\min\deg = 4$). Instead of four copies on a tetrahedron
+(which yields 104 vertices using the 28-vertex cap), pairing the 28-vertex top
+cap with a 62-vertex bottom cap in an asymmetric 2-cap lens reaches 87 vertices
+and is certified finite-Z at 266-bit interval precision. ([JSON](examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json) · [3D model](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl) · [28-Vertex Cap SVG](figures/examples/cap_28v_3rim_zerodeg3.svg))
+
+![Smallest Closed 3D Polyhedron (2-Cap Lens)](figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg)
+
+### 5. Lowest Maximum Face Angle in Macroscopic 3D (364 vertices, 724 faces, $\theta_{\max}^{3\text{D}} = 164.59^\circ$)
+
+Keeps every 3D triangle angle below $164.59^\circ$ at macroscopic finite height
+($Z_{\max}/D = 1/51.7$, $d_{\min}/D = 1/1{,}803$, $\min\deg = 4$). Pushing
+further with a larger 2,116-vertex regular tetrahedron reaches
+$\theta_{\max}^{3\text{D}} = 151.85^\circ$, within $1.85^\circ$ of a proved
+$150^\circ$ barrier for these local constructions. ([JSON](examples/champions/polyhedron_flagship2_93v_364v_sub165_certified.json) · [3D model](models/polyhedron_flagship2_93v_364v_sub165_truescale_1to1.stl) · [2,116-Vertex SVG](figures/examples/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.svg))
+
+![Lowest Maximum Face Angle (Macroscopic Finite-Z)](figures/examples/polyhedron_flagship2_93v_364v_sub165_certified.svg)
 
 ---
 
 ## Current Best Results
 
+Closed ununfoldable polyhedra in this repository are assembled by gluing caps
+onto the four faces of a regular tetrahedron or pairing two caps into an
+asymmetric 2-cap lens.
+
+![Verified Record Progression](figures/progression_pareto.svg)
+
 ### Closed Strictly Convex 3D Polyhedra
 
-All records below (except the single `min_deg = 3` fat-angle entry and Barish's baseline) are **zero-degree-3** ($\min\deg = 4$, strictly non-stacked) and verified with exact 3D half-spaces. Entries marked **finite-Z** are rigorously certified directly at their literal 3D coordinates $Q_i \in \mathbb{Q}^3$ via 200-to-266-bit outward-rounded `mpmath.iv` + Z3 CEGAR (no $s \to 0^+$ limit needed).
+All polyhedra below are verified strictly convex via exact 3D half-space
+inequalities. Entries marked ***finite-Z*** are certified ununfoldable directly
+at their literal 3D coordinates $Q_i \in \mathbb{Q}^3$ via 200-to-266-bit
+outward-rounded `mpmath.iv` and Z3 CEGAR (rather than only in the shallow
+$s \to 0^+$ limit). On GitHub, clicking a `3D model` (`.stl`) link opens an
+interactive rotatable 3D preview.
 
-| Record Category | File | $V$ | $F$ | $\min\deg$ | $\theta_{\max}^{3\text{D}}$ | Key Metric |
-| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
-| **Smallest Closed 3D Polyhedron** (2-cap lens, finite-Z) | [`polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json`](examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json) | **87** | **170** | **4** | $179.99^\circ$ | $H/D = 2.51 \times 10^{-10}$ (266b `iv`, 5/5 cases) |
-| **Tallest Sub-100 Closed Polyhedron** (2-cap lens, finite-Z) | [`polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.json`](examples/champions/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.json) | **97** | **190** | **4** | $178.17^\circ$ | **$H/D = 1/17{,}751$** (216b `iv`, 5/5 cases) |
-| **Smallest Regular Tetrahedron** ($4\times 28\text{v}$, finite-Z) | [`polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.json`](examples/champions/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.json) | **104** | **204** | **4** | $179.89^\circ$ | $Z_{\max}/D = 4.90 \times 10^{-10}$ (266b `iv`) |
-| **Tallest Macroscopic 3D Dome & First Sub-200v** (finite-Z, 0 fans) | [`polyhedron_196v_ns7_r12_sub200_zm2360_certified.json`](examples/champions/polyhedron_196v_ns7_r12_sub200_zm2360_certified.json) | **196** | **388** | **4** | $179.97^\circ$ | **$Z_{\max}/D = 0.2360 = 1/4.24$** (**$2.174\times$** flat-tet vol, $\Theta_{\text{cap}} = 41.0^\circ$) |
-| **Smallest Macroscopic Zero-Splitter Tet** (finite-Z, 0 fans) | [`polyhedron_208v_412f_r11_54v_nosplitter_zm08_certified.json`](examples/champions/polyhedron_208v_412f_r11_54v_nosplitter_zm08_certified.json) | **208** | **412** | **4** | $179.52^\circ$ | **$Z_{\max}/D = 1/12.5$** ($1.485\times$ vol, $d/D = 1/415$) |
-| **Largest Min Dihedral Bend (Most Tactile)** (finite-Z, 0 fans) | [`polyhedron_220v_436f_r11_ns8_tactile_zm09_certified.json`](examples/champions/polyhedron_220v_436f_r11_ns8_tactile_zm09_certified.json) | 220 | 436 | **4** | $175.32^\circ$ | **$\delta_{\min} = 2.80 \times 10^{-3\circ}$**, $\kappa = 10^{6.36}$, $Z/D = 1/11.1$ |
-| **Lowest Finite-Z Curvature Ratio** (pure edge-only, 0 fans) | [`polyhedron_220v_436f_r11_ns8_lowkappa_zm05_certified.json`](examples/champions/polyhedron_220v_436f_r11_ns8_lowkappa_zm05_certified.json) | 220 | 436 | **4** | $176.05^\circ$ | **$\kappa = 10^{6.19}$**, $\delta_{\min} = 1.82 \times 10^{-3\circ}$, $Z/D = 1/20.0$ |
-| **Most Spread-Out Macroscopic 3D** (finite-Z) | [`polyhedron_220v_436f_ns8_r9_physical_zm12_certified.json`](examples/champions/polyhedron_220v_436f_ns8_r9_physical_zm12_certified.json) | 220 | 436 | **4** | $174.56^\circ$ | **$d/D = 1/293$**, $Z/D = 1/8.33$, $\theta_{\min} = 1.06^\circ$ |
-| **Largest Min Face Angle in Macroscopic 3D** (finite-Z, 0 fans) | [`polyhedron_220v_436f_f8_r9_physical_certified.json`](examples/champions/polyhedron_220v_436f_f8_r9_physical_certified.json) | 220 | 436 | 3 | $174.83^\circ$ | **$\theta_{\min} = 2.17^\circ$**, $Z/D = 1/13.5$, $d/D = 1/425$ |
-| **Lowest Max Face Angle (Macroscopic Finite-Z)** | [`polyhedron_flagship2_93v_364v_sub165_certified.json`](examples/champions/polyhedron_flagship2_93v_364v_sub165_certified.json) | 364 | 724 | **4** | **$164.59^\circ$** | $Z_{\max}/D = 1/51.7$, $d/D = 1/1{,}803$ |
-| **Lowest Max Face Angle Overall** ($4\times\text{SNSF-Q86}$) | [`polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.json`](examples/champions/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.json) | 2,116 | 4,228 | **4** | **$151.85^\circ$** | Within $1.85^\circ$ of proved $150^\circ$ barrier (8.93M half-spaces) |
-| *Baseline: Barish (2026)* | *(from [`r0_barish_71v_3rim.json`](examples/history/r0_barish_71v_3rim.json))* | *276* | *548* | *3* | *$180.00^\circ$* | *$d/D = 1.5 \times 10^{-35}$, $s = 2^{-32768}$* |
+| Record Category | $V$ | $F$ | $\min\deg$ | $\theta_{\max}^{3\text{D}}$ | Key Metric | Figure | Files |
+| :--- | ---: | ---: | ---: | ---: | :--- | :---: | :--- |
+| **Smallest Closed 3D Polyhedron** (2-cap lens, finite-Z) | **87** | **170** | **4** | $179.99^\circ$ | $H/D = 2.51 \times 10^{-10}$ (266b `iv`, 5/5 cases) | <a href="figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg"><img src="figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg" width="220" alt="87-vertex lens"></a> | [SVG](figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg)<br>[3D model](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json) |
+| **Tallest Sub-100 Closed Polyhedron** (2-cap lens, finite-Z) | **97** | **190** | **4** | $178.17^\circ$ | **$H/D = 1/17{,}751$** (216b `iv`, 5/5 cases) | <a href="figures/examples/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.svg"><img src="figures/examples/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.svg" width="220" alt="97-vertex lens"></a> | [SVG](figures/examples/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.svg)<br>[3D model](models/polyhedron_97v_190f_zerodeg3_r8_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.json) |
+| **Smallest Regular Tetrahedron** (4 × 28-vertex caps, finite-Z) | **104** | **204** | **4** | $179.89^\circ$ | $Z_{\max}/D = 4.90 \times 10^{-10}$ (266b `iv`) | <a href="figures/examples/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.svg"><img src="figures/examples/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.svg" width="220" alt="104-vertex tetrahedron"></a> | [SVG](figures/examples/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.svg)<br>[3D model](models/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.json) |
+| **Tallest Macroscopic 3D Dome** (under 200 vertices, finite-Z, 0 fans) | **196** | **388** | **4** | $179.97^\circ$ | **$Z_{\max}/D = 0.2360 = 1/4.24$** (**$2.174\times$** flat-tet vol, $\Theta_{\text{cap}} = 41.0^\circ$) | <a href="figures/examples/polyhedron_196v_ns7_r12_sub200_zm2360_certified.svg"><img src="figures/examples/polyhedron_196v_ns7_r12_sub200_zm2360_certified.svg" width="220" alt="196-vertex super-dome"></a> | [SVG](figures/examples/polyhedron_196v_ns7_r12_sub200_zm2360_certified.svg)<br>[3D model](models/polyhedron_196v_ns7_r12_sub200_zm2360_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_196v_ns7_r12_sub200_zm2360_certified.json) |
+| **Smallest Macroscopic Zero-Splitter Tet** (finite-Z, 0 fans) | **208** | **412** | **4** | $179.52^\circ$ | **$Z_{\max}/D = 1/12.5$** ($1.485\times$ vol, $d/D = 1/415$) | <a href="figures/examples/polyhedron_208v_412f_r11_54v_nosplitter_zm08_certified.svg"><img src="figures/examples/polyhedron_208v_412f_r11_54v_nosplitter_zm08_certified.svg" width="220" alt="208-vertex tetrahedron"></a> | [SVG](figures/examples/polyhedron_208v_412f_r11_54v_nosplitter_zm08_certified.svg)<br>[3D model](models/polyhedron_208v_r11_54v_nosplitter_zm08_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_208v_412f_r11_54v_nosplitter_zm08_certified.json) |
+| **Largest Min Dihedral Bend (Most Tactile)** (finite-Z, 0 fans) | 220 | 436 | **4** | $175.32^\circ$ | **$\delta_{\min} = 2.80 \times 10^{-3\circ}$**, $\kappa = 10^{6.36}$, $Z/D = 1/11.1$ | <a href="figures/examples/polyhedron_220v_436f_r11_ns8_tactile_zm09_certified.svg"><img src="figures/examples/polyhedron_220v_436f_r11_ns8_tactile_zm09_certified.svg" width="220" alt="220-vertex tactile tetrahedron"></a> | [SVG](figures/examples/polyhedron_220v_436f_r11_ns8_tactile_zm09_certified.svg)<br>[3D model](models/polyhedron_220v_r11_ns8_tactile_zm09_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_220v_436f_r11_ns8_tactile_zm09_certified.json) |
+| **Lowest Finite-Z Curvature Ratio** (pure edge-only, 0 fans) | 220 | 436 | **4** | $176.05^\circ$ | **$\kappa = 10^{6.19}$**, $\delta_{\min} = 1.82 \times 10^{-3\circ}$, $Z/D = 1/20.0$ | <a href="figures/examples/polyhedron_220v_436f_r11_ns8_lowkappa_zm05_certified.svg"><img src="figures/examples/polyhedron_220v_436f_r11_ns8_lowkappa_zm05_certified.svg" width="220" alt="220-vertex low-kappa tetrahedron"></a> | [SVG](figures/examples/polyhedron_220v_436f_r11_ns8_lowkappa_zm05_certified.svg)<br>[3D model](models/polyhedron_220v_r11_ns8_lowkappa_zm05_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_220v_436f_r11_ns8_lowkappa_zm05_certified.json) |
+| **Most Spread-Out Macroscopic 3D** (finite-Z) | 220 | 436 | **4** | $174.56^\circ$ | **$d/D = 1/293$**, $Z/D = 1/8.33$, $\theta_{\min} = 1.06^\circ$ | <a href="figures/examples/polyhedron_220v_436f_ns8_r9_physical_zm12_certified.svg"><img src="figures/examples/polyhedron_220v_436f_ns8_r9_physical_zm12_certified.svg" width="220" alt="220-vertex spread-out tetrahedron"></a> | [SVG](figures/examples/polyhedron_220v_436f_ns8_r9_physical_zm12_certified.svg)<br>[3D model](models/polyhedron_220v_ns8_r9_physical_zm12_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_220v_436f_ns8_r9_physical_zm12_certified.json) |
+| **Largest Min Face Angle in Macroscopic 3D** (finite-Z, 0 fans) | 220 | 436 | 3 | $174.83^\circ$ | **$\theta_{\min} = 2.17^\circ$**, $Z/D = 1/13.5$, $d/D = 1/425$ | <a href="figures/examples/polyhedron_220v_436f_f8_r9_physical_certified.svg"><img src="figures/examples/polyhedron_220v_436f_f8_r9_physical_certified.svg" width="220" alt="220-vertex min-angle tetrahedron"></a> | [SVG](figures/examples/polyhedron_220v_436f_f8_r9_physical_certified.svg)<br>[3D model](models/polyhedron_220v_f8_r9_physical_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_220v_436f_f8_r9_physical_certified.json) |
+| **Lowest Max Face Angle (Macroscopic Finite-Z)** | 364 | 724 | **4** | **$164.59^\circ$** | $Z_{\max}/D = 1/51.7$, $d/D = 1/1{,}803$ | <a href="figures/examples/polyhedron_flagship2_93v_364v_sub165_certified.svg"><img src="figures/examples/polyhedron_flagship2_93v_364v_sub165_certified.svg" width="220" alt="364-vertex sub-165 tetrahedron"></a> | [SVG](figures/examples/polyhedron_flagship2_93v_364v_sub165_certified.svg)<br>[3D model](models/polyhedron_flagship2_93v_364v_sub165_truescale_1to1.stl)<br>[JSON](examples/champions/polyhedron_flagship2_93v_364v_sub165_certified.json) |
+| **Lowest Max Face Angle Overall** ($4\times\text{SNSF-Q86}$) | 2,116 | 4,228 | **4** | **$151.85^\circ$** | Within $1.85^\circ$ of proved $150^\circ$ barrier (8.93M half-spaces) | <a href="figures/examples/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.svg"><img src="figures/examples/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.svg" width="220" alt="2,116-vertex tetrahedron"></a> | [SVG](figures/examples/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.svg)<br>[JSON](examples/champions/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.json) |
+| *Baseline: Barish (2026)* | *276* | *548* | *3* | *$180.00^\circ$* | *$d/D = 1.5 \times 10^{-35}$, $s = 2^{-32768}$* | <a href="figures/examples/r0_barish_71v_3rim.svg"><img src="figures/examples/r0_barish_71v_3rim.svg" width="220" alt="Barish 71-vertex cap"></a> | [SVG](figures/examples/r0_barish_71v_3rim.svg)<br>[JSON](examples/history/r0_barish_71v_3rim.json) |
 
-### Strictly Convex Open Caps
+### Strictly Convex Caps
 
-| Record Category | File | $V$ ($n_{\text{rim}}$) | $F$ | $\min d_{\text{int}}$ | $\theta_{\min}$ | $\theta_{\max}$ | $d_{\min}/D$ |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Smallest 3-Rim Cap (Zero-Deg-3)** *(proved sharp)* | [`cap_28v_3rim_zerodeg3.json`](examples/champions/cap_28v_3rim_zerodeg3.json) | **28** (3) | **51** | **4** | $0.000^\circ$ | $179.81^\circ$ | $2.8 \times 10^{-41}$ |
-| **Smallest Purely Stacked 3-Rim Cap** | [`cap_28v_3rim_stacked.json`](examples/champions/cap_28v_3rim_stacked.json) | **28** (3) | **51** | 3 | $0.000^\circ$ | $179.99^\circ$ | $2.2 \times 10^{-33}$ |
-| **Tallest Macroscopic Finite-Z Cap** ($Z_{\max}/D = 1/4.24$) | [`cap_51v_ns7_r12_sub200_zm2360_certified.json`](examples/champions/cap_51v_ns7_r12_sub200_zm2360_certified.json) | **51** (3) | **97** | **4** | $0.004^\circ$ | $179.97^\circ$ | $1/4{,}935$ |
-| **Smallest Zero-Splitter Cap (Zero-Deg-3)** | [`cap_54v_3rim_nosplitter_ns8_spread.json`](examples/champions/cap_54v_3rim_nosplitter_ns8_spread.json) | **54** (3) | **103** | **4** | $0.264^\circ$ | $179.45^\circ$ | $1/396$ |
-| **Smallest Zero-Splitter Cap (6-Rim)** | [`cap_51v_6rim_nosplitter_barish7.json`](examples/champions/cap_51v_6rim_nosplitter_barish7.json) | **51** (6) | **94** | 3 | $0.055^\circ$ | $179.42^\circ$ | $1/483$ |
-| **Most Spread-Out Cap Overall** (6-rim) | [`cap_57v_6rim_s8_ultra_spread.json`](examples/champions/cap_57v_6rim_s8_ultra_spread.json) | 57 (6) | 106 | 3 | $0.957^\circ$ | $177.67^\circ$ | **$1/60.5$** |
-| **Most Spread-Out Zero-Deg-3 Cap** (6-rim, integer 2D) | [`cap_57v_6rim_ns8_zerodeg3_spread.json`](examples/champions/cap_57v_6rim_ns8_zerodeg3_spread.json) | 57 (6) | 106 | **4** | $0.329^\circ$ | $179.12^\circ$ | **$1/75.4$** |
-| **Most Spread-Out 3-Rim Flat-Rim Cap** | [`cap_57v_3rim_s8_equil_spread.json`](examples/champions/cap_57v_3rim_s8_equil_spread.json) | 57 (3) | 109 | 3 | $0.893^\circ$ | $177.83^\circ$ | **$1/101.1$** |
-| **Largest Minimum Face Angle** (integer 2D) | [`cap_57v_3rim_f8_max_thetamin.json`](examples/champions/cap_57v_3rim_f8_max_thetamin.json) | 57 (3) | 109 | 3 | **$2.532^\circ$** | $174.76^\circ$ | $1/512$ |
-| **Smallest 3-Digit Integer Grid** (3-rim $\le 500$ / 6-rim $\le 950$) | [`cap_57v_3rim_drawable_3digit_int.json`](examples/champions/cap_57v_3rim_drawable_3digit_int.json) · [`6-rim`](examples/champions/cap_57v_6rim_drawable_3digit_int.json) | 57 (3/6) | 109/106 | 3 | $0.567^\circ$ | $178.09^\circ$ | $1/240$ · $1/77.6$ |
-| **Lowest Max Angle Multi-Rim Cap** *(3-rim `SNSF-Q86` reaches $151.85^\circ$)* | [`cap_480v_99rim_6xmwf63_k15d6_151deg.json`](examples/champions/cap_480v_99rim_6xmwf63_k15d6_151deg.json) | 480 (99) | 859 | **4** | $0.000^\circ$ | **$151.95^\circ$** | $6.9 \times 10^{-28}$ |
-| *Baseline: Barish (2026) 3-Rim Cap* | [`r0_barish_71v_3rim.json`](examples/history/r0_barish_71v_3rim.json) | *71 (3)* | *137* | *3* | *$0.000^\circ$* | *$180.00^\circ$* | *$1.5 \times 10^{-35}$* |
+| Record Category | $V$ ($n_{\text{rim}}$) | $F$ | $\min d_{\text{int}}$ | $\theta_{\min}$ | $\theta_{\max}$ | $d_{\min}/D$ | Figure | Files |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :---: | :--- |
+| **Smallest 3-Rim Cap (Zero-Deg-3)** *(proved sharp)* | **28** (3) | **51** | **4** | $0.000^\circ$ | $179.81^\circ$ | $2.8 \times 10^{-41}$ | <a href="figures/examples/cap_28v_3rim_zerodeg3.svg"><img src="figures/examples/cap_28v_3rim_zerodeg3.svg" width="200" alt="28-vertex zero-deg-3 cap"></a> | [SVG](figures/examples/cap_28v_3rim_zerodeg3.svg)<br>[JSON](examples/champions/cap_28v_3rim_zerodeg3.json) |
+| **Smallest Purely Stacked 3-Rim Cap** | **28** (3) | **51** | 3 | $0.000^\circ$ | $179.99^\circ$ | $2.2 \times 10^{-33}$ | <a href="figures/examples/cap_28v_3rim_stacked.svg"><img src="figures/examples/cap_28v_3rim_stacked.svg" width="200" alt="28-vertex stacked cap"></a> | [SVG](figures/examples/cap_28v_3rim_stacked.svg)<br>[JSON](examples/champions/cap_28v_3rim_stacked.json) |
+| **Tallest Macroscopic Finite-Z Cap** ($Z_{\max}/D = 1/4.24$) | **51** (3) | **97** | **4** | $0.004^\circ$ | $179.97^\circ$ | $1/4{,}935$ | <a href="figures/examples/cap_51v_ns7_r12_sub200_zm2360_certified.svg"><img src="figures/examples/cap_51v_ns7_r12_sub200_zm2360_certified.svg" width="200" alt="51-vertex super-dome cap"></a> | [SVG](figures/examples/cap_51v_ns7_r12_sub200_zm2360_certified.svg)<br>[3D model](models/cap_51v_ns7_r12_sub200_zm2360_1to1_100mm.stl)<br>[JSON](examples/champions/cap_51v_ns7_r12_sub200_zm2360_certified.json) |
+| **Smallest Zero-Splitter Cap (Zero-Deg-3)** | **54** (3) | **103** | **4** | $0.264^\circ$ | $179.45^\circ$ | $1/396$ | <a href="figures/examples/cap_54v_3rim_nosplitter_ns8_spread.svg"><img src="figures/examples/cap_54v_3rim_nosplitter_ns8_spread.svg" width="200" alt="54-vertex zero-splitter cap"></a> | [SVG](figures/examples/cap_54v_3rim_nosplitter_ns8_spread.svg)<br>[JSON](examples/champions/cap_54v_3rim_nosplitter_ns8_spread.json) |
+| **Smallest Zero-Splitter Cap (6-Rim)** | **51** (6) | **94** | 3 | $0.055^\circ$ | $179.42^\circ$ | $1/483$ | <a href="figures/examples/cap_51v_6rim_nosplitter_barish7.svg"><img src="figures/examples/cap_51v_6rim_nosplitter_barish7.svg" width="200" alt="51-vertex 6-rim cap"></a> | [SVG](figures/examples/cap_51v_6rim_nosplitter_barish7.svg)<br>[JSON](examples/champions/cap_51v_6rim_nosplitter_barish7.json) |
+| **Most Spread-Out Cap Overall** (6-rim) | 57 (6) | 106 | 3 | $0.957^\circ$ | $177.67^\circ$ | **$1/60.5$** | <a href="figures/examples/cap_57v_6rim_s8_ultra_spread.svg"><img src="figures/examples/cap_57v_6rim_s8_ultra_spread.svg" width="200" alt="57-vertex 6-rim ultra-spread cap"></a> | [SVG](figures/examples/cap_57v_6rim_s8_ultra_spread.svg)<br>[JSON](examples/champions/cap_57v_6rim_s8_ultra_spread.json) |
+| **Most Spread-Out Zero-Deg-3 Cap** (6-rim, integer 2D) | 57 (6) | 106 | **4** | $0.329^\circ$ | $179.12^\circ$ | **$1/75.4$** | <a href="figures/examples/cap_57v_6rim_ns8_zerodeg3_spread.svg"><img src="figures/examples/cap_57v_6rim_ns8_zerodeg3_spread.svg" width="200" alt="57-vertex 6-rim zero-deg-3 cap"></a> | [SVG](figures/examples/cap_57v_6rim_ns8_zerodeg3_spread.svg)<br>[JSON](examples/champions/cap_57v_6rim_ns8_zerodeg3_spread.json) |
+| **Most Spread-Out 3-Rim Flat-Rim Cap** | 57 (3) | 109 | 3 | $0.893^\circ$ | $177.83^\circ$ | **$1/101.1$** | <a href="figures/examples/cap_57v_3rim_s8_equil_spread.svg"><img src="figures/examples/cap_57v_3rim_s8_equil_spread.svg" width="200" alt="57-vertex 3-rim spread cap"></a> | [SVG](figures/examples/cap_57v_3rim_s8_equil_spread.svg)<br>[JSON](examples/champions/cap_57v_3rim_s8_equil_spread.json) |
+| **Largest Minimum Face Angle** (integer 2D) | 57 (3) | 109 | 3 | **$2.532^\circ$** | $174.76^\circ$ | $1/512$ | <a href="figures/examples/cap_57v_3rim_f8_max_thetamin.svg"><img src="figures/examples/cap_57v_3rim_f8_max_thetamin.svg" width="200" alt="57-vertex max-thetamin cap"></a> | [SVG](figures/examples/cap_57v_3rim_f8_max_thetamin.svg)<br>[JSON](examples/champions/cap_57v_3rim_f8_max_thetamin.json) |
+| **Smallest 3-Digit Integer Grid** (3-rim $\le 500$ / 6-rim $\le 950$) | 57 (3/6) | 109/106 | 3 | $0.567^\circ$ | $178.09^\circ$ | $1/240$ · $1/77.6$ | <a href="figures/examples/cap_57v_3rim_drawable_3digit_int.svg"><img src="figures/examples/cap_57v_3rim_drawable_3digit_int.svg" width="200" alt="57-vertex 3-rim integer grid cap"></a><br><a href="figures/examples/cap_57v_6rim_drawable_3digit_int.svg"><img src="figures/examples/cap_57v_6rim_drawable_3digit_int.svg" width="200" alt="57-vertex 6-rim integer grid cap"></a> | 3-rim: [SVG](figures/examples/cap_57v_3rim_drawable_3digit_int.svg) · [JSON](examples/champions/cap_57v_3rim_drawable_3digit_int.json)<br>6-rim: [SVG](figures/examples/cap_57v_6rim_drawable_3digit_int.svg) · [JSON](examples/champions/cap_57v_6rim_drawable_3digit_int.json) |
+| **Lowest Max Angle Multi-Rim Cap** *(3-rim `SNSF-Q86` reaches $151.85^\circ$)* | 480 (99) | 859 | **4** | $0.000^\circ$ | **$151.95^\circ$** | $6.9 \times 10^{-28}$ | <a href="figures/examples/cap_480v_99rim_6xmwf63_k15d6_151deg.svg"><img src="figures/examples/cap_480v_99rim_6xmwf63_k15d6_151deg.svg" width="200" alt="480-vertex multi-rim cap"></a> | [SVG](figures/examples/cap_480v_99rim_6xmwf63_k15d6_151deg.svg)<br>[JSON](examples/champions/cap_480v_99rim_6xmwf63_k15d6_151deg.json) |
+| *Baseline: Barish (2026) 3-Rim Cap* | *71 (3)* | *137* | *3* | *$0.000^\circ$* | *$180.00^\circ$* | *$1.5 \times 10^{-35}$* | <a href="figures/examples/r0_barish_71v_3rim.svg"><img src="figures/examples/r0_barish_71v_3rim.svg" width="200" alt="Barish 71-vertex cap"></a> | [SVG](figures/examples/r0_barish_71v_3rim.svg)<br>[JSON](examples/history/r0_barish_71v_3rim.json) |
 
 ### Abstract Curvature Benchmarks (Non-Lifted)
 
-The four benchmarks below use **abstract positive curvature weights $\kappa_z > 0$** rather than curvatures induced by a concave 3D lift $Z$ (so they are not 3D polyhedral caps, though the 55v clamshell triangulation is flat-rim concave-liftable). See [`docs/PROGRESSION.md`](docs/PROGRESSION.md) for the proved geometric obstruction theorems explaining why lifted convex caps cannot cross the $150^\circ$ barrier via these local routes.
+The four benchmarks below use **abstract positive curvature weights $\kappa_z > 0$** rather than curvatures induced by a 3D convex cap lifting $Z$ (so they are not 3D polyhedral caps, though the 55-vertex clamshell triangulation admits a flat-rim convex lift). See [`docs/PROGRESSION.md`](docs/PROGRESSION.md) for the proved geometric obstruction theorems explaining why lifted convex caps cannot cross the $150^\circ$ barrier via these local routes.
 
-| Benchmark Category | File | $V$ ($n_{\text{rim}}$) | $F$ | $\min d_{\text{int}}$ | $\theta_{\min}$ | $\theta_{\max}$ | $d_{\min}/D$ |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Smallest & Most Spread-Out Abstract Cap** | [`abstract_cap_22v_4rim_spread_deg4.json`](examples/champions/abstract_cap_22v_4rim_spread_deg4.json) | **22** (4) | **38** | **4** | $0.032^\circ$ | $179.61^\circ$ | **$1/49.8$** |
-| **Blind-Discovered Pocket-Free 3-Rim Cap** | [`abstract_cap_42v_3rim_blind_deg4.json`](examples/champions/abstract_cap_42v_3rim_blind_deg4.json) | **42** (3) | **79** | **4** | $0.778^\circ$ | $174.92^\circ$ | **$1/153$** |
-| **Clamshell Open-Spiral** (concave-liftable mesh) | [`abstract_cap_55v_4rim_clamshell_spiral.json`](examples/champions/abstract_cap_55v_4rim_clamshell_spiral.json) | 55 (4) | 104 | 3 | **$1.008^\circ$** | **$169.89^\circ$** | $1/550$ |
-| **Lowest Max Angle Overall (Abstract)** | [`abstract_cap_63v_9rim_140deg.json`](examples/champions/abstract_cap_63v_9rim_140deg.json) | 63 (9) | 115 | **4** | $0.002^\circ$ | **$140.25^\circ$** | $1.1 \times 10^{-9}$ |
+| Benchmark Category | $V$ ($n_{\text{rim}}$) | $F$ | $\min d_{\text{int}}$ | $\theta_{\min}$ | $\theta_{\max}$ | $d_{\min}/D$ | Figure | Files |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :---: | :--- |
+| **Smallest & Most Spread-Out Abstract Cap** | **22** (4) | **38** | **4** | $0.032^\circ$ | $179.61^\circ$ | **$1/49.8$** | <a href="figures/examples/abstract_cap_22v_4rim_spread_deg4.svg"><img src="figures/examples/abstract_cap_22v_4rim_spread_deg4.svg" width="140" alt="22-vertex abstract cap"></a> | [SVG](figures/examples/abstract_cap_22v_4rim_spread_deg4.svg)<br>[JSON](examples/champions/abstract_cap_22v_4rim_spread_deg4.json) |
+| **Blind-Discovered Pocket-Free 3-Rim Cap** | **42** (3) | **79** | **4** | $0.778^\circ$ | $174.92^\circ$ | **$1/153$** | <a href="figures/examples/abstract_cap_42v_3rim_blind_deg4.svg"><img src="figures/examples/abstract_cap_42v_3rim_blind_deg4.svg" width="140" alt="42-vertex abstract cap"></a> | [SVG](figures/examples/abstract_cap_42v_3rim_blind_deg4.svg)<br>[JSON](examples/champions/abstract_cap_42v_3rim_blind_deg4.json) |
+| **Clamshell Open-Spiral** (convex-liftable mesh) | 55 (4) | 104 | 3 | **$1.008^\circ$** | **$169.89^\circ$** | $1/550$ | <a href="figures/examples/abstract_cap_55v_4rim_clamshell_spiral.svg"><img src="figures/examples/abstract_cap_55v_4rim_clamshell_spiral.svg" width="140" alt="55-vertex clamshell abstract cap"></a> | [SVG](figures/examples/abstract_cap_55v_4rim_clamshell_spiral.svg)<br>[JSON](examples/champions/abstract_cap_55v_4rim_clamshell_spiral.json) |
+| **Lowest Max Angle Overall (Abstract)** | 63 (9) | 115 | **4** | $0.002^\circ$ | **$140.25^\circ$** | $1.1 \times 10^{-9}$ | <a href="figures/examples/abstract_cap_63v_9rim_140deg.svg"><img src="figures/examples/abstract_cap_63v_9rim_140deg.svg" width="200" alt="63-vertex 140-degree abstract cap"></a> | [SVG](figures/examples/abstract_cap_63v_9rim_140deg.svg)<br>[JSON](examples/champions/abstract_cap_63v_9rim_140deg.json) |
 
 ---
 
@@ -82,38 +199,17 @@ Watertight STL/OBJ meshes exported directly from the certified exact rational 3D
 
 | Model | STL | OBJ | Hairline SVG | Geometry |
 | :--- | :---: | :---: | :---: | :--- |
-| **196v Sub-200v Super-Dome RegTet** *(tallest)* | [`STL`](models/polyhedron_196v_ns7_r12_sub200_zm2360_1to1_100mm.stl) | [`OBJ`](models/polyhedron_196v_ns7_r12_sub200_zm2360_1to1_100mm.obj) | [`Cap SVG`](models/cap_51v_ns7_r12_sub200_zm2360_100mm_raw_hairline.svg) | $V=196, F=388, \min\deg=4$, $Z_{\max}/D = 1/4.24$ ($2.174\times$ vol) |
-| **220v Tactile-Dihedral RegTet** *(largest $\delta_{\min}$)* | [`STL`](models/polyhedron_220v_r11_ns8_tactile_zm09_1to1_100mm.stl) | [`OBJ`](models/polyhedron_220v_r11_ns8_tactile_zm09_1to1_100mm.obj) | [`Cap SVG`](models/cap_57v_r11_ns8_tactile_zm09_raw_hairline.svg) | $V=220, F=436, \min\deg=4$, $\delta_{\min} = 2.80\times 10^{-3\circ}$, $Z/D = 1/11.1$ |
-| **220v Lowest-$\kappa$ Pure-Edge RegTet** | [`STL`](models/polyhedron_220v_r11_ns8_lowkappa_zm05_1to1_100mm.stl) | [`OBJ`](models/polyhedron_220v_r11_ns8_lowkappa_zm05_1to1_100mm.obj) | [`Cap SVG`](models/cap_57v_r11_ns8_lowkappa_zm05_raw_hairline.svg) | $V=220, F=436, \min\deg=4$, $\kappa = 10^{6.19}$, $Z/D = 1/20.0$ |
-| **220v Max-Spread Physical RegTet** | [`STL`](models/polyhedron_220v_ns8_r9_physical_zm12_1to1_100mm.stl) | [`OBJ`](models/polyhedron_220v_ns8_r9_physical_zm12_1to1_100mm.obj) | [`Cap SVG`](models/cap_57v_ns8_r9_physical_zm12_raw_hairline.svg) | $V=220, F=436, \min\deg=4$, $d/D = 1/293$, $Z/D = 1/8.33$, $\theta_{\min} = 1.06^\circ$ |
-| **208v Zero-Splitter RegTet** | [`STL`](models/polyhedron_208v_r11_54v_nosplitter_zm08_1to1_100mm.stl) | [`OBJ`](models/polyhedron_208v_r11_54v_nosplitter_zm08_1to1_100mm.obj) | [`Cap SVG`](models/cap_54v_r11_54v_nosplitter_zm08_raw_hairline.svg) | $V=208, F=412, \min\deg=4$, $Z/D = 1/12.5$, $d/D = 1/415$ |
-| **364v Sub-165° Finite-Height RegTet** | [`STL`](models/polyhedron_flagship2_93v_364v_sub165_truescale_1to1.stl) | [`OBJ`](models/polyhedron_flagship2_93v_364v_sub165_truescale_1to1.obj) | — | $V=364, F=724, \min\deg=4$, $\theta_{\max} = 164.59^\circ$, $Z/D = 1/51.7$ |
-| **104v Smallest RegTet & 87v Smallest Lens** | [`104v`](models/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified_1to1_100mm.stl) · [`87v`](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl) | [`104v`](models/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified_1to1_100mm.obj) · [`87v`](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.obj) | — | $\min\deg=4$, finite-Z certified at $4.9\times 10^{-10}$ & $2.5\times 10^{-10}$ |
+| **196-Vertex Super-Dome Tetrahedron** *(tallest)* | [`STL`](models/polyhedron_196v_ns7_r12_sub200_zm2360_1to1_100mm.stl) | [`OBJ`](models/polyhedron_196v_ns7_r12_sub200_zm2360_1to1_100mm.obj) | [`Cap SVG`](models/cap_51v_ns7_r12_sub200_zm2360_100mm_raw_hairline.svg) | $V=196, F=388, \min\deg=4$, $Z_{\max}/D = 1/4.24$ ($2.174\times$ vol) |
+| **220-Vertex Tactile-Dihedral Tetrahedron** *(largest $\delta_{\min}$)* | [`STL`](models/polyhedron_220v_r11_ns8_tactile_zm09_1to1_100mm.stl) | [`OBJ`](models/polyhedron_220v_r11_ns8_tactile_zm09_1to1_100mm.obj) | [`Cap SVG`](models/cap_57v_r11_ns8_tactile_zm09_raw_hairline.svg) | $V=220, F=436, \min\deg=4$, $\delta_{\min} = 2.80\times 10^{-3\circ}$, $Z/D = 1/11.1$ |
+| **220-Vertex Lowest-$\kappa$ Pure-Edge Tetrahedron** | [`STL`](models/polyhedron_220v_r11_ns8_lowkappa_zm05_1to1_100mm.stl) | [`OBJ`](models/polyhedron_220v_r11_ns8_lowkappa_zm05_1to1_100mm.obj) | [`Cap SVG`](models/cap_57v_r11_ns8_lowkappa_zm05_raw_hairline.svg) | $V=220, F=436, \min\deg=4$, $\kappa = 10^{6.19}$, $Z/D = 1/20.0$ |
+| **220-Vertex Max-Spread Physical Tetrahedron** | [`STL`](models/polyhedron_220v_ns8_r9_physical_zm12_1to1_100mm.stl) | [`OBJ`](models/polyhedron_220v_ns8_r9_physical_zm12_1to1_100mm.obj) | [`Cap SVG`](models/cap_57v_ns8_r9_physical_zm12_raw_hairline.svg) | $V=220, F=436, \min\deg=4$, $d/D = 1/293$, $Z/D = 1/8.33$, $\theta_{\min} = 1.06^\circ$ |
+| **208-Vertex Zero-Splitter Tetrahedron** | [`STL`](models/polyhedron_208v_r11_54v_nosplitter_zm08_1to1_100mm.stl) | [`OBJ`](models/polyhedron_208v_r11_54v_nosplitter_zm08_1to1_100mm.obj) | [`Cap SVG`](models/cap_54v_r11_54v_nosplitter_zm08_raw_hairline.svg) | $V=208, F=412, \min\deg=4$, $Z/D = 1/12.5$, $d/D = 1/415$ |
+| **364-Vertex Sub-165° Finite-Height Tetrahedron** | [`STL`](models/polyhedron_flagship2_93v_364v_sub165_truescale_1to1.stl) | [`OBJ`](models/polyhedron_flagship2_93v_364v_sub165_truescale_1to1.obj) | — | $V=364, F=724, \min\deg=4$, $\theta_{\max} = 164.59^\circ$, $Z/D = 1/51.7$ |
+| **104-Vertex Smallest Tetrahedron & 87-Vertex Smallest Lens** | [104-vertex](models/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified_1to1_100mm.stl) · [87-vertex](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl) | [104-vertex](models/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified_1to1_100mm.obj) · [87-vertex](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.obj) | — | $\min\deg=4$, finite-Z certified at $4.9\times 10^{-10}$ & $2.5\times 10^{-10}$ |
 
 ---
 
-## Selected Figures
-
-| Tallest Macroscopic 3D: `196v` Super-Dome ($Z/D = 1/4.24$, $2.174\times$ Vol) | `51v` Zero-Deg-3 Super-Dome Cap (1:1 True Scale) |
-| :---: | :---: |
-| ![196v Sub-200v Super-Dome 3D](figures/r12_sub200_zm2360_polyhedron_196v_3d.png) | ![51v NS7 Super-Dome Cap True Scale](figures/r12_sub200_zm2360_cap_51v_truescale.png) |
-| [`SVG`](figures/r12_sub200_zm2360_polyhedron_196v_3d.svg) · [`JSON`](examples/champions/polyhedron_196v_ns7_r12_sub200_zm2360_certified.json) | [`SVG`](figures/r12_sub200_zm2360_cap_51v_truescale.svg) · [`JSON`](examples/champions/cap_51v_ns7_r12_sub200_zm2360_certified.json) |
-
-| Smallest Regular Tet: `104v / 204f` ($\min\deg = 4$, finite-Z) | Smallest Closed 3D Polyhedron: `87v / 170f` ($\min\deg = 4$, finite-Z) |
-| :---: | :---: |
-| ![104v Zero-Deg-3 Regular Tetrahedron](figures/r12_104v_regtet_zerodeg3_certified.png) | ![87v Zero-Deg-3 Closed Lens](figures/r12_87v_lens_zerodeg3_certified.png) |
-| [`SVG`](figures/r12_104v_regtet_zerodeg3_certified.svg) · [`JSON`](examples/champions/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.json) | [`SVG`](figures/r12_87v_lens_zerodeg3_certified.svg) · [`JSON`](examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json) |
-
-![Smallest 28v Zero-Deg-3 Cap](figures/r11_ns7_and_28v_zerodeg3_cap.png)
-*(Vector version: [`figures/r11_ns7_and_28v_zerodeg3_cap.svg`](figures/r11_ns7_and_28v_zerodeg3_cap.svg) · [`JSON`](examples/champions/cap_28v_3rim_zerodeg3.json))*
-
-![2116v Closed 3D 151.85 deg Record](figures/r9_regtet_snsfq86_2116v_151deg.png)
-*(Vector version: [`figures/r9_regtet_snsfq86_2116v_151deg.svg`](figures/r9_regtet_snsfq86_2116v_151deg.svg) · [`JSON`](examples/champions/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.json))*
-
-![Ultra-Spread 1x Open Cap Gallery](figures/r7_ultra_spread_gallery_1x.png)
-*(Vector version: [`figures/r7_ultra_spread_gallery_1x.svg`](figures/r7_ultra_spread_gallery_1x.svg))*
-
-All 64 matched `.png`/`.svg` figures are stored in [`figures/`](figures/) and indexed in [`docs/PROGRESSION.md`](docs/PROGRESSION.md).
+Additional per-example SVGs and round-by-round research figures live in [`figures/`](figures/) and are indexed in [`docs/PROGRESSION.md`](docs/PROGRESSION.md).
 
 ---
 
@@ -121,14 +217,14 @@ All 64 matched `.png`/`.svg` figures are stored in [`figures/`](figures/) and in
 
 ### 1. Quick Geometry & Convexity Audit (Python stdlib only)
 
-Checks manifold topology, CCW orientation, exact `Fraction` global strict concavity and 3D strict half-space inequalities (including all 8.93M half-spaces of the `2,116v` record), positive Gaussian curvatures, and reproduces [`catalog.json`](catalog.json) across all 109 JSONs:
+Checks manifold topology, CCW orientation, exact `Fraction` strict convexity of caps and 3D strict half-space inequalities (including all 8.93M half-spaces of the 2,116-vertex record), positive Gaussian curvatures, and reproduces [`catalog.json`](catalog.json) across all 109 JSONs:
 
 ```bash
 python verify/verify_all.py --quick
 python verify/verify_all.py --quick --write-catalog catalog.json
 ```
 
-### 2. Full Exact-`Fraction` Z3 Unfoldability Proof (stdlib + `z3-solver`)
+### 2. Full Exact-`Fraction` Z3 Ununfoldability Proof (Python stdlib and `z3-solver`)
 
 Proves via exact rational Z3 CEGAR that zero rim-rooted spanning cut forests survive first-order overlap witnesses:
 
@@ -138,7 +234,7 @@ python verify/verify_all.py --full examples/champions/cap_28v_3rim_zerodeg3.json
 python verify/verify_all.py --full examples/champions/cap_57v_6rim_s8_ultra_spread.json
 ```
 
-### 3. Macroscopic Finite-Height `mpmath.iv` + Z3 Certification (`mpmath` + `numpy` + `z3-solver`)
+### 3. Macroscopic Finite-Height `mpmath.iv` and Z3 Certification (`mpmath`, `numpy`, `z3-solver`)
 
 Certifies strict 3D convexity, cap congruence, global outward-rounded interval-arithmetic Z3 UNSAT directly at finite 3D coordinates $Q_i \in \mathbb{Q}^3$, and independent high-precision exact 3D unfolding cross-checks:
 
@@ -171,9 +267,9 @@ python verify/verify_onering_standalone.py examples/champions/polyhedron_flagshi
 ├── docs/
 │   └── PROGRESSION.md   # Full round-by-round chronicle (Rounds 0–12) & proved obstruction theorems
 ├── examples/
-│   ├── champions/       # 51 current record holders (closed 3D, open caps, abstract benchmarks)
-│   └── history/         # 58 archived stepping stones from Rounds 0–12 (including Barish's 71v baseline)
+│   ├── champions/       # 51 current record holders (closed 3D, caps, abstract benchmarks)
+│   └── history/         # 58 archived stepping stones from Rounds 0–12 (including Barish's 71-vertex baseline)
 ├── models/              # 78 watertight 1:1 STL/OBJ meshes & 12 raw hairline SVGs
-├── figures/             # 64 matched publication-grade .png / .svg figure pairs
-└── verify/              # Standalone exact-Fraction + Z3 and mpmath.iv finite-height verifiers
+├── figures/             # 28 per-example SVGs (examples/) & 64 round-by-round .png/.svg pairs
+└── verify/              # Standalone exact-Fraction, mpmath.iv, and Z3 verifiers
 ```
