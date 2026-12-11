@@ -89,6 +89,21 @@ CLOSED_3D_SPECS: list[tuple[str, str, str]] = [
         r"$V=220,\; F=436,\; \min\,\deg=4,\; \kappa = 10^{6.19},\; Z_{\max}/D = 1/20.0$",
     ),
     (
+        "examples/champions/polyhedron_220v_436f_r14_t3_maxfmin_zm050_certified.json",
+        "Largest 3D Feature Size (Exact-Isosceles Barish7)",
+        r"$V=220,\; F=436,\; \min\,\deg=3,\; f_{\min}/D = 1/388,\; d/D = 1/114,\; Z_{\max}/D = 1/20.0$",
+    ),
+    (
+        "examples/champions/polyhedron_220v_436f_r14_t3_domed_zm080_certified.json",
+        "Domed High-Feature-Size & Largest 3D Vertex Separation",
+        r"$V=220,\; F=436,\; \min\,\deg=3,\; f_{\min}/D = 1/455,\; d/D = 1/78.0,\; Z_{\max}/D = 1/12.5$",
+    ),
+    (
+        "examples/champions/polyhedron_220v_436f_r14_t3_domed_zm100_certified.json",
+        "Super-Visible 1/10-Height High-Feature-Size Dome",
+        r"$V=220,\; F=436,\; \min\,\deg=3,\; f_{\min}/D = 1/528,\; d/D = 1/102,\; Z_{\max}/D = 1/10.0$",
+    ),
+    (
         "examples/champions/polyhedron_220v_436f_r13_ns8_maxfmin_zm040_certified.json",
         "Largest 3D Feature Size & Vertex Separation (Zero-Deg-3)",
         r"$V=220,\; F=436,\; \min\,\deg=4,\; f_{\min}/D = 1/1{,}467,\; d/D = 1/229,\; Z_{\max}/D = 1/25.0$",
@@ -155,6 +170,26 @@ CAP_SPECS: list[tuple[str, str, str]] = [
         "examples/champions/cap_51v_6rim_nosplitter_barish7.json",
         "Smallest Zero-Splitter Cap (6-Rim)",
         r"$V=51\ (n_{\mathrm{rim}}=6),\; F=94,\; \min\,d_{\mathrm{int}}=3,\; d_{\min}/D = 1/483$",
+    ),
+    (
+        "examples/champions/cap_57v_12rim_barish7_max_feature.json",
+        "Largest Feature Size Cap Overall (12-Rim Exact-Isosceles Barish7)",
+        r"$V=57\ (n_{\mathrm{rim}}=12),\; F=100,\; \min\,d_{\mathrm{int}}=3,\; f_{\min}/D = 1/209,\; d_{\min}/D = 1/83.0$",
+    ),
+    (
+        "examples/champions/cap_57v_6rim_barish7_flatrim_max_feature.json",
+        "Largest Feature Size 6-Rim Flat-Rim Cap (Barish7)",
+        r"$V=57\ (n_{\mathrm{rim}}=6),\; F=106,\; \min\,d_{\mathrm{int}}=3,\; f_{\min}/D = 1/357,\; d_{\min}/D = 1/168$",
+    ),
+    (
+        "examples/champions/cap_57v_3rim_barish7_flatrim_max_feature.json",
+        "Largest Feature Size 3-Rim Flat-Rim Cap (Barish7)",
+        r"$V=57\ (n_{\mathrm{rim}}=3),\; F=109,\; \min\,d_{\mathrm{int}}=3,\; f_{\min}/D = 1/369,\; d_{\min}/D = 1/144$",
+    ),
+    (
+        "examples/champions/cap_57v_3rim_barish7_flatrim_spread.json",
+        "Largest Vertex Separation 3-Rim Flat-Rim Cap (Barish7)",
+        r"$V=57\ (n_{\mathrm{rim}}=3),\; F=109,\; \min\,d_{\mathrm{int}}=3,\; f_{\min}/D = 1/371,\; d_{\min}/D = 1/100.0$",
     ),
     (
         "examples/champions/cap_57v_6rim_s8_max_feature.json",
