@@ -21,7 +21,13 @@ piece, and glued four copies onto the faces of a tetrahedron to form a closed
 ununfoldable polyhedron. Independently, **Takumi Shiota and Tonan Kamata**
 ([ShiotaTakumi/ConvexUnunfoldablePolyhedra](https://github.com/ShiotaTakumi/ConvexUnunfoldablePolyhedra))
 constructed smaller ununfoldable convex polyhedra ranging from 168 down to 100
-vertices (currently a proof draft).
+vertices (120 non-triangular faces; proof drafts), and subsequently combined
+two cap templates from this repository (our 28-vertex stacked cap and
+8-interior-vertex blocker) in their 2-strong + 2-weak tetrahedron frame to
+obtain a **70-vertex, 136-triangle** polyhedron (proof draft) and a
+**70-vertex, 88-face** non-triangulated polyhedron ($s = 2^{-528}$, $\min\deg = 3$)
+verified directly on the whole solid via 107,706 overlapping face paths and ZDD
+spanning-tree counting ([Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25008386)).
 
 Building on Barish's breakthrough, this repository contains more
 machine-verified ununfoldable strictly convex triangulated caps and closed 3D
@@ -131,14 +137,16 @@ $\min\deg = 4$ and requiring zero vertex-fan overlap witnesses. ([3D viewer](htt
 
 ![Tallest Macroscopic 3D Dome](figures/examples/polyhedron_196v_ns7_r12_sub200_zm2360_certified.svg)
 
-### 4. Smallest Closed 3D Polyhedron (87 vertices, 170 faces)
+### 4. Smallest Zero-Degree-3 & Lean-Verified Closed 3D Polyhedron (87 vertices, 170 faces)
 
-Cuts Barish's 276 vertices by more than $3\times$ (and improves on Shiota and
-Kamata's 100-vertex asymmetric tetrahedron) while eliminating every degree-3
-vertex ($\min\deg = 4$). Instead of four copies on a tetrahedron
-(which yields 104 vertices using the 28-vertex cap), pairing the 28-vertex top
-cap with a 62-vertex bottom cap in an asymmetric 2-cap lens reaches 87 vertices
-and is certified finite-Z at 266-bit interval precision. ([3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_87v_170f_zerodeg3_r12_finite_z_certified) · [STL](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl) · [JSON](examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json) · [28-Vertex Cap SVG](figures/examples/cap_28v_3rim_zerodeg3.svg) · [Lean 4](lean/Durer/Champions/Lens87ZeroDeg3.lean))
+Cuts Barish's 276 vertices by more than $3\times$ while eliminating every
+degree-3 vertex ($\min\deg = 4$) and achieving finite height ($H/D = 2.51 \times 10^{-10}$).
+Instead of four copies on a tetrahedron (which yields 104 vertices using the
+28-vertex cap), pairing the 28-vertex top cap with a 62-vertex bottom cap in an
+asymmetric 2-cap lens reaches 87 vertices, certified finite-Z at 266-bit
+interval precision and formalized in Lean 4. (Shiota and Kamata subsequently
+reused our 28-vertex stacked cap and the 8-interior-vertex blocker from this
+87-vertex solid to reach 70 vertices with $\min\deg = 3$ and $s = 2^{-528}$.) ([3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_87v_170f_zerodeg3_r12_finite_z_certified) · [STL](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl) · [JSON](examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json) · [28-Vertex Cap SVG](figures/examples/cap_28v_3rim_zerodeg3.svg) · [Lean 4](lean/Durer/Champions/Lens87ZeroDeg3.lean))
 
 ![Smallest Closed 3D Polyhedron (2-Cap Lens)](figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg)
 
@@ -175,7 +183,7 @@ or click `STL` for the 3D-printable mesh.
 
 | Record Category | $V$ | $F$ | $\min\deg$ | $\theta_{\max}^{3\text{D}}$ | Key Metric | Lean 4 | Figure | Files |
 | :--- | ---: | ---: | ---: | ---: | :--- | :---: | :---: | :--- |
-| **Smallest Closed 3D Polyhedron** (2-cap lens, finite-Z) | **87** | **170** | **4** | $179.99^\circ$ | $H/D = 2.51 \times 10^{-10}$ (266b `iv`, 5/5 cases) | [✓](lean/Durer/Champions/Lens87ZeroDeg3.lean)<br>$s \to 0^+$ | <a href="figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg"><img src="figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg" width="220" alt="87-vertex lens"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_87v_170f_zerodeg3_r12_finite_z_certified)<br>[SVG](figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg) · [STL](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json) |
+| **Smallest Zero-Deg-3 & Lean-Verified Polyhedron** (2-cap lens, finite-Z) | **87** | **170** | **4** | $179.99^\circ$ | $H/D = 2.51 \times 10^{-10}$ (266b `iv`, 5/5 cases) | [✓](lean/Durer/Champions/Lens87ZeroDeg3.lean)<br>$s \to 0^+$ | <a href="figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg"><img src="figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg" width="220" alt="87-vertex lens"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_87v_170f_zerodeg3_r12_finite_z_certified)<br>[SVG](figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg) · [STL](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json) |
 | **Tallest Sub-100 Closed Polyhedron** (2-cap lens, finite-Z) | **97** | **190** | **4** | $178.17^\circ$ | $H/D = 1/17{,}751$ (216b `iv`, 5/5 cases) | — | <a href="figures/examples/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.svg"><img src="figures/examples/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.svg" width="220" alt="97-vertex lens"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_97v_190f_zerodeg3_r8_finite_z_certified)<br>[SVG](figures/examples/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.svg) · [STL](models/polyhedron_97v_190f_zerodeg3_r8_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.json) |
 | **Smallest Regular Tetrahedron** (4 × 28-vertex caps, finite-Z) | **104** | **204** | **4** | $179.89^\circ$ | $Z_{\max}/D = 4.90 \times 10^{-10}$ (266b `iv`) | [✓](lean/Durer/Champions/Tet104Asymptotic.lean)<br>$s \to 0^+$ | <a href="figures/examples/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.svg"><img src="figures/examples/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.svg" width="220" alt="104-vertex tetrahedron"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified)<br>[SVG](figures/examples/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.svg) · [STL](models/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.json) |
 | **Tallest Macroscopic 3D Dome** (under 200 vertices, finite-Z, 0 fans) | **196** | **388** | **4** | $179.97^\circ$ | $Z_{\max}/D = 0.2360 = 1/4.24$ ($2.174\times$ flat-tet vol, $\Theta_{\text{cap}} = 41.0^\circ$) | [✓](lean/Durer/Champions/Tet196SuperDome.lean)<br>$s = 1$ | <a href="figures/examples/polyhedron_196v_ns7_r12_sub200_zm2360_certified.svg"><img src="figures/examples/polyhedron_196v_ns7_r12_sub200_zm2360_certified.svg" width="220" alt="196-vertex super-dome"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_196v_ns7_r12_sub200_zm2360_certified)<br>[SVG](figures/examples/polyhedron_196v_ns7_r12_sub200_zm2360_certified.svg) · [STL](models/polyhedron_196v_ns7_r12_sub200_zm2360_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_196v_ns7_r12_sub200_zm2360_certified.json) |
@@ -191,7 +199,7 @@ or click `STL` for the 3D-printable mesh.
 | **Largest Min Face Angle in Macroscopic 3D** (finite-Z, 0 fans) | 220 | 436 | 3 | $174.83^\circ$ | $\theta_{\min} = 2.17^\circ$, $Z/D = 1/13.5$, $d/D = 1/425$ | — | <a href="figures/examples/polyhedron_220v_436f_f8_r9_physical_certified.svg"><img src="figures/examples/polyhedron_220v_436f_f8_r9_physical_certified.svg" width="220" alt="220-vertex min-angle tetrahedron"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_220v_436f_f8_r9_physical_certified)<br>[SVG](figures/examples/polyhedron_220v_436f_f8_r9_physical_certified.svg) · [STL](models/polyhedron_220v_f8_r9_physical_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_220v_436f_f8_r9_physical_certified.json) |
 | **Lowest Max Face Angle (Macroscopic Finite-Z)** | 364 | 724 | **4** | $164.59^\circ$ | $Z_{\max}/D = 1/51.7$, $d/D = 1/1{,}803$ | — | <a href="figures/examples/polyhedron_flagship2_93v_364v_sub165_certified.svg"><img src="figures/examples/polyhedron_flagship2_93v_364v_sub165_certified.svg" width="220" alt="364-vertex sub-165 tetrahedron"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_flagship2_93v_364v_sub165_certified)<br>[SVG](figures/examples/polyhedron_flagship2_93v_364v_sub165_certified.svg) · [STL](models/polyhedron_flagship2_93v_364v_sub165_truescale_1to1.stl)<br>[JSON](examples/champions/polyhedron_flagship2_93v_364v_sub165_certified.json) |
 | **Lowest Max Face Angle Overall** ($4\times\text{SNSF-Q86}$) | 2,116 | 4,228 | **4** | $151.85^\circ$ | Within $1.85^\circ$ of proved $150^\circ$ barrier (8.93M half-spaces) | [✓](lean/Durer/Champions/Tet2116LowAngle.lean)<br>$s \to 0^+$ | <a href="figures/examples/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.svg"><img src="figures/examples/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.svg" width="220" alt="2,116-vertex tetrahedron"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg)<br>[SVG](figures/examples/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.svg)<br>[JSON](examples/champions/polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.json) |
-| *Related work: Shiota & Kamata (2026)* (asymmetric tet, proof draft) | 100 | 196 | 3 | — | $s = 2^{-528}$ | — | — | [Repo](https://github.com/ShiotaTakumi/ConvexUnunfoldablePolyhedra)<br>[Zenodo](https://doi.org/10.5281/zenodo.24651398) |
+| *Related work: Shiota & Kamata (2026)* (asymmetric tet, non-triangulated; also 136-tri proof draft) | **70** | **88** (136 tri) | 3 | — | $s = 2^{-528}$; whole-solid ZDD proof (107,706 paths, 4096b `iv`); uses our 28v & 8v caps | — | — | [Repo](https://github.com/ShiotaTakumi/ConvexUnunfoldablePolyhedra)<br>[Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25008386) |
 | *Baseline: Barish (2026)* | 276 | 548 | 3 | $180.00^\circ$ | $d/D = 1.5 \times 10^{-35}$, $s = 2^{-32768}$ | [✓](https://github.com/RBarish-UTokyo/Durer-Counterexample-Lean4)<br>$s = 2^{-32768}$ | <a href="figures/examples/r0_barish_71v_3rim.svg"><img src="figures/examples/r0_barish_71v_3rim.svg" width="220" alt="Barish 71-vertex cap"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=r0_barish_71v_3rim)<br>[SVG](figures/examples/r0_barish_71v_3rim.svg)<br>[JSON](examples/history/r0_barish_71v_3rim.json) |
 
 ### Strictly Convex Caps
@@ -335,6 +343,7 @@ lake build Durer.ChallengeResults Audit
 ```text
 .
 ├── README.md            # Summary of current best results and verification guide
+├── LICENSE              # Apache License 2.0
 ├── catalog.json         # Auto-generated exact metrics for all 138 verified JSONs
 ├── docs/
 │   └── PROGRESSION.md   # Full round-by-round chronicle (Rounds 0–15) & proved obstruction theorems
@@ -347,3 +356,7 @@ lake build Durer.ChallengeResults Audit
 ├── site/                # GitHub Pages static site builder (KaTeX) & interactive 3D viewer
 └── verify/              # Standalone exact-Fraction, mpmath.iv, and Z3 verifiers
 ```
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE) (consistent with Lean 4, Mathlib, Barish's `Durer-Counterexample-Lean4`, and Shiota & Kamata's `ConvexUnunfoldablePolyhedra`).
