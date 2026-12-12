@@ -89,6 +89,16 @@ CLOSED_3D_SPECS: list[tuple[str, str, str]] = [
         r"$V=220,\; F=436,\; \min\,\deg=4,\; \kappa = 10^{6.19},\; Z_{\max}/D = 1/20.0$",
     ),
     (
+        "examples/champions/polyhedron_220v_436f_r15_tp7_maxfmin_zm015_certified.json",
+        "Largest 3D Feature Size Overall (Flipped-Collar TwinPeak7)",
+        r"$V=220,\; F=436,\; \min\,\deg=3,\; f_{\min}/D = 1/124,\; d/D = 1/84.3,\; Z_{\max}/D = 1/66.7$",
+    ),
+    (
+        "examples/champions/polyhedron_220v_436f_r15_tp7_domed_zm050_certified.json",
+        "Domed 1/20-Height TwinPeak7 Feature-Size Polyhedron",
+        r"$V=220,\; F=436,\; \min\,\deg=3,\; f_{\min}/D = 1/135,\; d/D = 1/83.5,\; Z_{\max}/D = 1/20.0$",
+    ),
+    (
         "examples/champions/polyhedron_220v_436f_r14_t3_maxfmin_zm050_certified.json",
         "Largest 3D Feature Size (Exact-Isosceles Barish7)",
         r"$V=220,\; F=436,\; \min\,\deg=3,\; f_{\min}/D = 1/388,\; d/D = 1/114,\; Z_{\max}/D = 1/20.0$",
@@ -170,6 +180,21 @@ CAP_SPECS: list[tuple[str, str, str]] = [
         "examples/champions/cap_51v_6rim_nosplitter_barish7.json",
         "Smallest Zero-Splitter Cap (6-Rim)",
         r"$V=51\ (n_{\mathrm{rim}}=6),\; F=94,\; \min\,d_{\mathrm{int}}=3,\; d_{\min}/D = 1/483$",
+    ),
+    (
+        "examples/champions/cap_57v_12rim_tp7_max_feature.json",
+        "Largest Feature Size & Vertex Separation Cap Overall (12-Rim TwinPeak7)",
+        r"$V=57\ (n_{\mathrm{rim}}=12),\; F=100,\; \min\,d_{\mathrm{int}}=3,\; f_{\min}/D = 1/70.9,\; d_{\min}/D = 1/46.6$",
+    ),
+    (
+        "examples/champions/cap_57v_3rim_tp7_flatrim_max_feature.json",
+        "Largest Feature Size 3-Rim Flat-Rim Cap (Flipped-Collar TwinPeak7)",
+        r"$V=57\ (n_{\mathrm{rim}}=3),\; F=109,\; \min\,d_{\mathrm{int}}=3,\; f_{\min}/D = 1/123,\; d_{\min}/D = 1/85.5$",
+    ),
+    (
+        "examples/champions/cap_57v_3rim_tp7_flatrim_spread.json",
+        "Largest Vertex Separation 3-Rim Flat-Rim Cap (TwinPeak7)",
+        r"$V=57\ (n_{\mathrm{rim}}=3),\; F=109,\; \min\,d_{\mathrm{int}}=3,\; f_{\min}/D = 1/127,\; d_{\min}/D = 1/83.5$",
     ),
     (
         "examples/champions/cap_57v_12rim_barish7_max_feature.json",
