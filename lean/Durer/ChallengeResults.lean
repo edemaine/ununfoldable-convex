@@ -8,6 +8,8 @@ public import Durer.Champions.Tet220MaxFeature
 public import Durer.Champions.Tet196SuperDome
 public import Durer.Champions.Cap57Spread
 public import Durer.Champions.Cap57Feature
+public import Durer.Champions.Cap57TwinPeak
+public import Durer.Champions.Tet220TwinPeak
 public import Durer.Champions.Tet104Asymptotic
 public import Durer.Champions.Lens87ZeroDeg3
 public import Durer.Champions.Tet2116LowAngle
@@ -51,7 +53,7 @@ theorem not_flatCapUniform : ¬ FlatCapUniform :=
 theorem not_flatCapSqueeze : ¬ FlatCapSqueeze :=
   Durer.Champions.Cap57Spread.not_flatCapSqueeze_by_cap57
 
-/-! ## Eight Flagship Verified Counterexamples -/
+/-! ## Ten Flagship Verified Counterexamples -/
 
 /-- 1. Macroscopic `s = 1` pure-edge 220v/436f regular tetrahedron (`min_deg ≥ 4`, `Z/D = 1/20`, 0 fans). -/
 theorem champion_tet220_pureEdge :
@@ -139,6 +141,39 @@ theorem champion_cap57_maxFeature_flatRim_3rim :
         IsCap (squeezed S e₃ s) e₃ (s * 0) ∧
         HasNoNet (capFaces (squeezed S e₃ s) e₃ (s * 0)) :=
   Durer.Champions.Cap57Feature.cap57_maxFeature_flatRim_3rim
+
+/-- 9. Macroscopic `s = 1` overall 3D feature-size record `TwinPeak7` 220v/436f (`min_deg ≥ 3`,
+`Z/D = 1/66.7`, `f_min/D > 1/124`, `d_min/D > 1/85`, 0 fans). -/
+theorem champion_tet220_twinPeak :
+    ∃ S : Finset E3, S.card = 220 ∧ IsRationalPolytope S ∧ IsTriangulatedPolytope S ∧
+      (faces S).card = 436 ∧ MinVertexDegreeGE S 3 ∧
+      MinFeatureSizeGE S (1 / 124) ∧ MinEdgeRatioGE S (1 / 85) ∧ HasNoNet (faces S) :=
+  Durer.Champions.Tet220TwinPeak.tet220_twinPeak_counterexample
+
+/-- 10a. All-time 2D feature-size & vertex-separation record 57v/100f 12-rim `TwinPeak7` cap
+(`58v/112f` pyramid, `f_min/D > 1/71`, `d_min/D > 1/47`). -/
+theorem champion_cap57_twinPeak_12rim :
+    ∃ (S : Finset E3) (F_cap : ℝ → Finset (Finset E3)),
+      S.card = 58 ∧ IsRationalPolytope S ∧ IsTriangulatedPolytope S ∧
+      (faces S).card = 112 ∧ MinFeatureSizeGE S (1 / 71) ∧ MinEdgeRatioGE S (1 / 47) ∧
+      ∃ s₀, 0 < s₀ ∧ ∀ (s : ℝ), 0 < s → s ≤ s₀ →
+        IsTriangulatedPolytope (squeezed S e₃ s) ∧
+        F_cap s ⊆ faces (squeezed S e₃ s) ∧
+        (F_cap s).card = 100 ∧ HasNoNet (F_cap s) :=
+  Durer.Champions.Cap57TwinPeak.cap57_twinPeak_12rim
+
+/-- 10b. Largest feature-size flat-rim 57v/109f 3-rim `TwinPeak7` cap (`58v/112f` pyramid,
+`IsCap S e₃ 0`, `f_min/D > 1/123`, `d_min/D > 1/86`). -/
+theorem champion_cap57_twinPeak_flatRim_3rim :
+    ∃ S : Finset E3,
+      S.card = 58 ∧ IsRationalPolytope S ∧ IsTriangulatedPolytope S ∧
+      (faces S).card = 112 ∧ IsCap S e₃ 0 ∧
+      (capFaces S e₃ 0).card = 109 ∧ MinFeatureSizeGE S (1 / 123) ∧ MinEdgeRatioGE S (1 / 86) ∧
+      ∃ s₀, 0 < s₀ ∧ ∀ (s : ℝ), 0 < s → s ≤ s₀ →
+        IsTriangulatedPolytope (squeezed S e₃ s) ∧
+        IsCap (squeezed S e₃ s) e₃ (s * 0) ∧
+        HasNoNet (capFaces (squeezed S e₃ s) e₃ (s * 0)) :=
+  Durer.Champions.Cap57TwinPeak.cap57_twinPeak_flatRim_3rim
 
 end Durer.ChallengeResults
 

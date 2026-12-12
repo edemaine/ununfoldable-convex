@@ -683,6 +683,13 @@ def check_cap_exact(cap: dict[str, Any]) -> dict[str, Any]:
         cur = bdry_next[cur]
     if cur != 0 or len(set(seen_rim)) != n_rim:
         raise AssertionError(f"Boundary is not a single cycle on 0..{n_rim-1}")
+    # Verify boundary rim polygon is strictly convex in 2D
+    for idx_r in range(n_rim):
+        r_prev = seen_rim[(idx_r - 1) % n_rim]
+        r_curr = seen_rim[idx_r]
+        r_next = seen_rim[(idx_r + 1) % n_rim]
+        if det2(sub2(P[r_curr], P[r_prev]), sub2(P[r_next], P[r_curr])) <= 0:
+            raise AssertionError(f"Non-convex boundary rim at vertex {r_curr}")
 
     E = (len(edge_left) + len(bdry)) // 2
     F = len(faces)
@@ -1557,11 +1564,19 @@ def check_regtet_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
         for m in range(4):
             f_slice = faces3[m * F_cap : (m + 1) * F_cap]
             r0, r1, r2 = tet_rims[m]
-            vlist = [r0, r1, r2] + list(range(4 + int_per_cap * m, 4 + int_per_cap * (m + 1)))
-            inv_map = {gv: lv for lv, gv in enumerate(vlist)}
-            local_faces = [(inv_map[a], inv_map[b], inv_map[c]) for (a, b, c) in f_slice]
-            local_Q = [pts3[gv] for gv in vlist]
-            caps.append((local_Q, local_faces))
+            chosen = None
+            for rot in ((r0, r1, r2), (r1, r2, r0), (r2, r0, r1)):
+                vlist = list(rot) + list(range(4 + int_per_cap * m, 4 + int_per_cap * (m + 1)))
+                inv_map = {gv: lv for lv, gv in enumerate(vlist)}
+                local_faces = [(inv_map[a], inv_map[b], inv_map[c]) for (a, b, c) in f_slice]
+                if m == 0 or local_faces == caps[0][1]:
+                    chosen = ([pts3[gv] for gv in vlist], local_faces)
+                    break
+            if chosen is None:
+                vlist = [r0, r1, r2] + list(range(4 + int_per_cap * m, 4 + int_per_cap * (m + 1)))
+                inv_map = {gv: lv for lv, gv in enumerate(vlist)}
+                chosen = ([pts3[gv] for gv in vlist], [(inv_map[a], inv_map[b], inv_map[c]) for (a, b, c) in f_slice])
+            caps.append(chosen)
 
         Q0, F0 = caps[0]
         # Verify exact orientation-preserving Euclidean congruence of all 4 caps

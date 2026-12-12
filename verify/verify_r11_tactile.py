@@ -2434,9 +2434,19 @@ def verify_tet_4cap_congruence_exact(pts_tet, faces_tet):
     for m in range(4):
         f_slice = faces_tet[m * f_cap : (m + 1) * f_cap]
         r0, r1, r2 = tet_rims[m]
-        vlist = [r0, r1, r2] + list(range(4 + n_int * m, 4 + n_int * (m + 1)))
-        inv_map = {gv: lv for lv, gv in enumerate(vlist)}
-        caps.append(([pts_tet[gv] for gv in vlist], [(inv_map[a], inv_map[b], inv_map[c]) for (a, b, c) in f_slice]))
+        chosen = None
+        for rot in ((r0, r1, r2), (r1, r2, r0), (r2, r0, r1)):
+            vlist = list(rot) + list(range(4 + n_int * m, 4 + n_int * (m + 1)))
+            inv_map = {gv: lv for lv, gv in enumerate(vlist)}
+            lf = [(inv_map[a], inv_map[b], inv_map[c]) for (a, b, c) in f_slice]
+            if m == 0 or lf == caps[0][1]:
+                chosen = ([pts_tet[gv] for gv in vlist], lf)
+                break
+        if chosen is None:
+            vlist = [r0, r1, r2] + list(range(4 + n_int * m, 4 + n_int * (m + 1)))
+            inv_map = {gv: lv for lv, gv in enumerate(vlist)}
+            chosen = ([pts_tet[gv] for gv in vlist], [(inv_map[a], inv_map[b], inv_map[c]) for (a, b, c) in f_slice])
+        caps.append(chosen)
     Q0, F0 = caps[0]
     for m in range(1, 4):
         Qm, Fm = caps[m]
@@ -2672,9 +2682,10 @@ def verify_file(path: Path, dps: int = 65, skip_z3: bool = False):
     samples = list(res["sample_forests"][:60])
     if len(samples) < 60:
         samples.extend(sample_random_valid_forests(cert, 60 - len(samples), seed=303))
-    xchk = verify_exact_3d_unfolding_overlaps(Q0, F0, samples, dps=max(80, use_dps + 15))
+    x_dps = max(80, use_dps + 45) if use_dps >= 80 else max(80, use_dps + 15)
+    xchk = verify_exact_3d_unfolding_overlaps(Q0, F0, samples, dps=x_dps)
     assert xchk["passed"] == xchk["tested"] and xchk["tested"] >= 60
-    print(f"  [5] Independent {max(80, use_dps+15)}-dps exact 3D unfolding cross-check: {xchk['passed']}/{xchk['tested']} PASSED "
+    print(f"  [5] Independent {x_dps}-dps exact 3D unfolding cross-check: {xchk['passed']}/{xchk['tested']} PASSED "
           f"(min overlap area = {xchk['min_overlap_area_str']})!", flush=True)
     # Physical 3D geometry metrics report
     Q_f = np.array([[float(c) for c in q] for q in Q0], dtype=float)
