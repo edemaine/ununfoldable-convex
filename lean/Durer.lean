@@ -14,6 +14,7 @@ public import Durer.Finite3DCapBridge.ExtEdgeClauseCertFast
 public import Durer.AsymptoticCapBridge
 public import Durer.AsymptoticCapBridge.LensBridge
 public import Durer.AsymptoticCapBridge.LargeTetBridge
+public import Durer.AsymptoticCapBridge.TwoStrongTwoWeakBridge
 public import Durer.ChallengeResults
 
 public section

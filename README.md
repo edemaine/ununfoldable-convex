@@ -84,7 +84,7 @@ integer) coordinates and checked by [standalone verifiers](verify/) using the
 arithmetic ([`Fraction`](https://docs.python.org/3/library/fractions.html)) and
 200-to-266-bit outward-rounded interval arithmetic
 ([`mpmath.iv`](https://mpmath.org/doc/current/contexts.html#interval-arithmetic-iv)),
-without relying on floating-point approximations. In addition, ten flagship
+without relying on floating-point approximations. In addition, eleven flagship
 counterexamples are independently
 [machine-verified in Lean 4](#4-lean-4-formal-verification-lean)
 ([`ChallengeResults.lean`](lean/Durer/ChallengeResults.lean)) with zero `sorry`
@@ -95,7 +95,7 @@ The repository also includes an
 [3D-printable meshes and paper-craft layouts](models/), and
 [vector figures](figures/).
 
-For the full chronological round-by-round history, historical stepping stones ([`examples/history/`](examples/history/)), and proved minimality/obstruction theorems, see [`docs/PROGRESSION.md`](docs/PROGRESSION.md). Complete auto-generated metrics for all 138 verified JSON files live in [`catalog.json`](catalog.json).
+For the full chronological round-by-round history, historical stepping stones ([`examples/history/`](examples/history/)), and proved minimality/obstruction theorems, see [`docs/PROGRESSION.md`](docs/PROGRESSION.md). Complete auto-generated metrics for all 139 verified JSON files live in [`catalog.json`](catalog.json).
 
 ---
 
@@ -137,16 +137,19 @@ $\min\deg = 4$ and requiring zero vertex-fan overlap witnesses. ([3D viewer](htt
 
 ![Tallest Macroscopic 3D Dome](figures/examples/polyhedron_196v_ns7_r12_sub200_zm2360_certified.svg)
 
-### 4. Smallest Zero-Degree-3 & Lean-Verified Closed 3D Polyhedron (87 vertices, 170 faces)
+### 4. Smallest 2-Cap Lens Polyhedron (87 vertices, 170 faces)
 
 Cuts Barish's 276 vertices by more than $3\times$ while eliminating every
 degree-3 vertex ($\min\deg = 4$) and achieving finite height ($H/D = 2.51 \times 10^{-10}$).
 Instead of four copies on a tetrahedron (which yields 104 vertices using the
 28-vertex cap), pairing the 28-vertex top cap with a 62-vertex bottom cap in an
 asymmetric 2-cap lens reaches 87 vertices, certified finite-Z at 266-bit
-interval precision and formalized in Lean 4. (Shiota and Kamata subsequently
-reused our 28-vertex stacked cap and the 8-interior-vertex blocker from this
-87-vertex solid to reach 70 vertices with $\min\deg = 3$ and $s = 2^{-528}$.) ([3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_87v_170f_zerodeg3_r12_finite_z_certified) · [STL](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl) · [JSON](examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json) · [28-Vertex Cap SVG](figures/examples/cap_28v_3rim_zerodeg3.svg) · [Lean 4](lean/Durer/Champions/Lens87ZeroDeg3.lean))
+interval precision and formalized in Lean 4 (also refuting the Strong Flat Dürer
+Conjecture). (Shiota and Kamata subsequently reused our 28-vertex stacked cap
+and the 8-interior-vertex blocker from this 87-vertex solid to reach 70 vertices
+with $\min\deg = 3$ and $s = 2^{-528}$, and our table below includes a
+Lean-verified 70-vertex zero-degree-3 finite-Z tetrahedron built via a
+curvature-invariant linear tilt.) ([3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_87v_170f_zerodeg3_r12_finite_z_certified) · [STL](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl) · [JSON](examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json) · [28-Vertex Cap SVG](figures/examples/cap_28v_3rim_zerodeg3.svg) · [Lean 4](lean/Durer/Champions/Lens87ZeroDeg3.lean))
 
 ![Smallest Closed 3D Polyhedron (2-Cap Lens)](figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg)
 
@@ -183,7 +186,8 @@ or click `STL` for the 3D-printable mesh.
 
 | Record Category | $V$ | $F$ | $\min\deg$ | $\theta_{\max}^{3\text{D}}$ | Key Metric | Lean 4 | Figure | Files |
 | :--- | ---: | ---: | ---: | ---: | :--- | :---: | :---: | :--- |
-| **Smallest Zero-Deg-3 & Lean-Verified Polyhedron** (2-cap lens, finite-Z) | **87** | **170** | **4** | $179.99^\circ$ | $H/D = 2.51 \times 10^{-10}$ (266b `iv`, 5/5 cases) | [✓](lean/Durer/Champions/Lens87ZeroDeg3.lean)<br>$s \to 0^+$ | <a href="figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg"><img src="figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg" width="220" alt="87-vertex lens"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_87v_170f_zerodeg3_r12_finite_z_certified)<br>[SVG](figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg) · [STL](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json) |
+| **Smallest Zero-Deg-3 & Lean-Verified Polyhedron** (2-strong + 2-weak tet, finite-Z) | **70** | **136** | **4** | $179.99^\circ$ | $Z_{\text{strong}}/D = 7.78\times 10^{-14}$, $Z_{\text{weak}}/D = 9.81\times 10^{-7}$ (63 weak paths, 120-dps `iv`) | [✓](lean/Durer/Champions/Tet70ZeroDeg3.lean)<br>exact $\mathbb{Q}$ | <a href="figures/examples/polyhedron_70v_136f_zerodeg3_r16_finite_z_certified.svg"><img src="figures/examples/polyhedron_70v_136f_zerodeg3_r16_finite_z_certified.svg" width="220" alt="70-vertex zero-deg-3 tetrahedron"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_70v_136f_zerodeg3_r16_finite_z_certified)<br>[SVG](figures/examples/polyhedron_70v_136f_zerodeg3_r16_finite_z_certified.svg) · [STL](models/polyhedron_70v_136f_zerodeg3_r16_finite_z_certified_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_70v_136f_zerodeg3_r16_finite_z_certified.json) |
+| **Smallest 2-Cap Lens Polyhedron** (zero-deg-3, finite-Z) | **87** | **170** | **4** | $179.99^\circ$ | $H/D = 2.51 \times 10^{-10}$ (266b `iv`, 5/5 cases) | [✓](lean/Durer/Champions/Lens87ZeroDeg3.lean)<br>$s \to 0^+$ | <a href="figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg"><img src="figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg" width="220" alt="87-vertex lens"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_87v_170f_zerodeg3_r12_finite_z_certified)<br>[SVG](figures/examples/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.svg) · [STL](models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json) |
 | **Tallest Sub-100 Closed Polyhedron** (2-cap lens, finite-Z) | **97** | **190** | **4** | $178.17^\circ$ | $H/D = 1/17{,}751$ (216b `iv`, 5/5 cases) | — | <a href="figures/examples/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.svg"><img src="figures/examples/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.svg" width="220" alt="97-vertex lens"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_97v_190f_zerodeg3_r8_finite_z_certified)<br>[SVG](figures/examples/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.svg) · [STL](models/polyhedron_97v_190f_zerodeg3_r8_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_97v_190f_zerodeg3_r8_finite_z_certified.json) |
 | **Smallest Regular Tetrahedron** (4 × 28-vertex caps, finite-Z) | **104** | **204** | **4** | $179.89^\circ$ | $Z_{\max}/D = 4.90 \times 10^{-10}$ (266b `iv`) | [✓](lean/Durer/Champions/Tet104Asymptotic.lean)<br>$s \to 0^+$ | <a href="figures/examples/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.svg"><img src="figures/examples/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.svg" width="220" alt="104-vertex tetrahedron"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified)<br>[SVG](figures/examples/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.svg) · [STL](models/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.json) |
 | **Tallest Macroscopic 3D Dome** (under 200 vertices, finite-Z, 0 fans) | **196** | **388** | **4** | $179.97^\circ$ | $Z_{\max}/D = 0.2360 = 1/4.24$ ($2.174\times$ flat-tet vol, $\Theta_{\text{cap}} = 41.0^\circ$) | [✓](lean/Durer/Champions/Tet196SuperDome.lean)<br>$s = 1$ | <a href="figures/examples/polyhedron_196v_ns7_r12_sub200_zm2360_certified.svg"><img src="figures/examples/polyhedron_196v_ns7_r12_sub200_zm2360_certified.svg" width="220" alt="196-vertex super-dome"></a> | [3D viewer](https://edemaine.github.io/ununfoldable-convex/viewer/?model=polyhedron_196v_ns7_r12_sub200_zm2360_certified)<br>[SVG](figures/examples/polyhedron_196v_ns7_r12_sub200_zm2360_certified.svg) · [STL](models/polyhedron_196v_ns7_r12_sub200_zm2360_1to1_100mm.stl)<br>[JSON](examples/champions/polyhedron_196v_ns7_r12_sub200_zm2360_certified.json) |
@@ -294,7 +298,8 @@ pip install mpmath numpy z3-solver
 # Tallest sub-200v Super-Dome (196v, Z/D = 1/4.24)
 python verify/verify_r12_superdome.py examples/champions/polyhedron_196v_ns7_r12_sub200_zm2360_certified.json --dps 65
 
-# Smallest finite-Z zero-deg-3 champions (104v regular tet & 87v lens)
+# Smallest finite-Z zero-deg-3 champions (70v tet, 87v lens & 104v regular tet)
+python verify/verify_r16_70v_zerodeg3.py examples/champions/polyhedron_70v_136f_zerodeg3_r16_finite_z_certified.json
 python verify/audit_r12_finite_z_87_104.py examples/champions/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified.json
 python verify/audit_r12_finite_z_87_104.py examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json
 
@@ -313,13 +318,14 @@ python verify/verify_onering_standalone.py examples/champions/polyhedron_flagshi
 
 ### 4. Lean 4 Formal Verification (`lean/`)
 
-All ten flagship counterexamples—and all four conjecture refutations matching Barish's `Challenge.lean` definitions verbatim ([`lean/Durer/Defs.lean`](lean/Durer/Defs.lean), plus exact feature-size predicate `MinFeatureSizeGE` in [`lean/Durer/FeatureSize.lean`](lean/Durer/FeatureSize.lean))—are independently machine-verified in Lean 4.35.0 + Mathlib under [`lean/`](lean/) with **zero `sorry`**, **zero `admit`**, **zero `native_decide`**, and **only standard Lean axioms** (`[propext, Classical.choice, Quot.sound]`, transitively audited across all 15,277 declarations in [`lean/Audit.lean`](lean/Audit.lean)):
+All eleven flagship counterexamples—and all four conjecture refutations matching Barish's `Challenge.lean` definitions verbatim ([`lean/Durer/Defs.lean`](lean/Durer/Defs.lean), plus exact feature-size predicate `MinFeatureSizeGE` in [`lean/Durer/FeatureSize.lean`](lean/Durer/FeatureSize.lean))—are independently machine-verified in Lean 4.35.0 + Mathlib under [`lean/`](lean/) with **zero `sorry`**, **zero `admit`**, **zero `native_decide`**, and **only standard Lean axioms** (`[propext, Classical.choice, Quot.sound]`, transitively audited across all 16,172 declarations in [`lean/Audit.lean`](lean/Audit.lean)):
 
 | Formalized Flagship | Module | Verified Properties |
 | :--- | :--- | :--- |
+| **70-Vertex Smallest Zero-Deg-3 Polyhedron** (2-strong + 2-weak tet) | [`Tet70ZeroDeg3.lean`](lean/Durer/Champions/Tet70ZeroDeg3.lean) | $V=70, F=136, \min\deg \ge 4$, `IsRationalPolytope`, 61 `Ival 160` weak paths + pure-RUP LRAT, `HasNoNet`, `¬ DurerConjecture` |
 | **220-Vertex Overall Feature-Size `TwinPeak7` Tet** ($s = 1$, $Z/D = 1/67$) | [`Tet220TwinPeak.lean`](lean/Durer/Champions/Tet220TwinPeak.lean) | $V=220, F=436, \min\deg \ge 3$, literal $s=1$ (`256`-bit `Ival`), `MinFeatureSizeGE` ($> 1/124$), `MinEdgeRatioGE` ($> 1/85$), `HasNoNet`, `¬ DurerConjecture` |
 | **57-Vertex `TwinPeak7` Feature-Size Caps** ($f_{\min}/D > 1/71$ & $1/123$) | [`Cap57TwinPeak.lean`](lean/Durer/Champions/Cap57TwinPeak.lean) | 58-vertex pyramids, 12-rim ($f/D > 1/71$, $d/D > 1/47$) & 3-rim flat-rim (`IsCap S e₃ 0`, $f/D > 1/123$, $d/D > 1/86$), `¬ FlatCapUniform`, `¬ FlatCapSqueeze` |
-| **87-Vertex Smallest Closed Polyhedron** (2-cap lens) | [`Lens87ZeroDeg3.lean`](lean/Durer/Champions/Lens87ZeroDeg3.lean) | $V=87, F=170, \min\deg \ge 4$, `HasNoNet`, `¬ DurerConjecture`, `¬ StrongFlatDurer` |
+| **87-Vertex Smallest 2-Cap Lens Polyhedron** | [`Lens87ZeroDeg3.lean`](lean/Durer/Champions/Lens87ZeroDeg3.lean) | $V=87, F=170, \min\deg \ge 4$, `HasNoNet`, `¬ DurerConjecture`, `¬ StrongFlatDurer` |
 | **104-Vertex Smallest Regular Tetrahedron** | [`Tet104Asymptotic.lean`](lean/Durer/Champions/Tet104Asymptotic.lean) | $V=104, F=204, \min\deg \ge 4$, `HasNoNet`, `¬ DurerConjecture`, `¬ StrongFlatDurer` |
 | **196-Vertex Macroscopic Super-Dome** ($s = 1$, $Z/D = 1/4.24$) | [`Tet196SuperDome.lean`](lean/Durer/Champions/Tet196SuperDome.lean) | $V=196, F=388, \min\deg \ge 4$, literal $s=1$ coordinates, `HasNoNet`, `¬ DurerConjecture` |
 | **220-Vertex Largest Feature-Size & Separation Tet** ($s = 1$, $Z/D = 1/25$) | [`Tet220MaxFeature.lean`](lean/Durer/Champions/Tet220MaxFeature.lean) | $V=220, F=436, \min\deg \ge 4$, literal $s=1$, `MinFeatureSizeGE` ($> 1/1{,}467$), `MinEdgeRatioGE` ($> 1/230$), `HasNoNet`, `¬ DurerConjecture` |
@@ -344,15 +350,15 @@ lake build Durer.ChallengeResults Audit
 .
 ├── README.md            # Summary of current best results and verification guide
 ├── LICENSE              # Apache License 2.0
-├── catalog.json         # Auto-generated exact metrics for all 138 verified JSONs
+├── catalog.json         # Auto-generated exact metrics for all 139 verified JSONs
 ├── docs/
-│   └── PROGRESSION.md   # Full round-by-round chronicle (Rounds 0–15) & proved obstruction theorems
+│   └── PROGRESSION.md   # Full round-by-round chronicle (Rounds 0–16) & proved obstruction theorems
 ├── examples/
-│   ├── champions/       # 80 current record holders (closed 3D, caps, abstract benchmarks)
+│   ├── champions/       # 81 current record holders (closed 3D, caps, abstract benchmarks)
 │   └── history/         # 58 archived stepping stones from Rounds 0–12 (including Barish's 71-vertex baseline)
-├── lean/                # Standalone Lean 4.35.0 + Mathlib formal proofs & axiom audit (10 flagships)
-├── models/              # 104 watertight 1:1 STL/OBJ meshes & 21 raw hairline SVGs
-├── figures/             # 49 per-example SVGs (examples/) & 64 round-by-round .png/.svg pairs
+├── lean/                # Standalone Lean 4.35.0 + Mathlib formal proofs & axiom audit (11 flagships)
+├── models/              # 106 watertight 1:1 STL/OBJ meshes & 21 raw hairline SVGs
+├── figures/             # 50 per-example SVGs (examples/) & 64 round-by-round .png/.svg pairs
 ├── site/                # GitHub Pages static site builder (KaTeX) & interactive 3D viewer
 └── verify/              # Standalone exact-Fraction, mpmath.iv, and Z3 verifiers
 ```

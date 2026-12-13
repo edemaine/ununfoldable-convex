@@ -13,6 +13,7 @@ public import Durer.Champions.Tet220TwinPeak
 public import Durer.Champions.Tet104Asymptotic
 public import Durer.Champions.Lens87ZeroDeg3
 public import Durer.Champions.Tet2116LowAngle
+public import Durer.Champions.Tet70ZeroDeg3
 
 /-!
 # Flagship Verified Results Against Dürer's Conjecture
@@ -174,6 +175,12 @@ theorem champion_cap57_twinPeak_flatRim_3rim :
         IsCap (squeezed S e₃ s) e₃ (s * 0) ∧
         HasNoNet (capFaces (squeezed S e₃ s) e₃ (s * 0)) :=
   Durer.Champions.Cap57TwinPeak.cap57_twinPeak_flatRim_3rim
+
+/-- 11. All-time smallest closed 3D polyhedron: 70v/136f zero-deg-3 2-strong + 2-weak tetrahedron (`min_deg ≥ 4`). -/
+theorem champion_tet70_zerodeg3 :
+    ∃ S : Finset E3, S.card = 70 ∧ IsRationalPolytope S ∧ IsTriangulatedPolytope S ∧
+      (faces S).card = 136 ∧ MinVertexDegreeGE S 4 ∧ HasNoNet (faces S) :=
+  Durer.Champions.Tet70ZeroDeg3.tet70_zerodeg3_counterexample
 
 end Durer.ChallengeResults
 

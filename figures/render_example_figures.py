@@ -54,6 +54,11 @@ OUT_DIR = REPO_ROOT / "figures" / "examples"
 # Exact list of the 28 examples appearing in the three tables of README.md
 CLOSED_3D_SPECS: list[tuple[str, str, str]] = [
     (
+        "examples/champions/polyhedron_70v_136f_zerodeg3_r16_finite_z_certified.json",
+        "Smallest Zero-Deg-3 Closed 3D Polyhedron (2-Strong + 2-Weak Tet)",
+        r"$V=70,\; F=136,\; \min\,\deg=4,\; Z_{\mathrm{strong}}/D = 7.78\times 10^{-14},\; Z_{\mathrm{weak}}/D = 9.81\times 10^{-7}$",
+    ),
+    (
         "examples/champions/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified.json",
         "Smallest Closed 3D Polyhedron (2-Cap Lens)",
         r"$V=87,\; F=170,\; \min\,\deg=4,\; H/D = 2.51\times 10^{-10}$",
@@ -825,6 +830,61 @@ def render_closed_3d(path_rel: str, title: str, subtitle: str) -> None:
         render_3d_mesh(axes[0], pts3_vis, faces3, face_groups, rim_edges, elev_deg=8, azim_deg=35, closed_convex=True, title=label_3d)
         render_2d_cap(axes[1], top_tutte, top_faces, z_vals=top_z, title=f"Top Cap ({len(top_pts2)} vertices, Tutte embedding)")
         render_2d_cap(axes[2], bot_tutte, bot_faces, z_vals=bot_z, title=f"Bottom Cap ({len(bot_pts2)} vertices, Tutte embedding)")
+    elif "cell_vertices" in d and "cell_faces" in d:
+        # 2-strong + 2-weak half-turn asymmetric tetrahedron -> 3-panel figure
+        pts3 = np.array([[pf(c) for c in pt] for pt in d["pts3_exact"]], dtype=float)
+        faces3 = [tuple(int(i) for i in f) for f in d["faces"]]
+        cell_vertices = [list(map(int, cv)) for cv in d["cell_vertices"]]
+        cell_faces = [list(map(int, cf)) for cf in d["cell_faces"]]
+        face_groups = [0] * len(faces3)
+        for ci, cf in enumerate(cell_faces):
+            for fi in cf:
+                face_groups[fi] = ci
+        rim_edges = {(i, j) for i in range(4) for j in range(i + 1, 4)}
+
+        # Align along spindle axis c->d and expand narrow waist so all 4 caps are clearly visible
+        mid = 0.5 * (pts3[0] + pts3[3])
+        ex = pts3[3] - pts3[0]
+        D_len = float(np.linalg.norm(ex))
+        ex = ex / D_len
+        v12 = pts3[2] - pts3[1]
+        ey = v12 - float(np.dot(v12, ex)) * ex
+        ey = ey / float(np.linalg.norm(ey))
+        ez = np.cross(ex, ey)
+        R = np.vstack([ex, ey, ez])
+        Q = ((pts3 - mid) @ R.T) / (0.5 * D_len)
+        yspan = float(Q[:, 1].max() - Q[:, 1].min())
+        zspan = float(Q[:, 2].max() - Q[:, 2].min())
+        scale_yz = 0.42 / max(yspan, zspan, 1e-12)
+        Q[:, 1] *= scale_yz
+        Q[:, 2] *= scale_yz
+
+        def _cap_tutte(ci: int):
+            cv = cell_vertices[ci]
+            imap = {gv: lv for lv, gv in enumerate(cv)}
+            cf_loc = [(imap[faces3[fi][0]], imap[faces3[fi][1]], imap[faces3[fi][2]]) for fi in cell_faces[ci]]
+            Qc = pts3[cv]
+            nrm = np.cross(Qc[1] - Qc[0], Qc[2] - Qc[0])
+            if float(np.dot(Qc[3] - Qc[0], nrm)) < 0:
+                nrm = -nrm
+            nrm = nrm / float(np.linalg.norm(nrm))
+            zc = (Qc - Qc[0]) @ nrm
+            cf_ccw = []
+            for a, b, c in cf_loc:
+                if float(np.dot(np.cross(Qc[b] - Qc[a], Qc[c] - Qc[a]), nrm)) < 0:
+                    cf_ccw.append((a, c, b))
+                else:
+                    cf_ccw.append((a, b, c))
+            emb = tutte_embedding(len(cv), cf_ccw)
+            return emb, cf_ccw, zc
+
+        s_emb, s_faces, s_z = _cap_tutte(0)
+        w_emb, w_faces, w_z = _cap_tutte(2)
+        fig, axes = plt.subplots(1, 3, figsize=(12.2, 4.6), dpi=180)
+        fig.patch.set_facecolor("white")
+        render_3d_mesh(axes[0], Q, faces3, face_groups, rim_edges, elev_deg=24, azim_deg=-35, closed_convex=True, title="3D Tetrahedron (waist expanded)")
+        render_2d_cap(axes[1], s_emb, s_faces, z_vals=s_z, title=f"Strong Cap ×2 ({len(s_emb)}v, Tutte)")
+        render_2d_cap(axes[2], w_emb, w_faces, z_vals=w_z, title=f"Weak Cap ×2 ({len(w_emb)}v, Tutte)")
     else:
         if "closed_3d" in d:
             pts3 = np.array([[pf(c) for c in pt] for pt in d["closed_3d"]["pts3_exact"]], dtype=float)

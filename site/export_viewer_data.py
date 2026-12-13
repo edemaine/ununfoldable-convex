@@ -26,6 +26,7 @@ sys.path.insert(0, str(REPO_ROOT / "figures"))
 import render_example_figures as ref  # noqa: E402
 
 STL_MAP: dict[str, str] = {
+    "polyhedron_70v_136f_zerodeg3_r16_finite_z_certified": "models/polyhedron_70v_136f_zerodeg3_r16_finite_z_certified_1to1_100mm.stl",
     "polyhedron_87v_170f_zerodeg3_r12_finite_z_certified": "models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl",
     "polyhedron_97v_190f_zerodeg3_r8_finite_z_certified": "models/polyhedron_97v_190f_zerodeg3_r8_1to1_100mm.stl",
     "polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified": "models/polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified_1to1_100mm.stl",
@@ -49,6 +50,7 @@ STL_MAP: dict[str, str] = {
 }
 
 METRICS_TEXT: dict[str, str] = {
+    "polyhedron_70v_136f_zerodeg3_r16_finite_z_certified": "V = 70, F = 136, min deg = 4, Z_strong/D = 7.78e-14, Z_weak/D = 9.81e-7 (2-strong + 2-weak tet, finite-Z)",
     "polyhedron_87v_170f_zerodeg3_r12_finite_z_certified": "V = 87, F = 170, min deg = 4, H/D = 2.51e-10 (2-cap lens, finite-Z)",
     "polyhedron_97v_190f_zerodeg3_r8_finite_z_certified": "V = 97, F = 190, min deg = 4, H/D = 1/17,751 (2-cap lens, finite-Z)",
     "polyhedron_104v_204f_regtet_zerodeg3_r12_finite_z_certified": "V = 104, F = 204, min deg = 4, Z_max/D = 4.90e-10 (4x 28-vertex caps)",
@@ -250,15 +252,36 @@ def build_closed_3d_bundle(path_rel: str, title: str) -> dict[str, Any]:
         tet_origins.append(pts3[a])
 
     faces_ord = orient_faces_outward(pts3, faces3)
-    face_groups = []
-    vert_cap = [-1] * len(pts3)
-    for a, b, c in faces_ord:
-        cent = (pts3[a] + pts3[b] + pts3[c]) / 3.0
-        g = int(np.argmax([float(np.dot(cent, nrm)) for nrm in tet_normals]))
-        face_groups.append(g)
-        for v in (a, b, c):
-            if v >= 4:
-                vert_cap[v] = g
+    if "cell_faces" in d and "cell_vertices" in d:
+        face_groups = [0] * len(faces_ord)
+        for ci, cf in enumerate(d["cell_faces"]):
+            for fi in cf:
+                face_groups[fi] = ci
+        vert_cap = [-1] * len(pts3)
+        tet_normals = []
+        tet_origins = []
+        cent_all = pts3[:4].mean(axis=0)
+        for ci, cv in enumerate(d["cell_vertices"]):
+            a, b, c = cv[0], cv[1], cv[2]
+            nrm = np.cross(pts3[b] - pts3[a], pts3[c] - pts3[a])
+            nrm = nrm / max(float(np.linalg.norm(nrm)), 1e-12)
+            if float(np.dot(nrm, cent_all - pts3[a])) > 0:
+                nrm = -nrm
+            tet_normals.append(nrm)
+            tet_origins.append(pts3[a])
+            for v in cv:
+                if v >= 4:
+                    vert_cap[v] = ci
+    else:
+        face_groups = []
+        vert_cap = [-1] * len(pts3)
+        for a, b, c in faces_ord:
+            cent = (pts3[a] + pts3[b] + pts3[c]) / 3.0
+            g = int(np.argmax([float(np.dot(cent, nrm)) for nrm in tet_normals]))
+            face_groups.append(g)
+            for v in (a, b, c):
+                if v >= 4:
+                    vert_cap[v] = g
 
     base3 = pts3.copy()
     hvec_true = np.zeros_like(pts3)

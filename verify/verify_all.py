@@ -1552,6 +1552,116 @@ def check_regtet_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
             "cap0_kappas": planar["kappas"],
             "cap0_fans": planar["fans"],
         }
+    elif "cell_vertices" in d and "cell_faces" in d:
+        # 2-strong + 2-weak half-turn asymmetric tetrahedron (e.g. R16 70v zero-deg-3 finite-Z)
+        cell_vertices = [list(map(int, cv)) for cv in d["cell_vertices"]]
+        cell_faces = [list(map(int, cf)) for cf in d["cell_faces"]]
+        if len(cell_vertices) != 4 or len(cell_faces) != 4:
+            raise AssertionError(f"Expected 4 cells, got {len(cell_vertices)}/{len(cell_faces)}")
+        if sorted(fi for cf in cell_faces for fi in cf) != list(range(F)):
+            raise AssertionError("cell_faces must partition all faces of the closed polyhedron")
+        face_owner = {fi: ci for ci, cf in enumerate(cell_faces) for fi in cf}
+        edge_owners: dict[tuple[int, int], list[int]] = {}
+        for fi, (a, b, c) in enumerate(faces3):
+            for u, v in ((a, b), (b, c), (c, a)):
+                e = (u, v) if u < v else (v, u)
+                edge_owners.setdefault(e, []).append(face_owner[fi])
+        seams = {e for e, owners in edge_owners.items() if owners[0] != owners[1]}
+        if seams != {(i, j) for i in range(4) for j in range(i + 1, 4)}:
+            raise AssertionError(f"Expected 6 tetrahedron seams on {{0,1,2,3}}, got {seams}")
+
+        # Exact orientation-preserving Euclidean congruence: Cap 0 ~= Cap 1, Cap 2 ~= Cap 3
+        for cA, cB in ((0, 1), (2, 3)):
+            cvA, cvB = cell_vertices[cA], cell_vertices[cB]
+            if len(cvA) != len(cvB):
+                raise AssertionError(f"Cell {cA} and {cB} vertex counts differ")
+            vA = [pts3[v] for v in cvA]
+            vB = [pts3[v] for v in cvB]
+            for i in range(len(vA)):
+                for j in range(i + 1, len(vA)):
+                    dA = sub3(vA[i], vA[j])
+                    dB = sub3(vB[i], vB[j])
+                    if dot3(dA, dA) != dot3(dB, dB):
+                        raise AssertionError(f"Congruence distance mismatch between cells {cA} & {cB} pair ({i},{j})")
+            detA = dot3(cross3(sub3(vA[1], vA[0]), sub3(vA[2], vA[0])), sub3(vA[3], vA[0]))
+            detB = dot3(cross3(sub3(vB[1], vB[0]), sub3(vB[2], vB[0])), sub3(vB[3], vB[0]))
+            if not (detA == detB and detA != 0):
+                raise AssertionError(f"Congruence orientation mismatch between cells {cA} & {cB}")
+
+        # Project Strong Cap 0 and Weak Cap 2 onto their base planes to verify planar concavity
+        def _proj_cell(ci: int) -> tuple[dict[str, Any], list[tuple[Fraction, Fraction, Fraction]], list[Fraction], Fraction]:
+            cv = cell_vertices[ci]
+            imap = {gv: lv for lv, gv in enumerate(cv)}
+            Qc = [pts3[gv] for gv in cv]
+            Fc = [(imap[faces3[fi][0]], imap[faces3[fi][1]], imap[faces3[fi][2]]) for fi in cell_faces[ci]]
+            T0, T1, T2 = Qc[0], Qc[1], Qc[2]
+            nc = cross3(sub3(T1, T0), sub3(T2, T0))
+            # Orient normal outward (towards interior vertices)
+            if dot3(sub3(Qc[3], T0), nc) < 0:
+                nc = (-nc[0], -nc[1], -nc[2])
+            nc_sq = dot3(nc, nc)
+            P3_c: list[tuple[Fraction, Fraction, Fraction]] = []
+            H_c: list[Fraction] = []
+            for q in Qc:
+                h_val = dot3(sub3(q, T0), nc) / nc_sq
+                H_c.append(h_val)
+                P3_c.append(sub3(q, scale3(h_val, nc)))
+            # Ensure local faces are CCW wrt nc
+            Fc_ccw = []
+            for a, b, c in Fc:
+                if dot3(cross3(sub3(P3_c[b], P3_c[a]), sub3(P3_c[c], P3_c[a])), nc) < 0:
+                    Fc_ccw.append((a, c, b))
+                else:
+                    Fc_ccw.append((a, b, c))
+            pl = _check_planar_3d_cap_exact(P3_c, H_c, nc, Fc_ccw, n_rim=3)
+            return pl, P3_c, H_c, nc_sq
+
+        planar0, P3_0, H0, n0_sq = _proj_cell(0)
+        planar2, _P3_2, H2, n2_sq = _proj_cell(2)
+        feat3_sq, diam3_sq = _exact_feature_size_sq_3d(pts3, faces3)
+        log10_feat3_D = 0.5 * (frac_log10(feat3_sq) - frac_log10(diam3_sq))
+        h0_max = max(H0)
+        z0_over_D = 10.0 ** (0.5 * (frac_log10(h0_max * h0_max * n0_sq) - frac_log10(diam3_sq)))
+        h2_max = max(H2)
+        z2_over_D = 10.0 ** (0.5 * (frac_log10(h2_max * h2_max * n2_sq) - frac_log10(diam3_sq)))
+
+        metrics = {
+            "kind": "closed_polyhedron",
+            "architecture": str(d.get("architecture", "half_turn_asymmetric_tet_2strong_2weak")),
+            "finite_z_certified": True,
+            "V": V,
+            "E": E,
+            "F": F,
+            "n_rim": 3,
+            "cap_V": len(cell_vertices[0]),
+            "cap_F": len(cell_faces[0]),
+            "weak_cap_V": len(cell_vertices[2]),
+            "weak_cap_F": len(cell_faces[2]),
+            "min_deg": min(degs),
+            "num_deg3": sum(1 for deg in degs if deg == 3),
+            "halfspace_checks": halfspace_checks,
+            "cap_concavity_pairs_checked": planar0["concavity_pairs_checked"] + planar2["concavity_pairs_checked"],
+            "theta_min_deg": round(tmin_3d, 6),
+            "theta_max_deg": round(tmax_3d, 6),
+            "theta_min_flat_deg": planar0["theta_min_flat_deg"],
+            "theta_max_flat_deg": planar0["theta_max_flat_deg"],
+            "Z_max_over_D": float(f"{z0_over_D:.6e}"),
+            "Z_weak_over_D": float(f"{z2_over_D:.6e}"),
+            "top_d_min_over_D": planar0["d_min_over_D"],
+            "top_log10_d_min_over_D": planar0["log10_d_min_over_D"],
+            "feature_size_over_D": float(f"{10.0 ** log10_feat3_D:.6e}") if log10_feat3_D > -300 else 0.0,
+            "log10_feature_size_over_D": round(log10_feat3_D, 4),
+            "top_feature_size_over_D": planar0["feature_size_over_D"],
+            "top_log10_feature_size_over_D": planar0["log10_feature_size_over_D"],
+            "max_p_denom_bits": max(c.denominator.bit_length() for pt in pts3 for c in pt),
+            "max_z_denom_bits": max(h.denominator.bit_length() for h in H0),
+        }
+        return {
+            "metrics": metrics,
+            "cap0_P3": P3_0,
+            "cap0_kappas": planar0["kappas"],
+            "cap0_fans": planar0["fans"],
+        }
     else:
         # Track 1 finite-height 4-congruent-cap regular tetrahedron (pts3_exact + faces)
         if (V - 4) % 4 != 0 or F % 4 != 0:
