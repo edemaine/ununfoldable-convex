@@ -26,6 +26,7 @@ sys.path.insert(0, str(REPO_ROOT / "figures"))
 import render_example_figures as ref  # noqa: E402
 
 STL_MAP: dict[str, str] = {
+    "polyhedron_70v_78f_r18_finite_z_certified": "models/polyhedron_70v_78f_r18_finite_z_certified_1to1_100mm.stl",
     "polyhedron_70v_136f_zerodeg3_r16_finite_z_certified": "models/polyhedron_70v_136f_zerodeg3_r16_finite_z_certified_1to1_100mm.stl",
     "polyhedron_87v_170f_zerodeg3_r12_finite_z_certified": "models/polyhedron_87v_170f_zerodeg3_r12_finite_z_certified_1to1_100mm.stl",
     "polyhedron_97v_190f_zerodeg3_r8_finite_z_certified": "models/polyhedron_97v_190f_zerodeg3_r8_1to1_100mm.stl",
@@ -50,6 +51,7 @@ STL_MAP: dict[str, str] = {
 }
 
 METRICS_TEXT: dict[str, str] = {
+    "polyhedron_70v_78f_r18_finite_z_certified": "V = 70, F = 78 (28 tri, 42 quad, 8 pent), E = 146, Z_strong/D = 6.21e-16, Z_weak/D = 9.81e-7 (polygonal 2-strong + 2-weak tet, finite-Z)",
     "polyhedron_70v_136f_zerodeg3_r16_finite_z_certified": "V = 70, F = 136, min deg = 4, Z_strong/D = 7.78e-14, Z_weak/D = 9.81e-7 (2-strong + 2-weak tet, finite-Z)",
     "polyhedron_87v_170f_zerodeg3_r12_finite_z_certified": "V = 87, F = 170, min deg = 4, H/D = 2.51e-10 (2-cap lens, finite-Z)",
     "polyhedron_97v_190f_zerodeg3_r8_finite_z_certified": "V = 97, F = 190, min deg = 4, H/D = 1/17,751 (2-cap lens, finite-Z)",
@@ -225,13 +227,32 @@ def build_closed_3d_bundle(path_rel: str, title: str) -> dict[str, Any]:
             "face_max_angle": fmax,
         }
 
-    # Regular tetrahedron 4-cap closed 3D polyhedron
+    # Regular tetrahedron 4-cap closed 3D polyhedron (triangulated or polygonal)
+    is_polygonal = "polygons" in d
     if "closed_3d" in d:
         pts3 = np.array([[ref.pf(c) for c in pt] for pt in d["closed_3d"]["pts3_exact"]], dtype=float)
         faces3 = [tuple(int(i) for i in f) for f in d["closed_3d"]["faces"]]
+        poly_list = faces3
+        tri_poly_cell = None
+    elif is_polygonal:
+        pts3 = np.array([[ref.pf(c) for c in pt] for pt in d["pts3_exact"]], dtype=float)
+        poly_list = [tuple(int(i) for i in f) for f in d["polygons"]]
+        poly_cell = [0] * len(poly_list)
+        if "cell_polygons" in d:
+            for ci, cp in enumerate(d["cell_polygons"]):
+                for fi in cp:
+                    poly_cell[fi] = ci
+        faces3 = []
+        tri_poly_cell = []
+        for pi, pf_ in enumerate(poly_list):
+            for k in range(1, len(pf_) - 1):
+                faces3.append((pf_[0], pf_[k], pf_[k + 1]))
+                tri_poly_cell.append(poly_cell[pi])
     else:
         pts3 = np.array([[ref.pf(c) for c in pt] for pt in d["pts3_exact"]], dtype=float)
         faces3 = [tuple(int(i) for i in f) for f in d["faces"]]
+        poly_list = faces3
+        tri_poly_cell = None
 
     center = pts3[:4].mean(axis=0)
     pts3 = pts3 - center
@@ -252,11 +273,14 @@ def build_closed_3d_bundle(path_rel: str, title: str) -> dict[str, Any]:
         tet_origins.append(pts3[a])
 
     faces_ord = orient_faces_outward(pts3, faces3)
-    if "cell_faces" in d and "cell_vertices" in d:
-        face_groups = [0] * len(faces_ord)
-        for ci, cf in enumerate(d["cell_faces"]):
-            for fi in cf:
-                face_groups[fi] = ci
+    if ("cell_faces" in d or "cell_polygons" in d) and "cell_vertices" in d:
+        if tri_poly_cell is not None:
+            face_groups = list(tri_poly_cell)
+        else:
+            face_groups = [0] * len(faces_ord)
+            for ci, cf in enumerate(d["cell_faces"]):
+                for fi in cf:
+                    face_groups[fi] = ci
         vert_cap = [-1] * len(pts3)
         tet_normals = []
         tet_origins = []
@@ -314,7 +338,7 @@ def build_closed_3d_bundle(path_rel: str, title: str) -> dict[str, Any]:
 
     rim_edges = [[i, j] for i in range(4) for j in range(i + 1, 4)]
     fmin, fmax = face_angles_deg(pts3, faces_ord)
-    degs = ref.vertex_degrees(len(pts3), faces_ord).tolist()
+    degs = ref.vertex_degrees(len(pts3), poly_list).tolist()
 
     return {
         "id": stem,
@@ -326,7 +350,7 @@ def build_closed_3d_bundle(path_rel: str, title: str) -> dict[str, Any]:
         "svg": f"figures/examples/{stem}.svg",
         "metrics": METRICS_TEXT.get(stem, ""),
         "V": len(pts3),
-        "F": len(faces_ord),
+        "F": len(poly_list),
         "min_deg": int(min(degs)),
         "closed": True,
         "has_height_slider": max_h > 1e-300,

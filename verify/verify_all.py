@@ -1759,6 +1759,306 @@ def check_regtet_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
         }
 
 
+def _exact_feature_size_sq_3d_polygons(
+    Q: list[tuple[Fraction, Fraction, Fraction]],
+    polygons: list[tuple[int, ...]],
+) -> tuple[Fraction, Fraction, Fraction]:
+    """
+    100% exact Fraction minimum squared Euclidean distance between any vertex v
+    and any non-incident polygon edge segment (u, w) in 3D, together with exact
+    minimum vertex-vertex squared distance and exact 3D diameter squared.
+    """
+    n = len(Q)
+    L = 1
+    for x, y, z in Q:
+        L = math.lcm(L, x.denominator, y.denominator, z.denominator)
+    I = [(int(x * L), int(y * L), int(z * L)) for x, y, z in Q]
+
+    edges_set: set[tuple[int, int]] = set()
+    for poly in polygons:
+        k = len(poly)
+        for idx in range(k):
+            u, w = poly[idx], poly[(idx + 1) % k]
+            edges_set.add((u, w) if u < w else (w, u))
+    edges = sorted(edges_set)
+
+    diam_sq_int = 0
+    min_vv_sq_int: int | None = None
+    for i in range(n):
+        px, py, pz = I[i]
+        for j in range(i + 1, n):
+            qx, qy, qz = I[j]
+            d2 = (px - qx) ** 2 + (py - qy) ** 2 + (pz - qz) ** 2
+            if d2 > diam_sq_int:
+                diam_sq_int = d2
+            if min_vv_sq_int is None or d2 < min_vv_sq_int:
+                min_vv_sq_int = d2
+    assert diam_sq_int > 0 and min_vv_sq_int is not None and min_vv_sq_int > 0
+
+    best_num = min_vv_sq_int
+    best_den = 1
+    for u, w in edges:
+        ax, ay, az = I[u]
+        bx, by, bz = I[w]
+        min_x, max_x = (ax, bx) if ax < bx else (bx, ax)
+        min_y, max_y = (ay, by) if ay < by else (by, ay)
+        min_z, max_z = (az, bz) if az < bz else (bz, az)
+        dx, dy, dz = bx - ax, by - ay, bz - az
+        l2 = dx * dx + dy * dy + dz * dz
+        for v in range(n):
+            if v == u or v == w:
+                continue
+            vx, vy, vz = I[v]
+            bx_d = min_x - vx if vx < min_x else (vx - max_x if vx > max_x else 0)
+            by_d = min_y - vy if vy < min_y else (vy - max_y if vy > max_y else 0)
+            bz_d = min_z - vz if vz < min_z else (vz - max_z if vz > max_z else 0)
+            if (bx_d * bx_d + by_d * by_d + bz_d * bz_d) * best_den >= best_num:
+                continue
+            apx, apy, apz = vx - ax, vy - ay, vz - az
+            t_num = apx * dx + apy * dy + apz * dz
+            if t_num <= 0:
+                num, den = apx * apx + apy * apy + apz * apz, 1
+            elif t_num >= l2:
+                bpx, bpy, bpz = vx - bx, vy - by, vz - bz
+                num, den = bpx * bpx + bpy * bpy + bpz * bpz, 1
+            else:
+                cx_ = apy * dz - apz * dy
+                cy_ = apz * dx - apx * dz
+                cz_ = apx * dy - apy * dx
+                num, den = cx_ * cx_ + cy_ * cy_ + cz_ * cz_, l2
+            if num * best_den < best_num * den:
+                best_num = num
+                best_den = den
+
+    L2 = L * L
+    return Fraction(best_num, best_den * L2), Fraction(min_vv_sq_int, L2), Fraction(diam_sq_int, L2)
+
+
+def check_polygonal_closed_3d_exact(d: dict[str, Any]) -> dict[str, Any]:
+    """100% Exact Fraction verifier for a closed strictly convex polygonal 3D polyhedron."""
+    pts3 = [
+        (Fraction(pt[0]), Fraction(pt[1]), Fraction(pt[2]))
+        for pt in d["pts3_exact"]
+    ]
+    polygons = [tuple(int(i) for i in pf) for pf in d["polygons"]]
+    V = len(pts3)
+    F = len(polygons)
+    if len(set(pts3)) != V:
+        raise AssertionError("Duplicate 3D vertex coordinates in polygonal polyhedron")
+
+    L = 1
+    for x, y, z in pts3:
+        L = math.lcm(L, x.denominator, y.denominator, z.denominator)
+    I = [(int(x * L), int(y * L), int(z * L)) for x, y, z in pts3]
+
+    dir_edge_face: dict[tuple[int, int], int] = {}
+    v_out_next: list[dict[int, int]] = [{} for _ in range(V)]
+    poly_normals: list[tuple[int, int, int]] = []
+    halfspace_checks = 0
+    coplanar_checks = 0
+    turn_checks = 0
+    tmin_3d = 180.0
+    tmax_3d = 0.0
+    face_hist: dict[str, int] = {}
+
+    for fi, poly in enumerate(polygons):
+        k = len(poly)
+        if k < 3 or len(set(poly)) != k:
+            raise AssertionError(f"Invalid polygon {fi}: {poly}")
+        face_hist[str(k)] = face_hist.get(str(k), 0) + 1
+        a, b, c = poly[0], poly[1], poly[2]
+        ux, uy, uz = I[b][0] - I[a][0], I[b][1] - I[a][1], I[b][2] - I[a][2]
+        vx, vy, vz = I[c][0] - I[a][0], I[c][1] - I[a][1], I[c][2] - I[a][2]
+        nx = uy * vz - uz * vy
+        ny = uz * vx - ux * vz
+        nz = ux * vy - uy * vx
+        if nx == 0 and ny == 0 and nz == 0:
+            raise AssertionError(f"Degenerate normal on polygon {fi}")
+        rhs = nx * I[a][0] + ny * I[a][1] + nz * I[a][2]
+        poly_set = set(poly)
+        for vi in range(V):
+            val = nx * I[vi][0] + ny * I[vi][1] + nz * I[vi][2]
+            if vi in poly_set:
+                if val != rhs:
+                    raise AssertionError(f"Polygon {fi} vertex {vi} not coplanar")
+                coplanar_checks += 1
+            else:
+                if val >= rhs:
+                    raise AssertionError(f"Strict 3D convexity failed: polygon {fi} vs vertex {vi}")
+                halfspace_checks += 1
+        for i in range(k):
+            p0, p1, p2 = poly[i], poly[(i + 1) % k], poly[(i + 2) % k]
+            e1x, e1y, e1z = I[p1][0] - I[p0][0], I[p1][1] - I[p0][1], I[p1][2] - I[p0][2]
+            e2x, e2y, e2z = I[p2][0] - I[p1][0], I[p2][1] - I[p1][1], I[p2][2] - I[p1][2]
+            cx = e1y * e2z - e1z * e2y
+            cy = e1z * e2x - e1x * e2z
+            cz = e1x * e2y - e1y * e2x
+            if cx * nx + cy * ny + cz * nz <= 0:
+                raise AssertionError(f"Polygon {fi} not strictly convex at vertex {p1}")
+            turn_checks += 1
+            ang = exact_angle_3d_deg(sub3(pts3[p0], pts3[p1]), sub3(pts3[p2], pts3[p1]))
+            if ang < tmin_3d:
+                tmin_3d = ang
+            if ang > tmax_3d:
+                tmax_3d = ang
+        for i in range(k):
+            u, v = poly[i], poly[(i + 1) % k]
+            w_prev = poly[(i - 1) % k]
+            if (u, v) in dir_edge_face:
+                raise AssertionError(f"Duplicate directed edge {(u, v)}")
+            dir_edge_face[(u, v)] = fi
+            if v in v_out_next[u]:
+                raise AssertionError(f"Non-manifold vertex {u}")
+            v_out_next[u][v] = w_prev
+        poly_normals.append((nx, ny, nz))
+
+    undir_edges: set[tuple[int, int]] = set()
+    for (u, v), f1 in dir_edge_face.items():
+        if (v, u) not in dir_edge_face:
+            raise AssertionError(f"Unpaired directed edge {(u, v)}")
+        f2 = dir_edge_face[(v, u)]
+        if f1 == f2:
+            raise AssertionError(f"Self-adjacent polygon {f1}")
+        n1, n2 = poly_normals[f1], poly_normals[f2]
+        if (
+            n1[1] * n2[2] - n1[2] * n2[1] == 0
+            and n1[2] * n2[0] - n1[0] * n2[2] == 0
+            and n1[0] * n2[1] - n1[1] * n2[0] == 0
+        ):
+            raise AssertionError(f"Adjacent polygons {f1} and {f2} are coplanar across {(u, v)}")
+        undir_edges.add((u, v) if u < v else (v, u))
+
+    E = len(undir_edges)
+    if V - E + F != 2:
+        raise AssertionError(f"Euler mismatch: V={V}, E={E}, F={F}")
+
+    degs = []
+    for u in range(V):
+        nxt = v_out_next[u]
+        if len(nxt) < 3:
+            raise AssertionError(f"Vertex {u} has degree {len(nxt)} < 3")
+        st = next(iter(nxt))
+        cyc = [st]
+        cur = nxt[st]
+        while cur != st and len(cyc) <= len(nxt):
+            cyc.append(cur)
+            cur = nxt[cur]
+        if len(cyc) != len(nxt) or cur != st:
+            raise AssertionError(f"Disconnected vertex link at {u}")
+        degs.append(len(nxt))
+
+    dual_adj: list[set[int]] = [set() for _ in range(F)]
+    for (u, v), f1 in dir_edge_face.items():
+        dual_adj[f1].add(dir_edge_face[(v, u)])
+    vis = {0}
+    q = deque([0])
+    while q:
+        cur = q.popleft()
+        for nb in dual_adj[cur]:
+            if nb not in vis:
+                vis.add(nb)
+                q.append(nb)
+    if len(vis) != F:
+        raise AssertionError(f"Dual graph disconnected: {len(vis)} != {F}")
+
+    # Optional 4-cap partition & congruence verification
+    cell_vertices = d.get("cell_vertices")
+    cell_polygons = d.get("cell_polygons")
+    z0_over_D = None
+    z2_over_D = None
+    top_d_min_over_D = None
+    top_log10_d = None
+    top_feat_over_D = None
+    top_log10_feat = None
+    max_z_denom_bits = 0
+    if cell_vertices and cell_polygons and len(cell_vertices) == 4 and len(cell_polygons) == 4:
+        if sorted(fi for cp in cell_polygons for fi in cp) != list(range(F)):
+            raise AssertionError("cell_polygons does not partition 0..F-1")
+        for cA, cB in ((0, 1), (2, 3)):
+            vA = [pts3[v] for v in cell_vertices[cA]]
+            vB = [pts3[v] for v in cell_vertices[cB]]
+            if len(vA) != len(vB):
+                raise AssertionError(f"Cell size mismatch {cA} vs {cB}")
+            for i in range(len(vA)):
+                for j in range(i + 1, len(vA)):
+                    dA = sub3(vA[i], vA[j])
+                    dB = sub3(vB[i], vB[j])
+                    if dot3(dA, dA) != dot3(dB, dB):
+                        raise AssertionError(f"Congruence distance mismatch between cells {cA} & {cB}")
+            detA = dot3(cross3(sub3(vA[1], vA[0]), sub3(vA[2], vA[0])), sub3(vA[3], vA[0]))
+            detB = dot3(cross3(sub3(vB[1], vB[0]), sub3(vB[2], vB[0])), sub3(vB[3], vB[0]))
+            if not (detA == detB and detA != 0):
+                raise AssertionError(f"Congruence orientation mismatch between cells {cA} & {cB}")
+
+    feat3_sq, min_vv3_sq, diam3_sq = _exact_feature_size_sq_3d_polygons(pts3, polygons)
+    log10_feat3_D = 0.5 * (frac_log10(feat3_sq) - frac_log10(diam3_sq))
+    log10_dmin3_D = 0.5 * (frac_log10(min_vv3_sq) - frac_log10(diam3_sq))
+
+    if cell_vertices and cell_polygons and len(cell_vertices) == 4:
+        def _cap_height_and_metrics(ci: int):
+            cv = cell_vertices[ci]
+            imap = {gv: lv for lv, gv in enumerate(cv)}
+            Qc = [pts3[gv] for gv in cv]
+            T0, T1, T2 = Qc[0], Qc[1], Qc[2]
+            nc = cross3(sub3(T1, T0), sub3(T2, T0))
+            if dot3(sub3(Qc[3], T0), nc) < 0:
+                nc = (-nc[0], -nc[1], -nc[2])
+            nc_sq = dot3(nc, nc)
+            H_c = [dot3(sub3(q, T0), nc) / nc_sq for q in Qc]
+            P3_c = [sub3(q, scale3(h, nc)) for q, h in zip(Qc, H_c)]
+            local_polys = [tuple(imap[v] for v in polygons[fi]) for fi in cell_polygons[ci]]
+            f_sq, vv_sq, d_sq = _exact_feature_size_sq_3d_polygons(P3_c, local_polys)
+            h_max = max(H_c)
+            z_over_d = 10.0 ** (0.5 * (frac_log10(h_max * h_max * nc_sq) - frac_log10(diam3_sq)))
+            return z_over_d, H_c, f_sq, vv_sq, d_sq
+
+        z0_over_D, H0, f0_sq, vv0_sq, d0_sq = _cap_height_and_metrics(0)
+        z2_over_D, _H2, _f2, _vv2, _d2 = _cap_height_and_metrics(2)
+        top_log10_d = 0.5 * (frac_log10(vv0_sq) - frac_log10(d0_sq))
+        top_log10_feat = 0.5 * (frac_log10(f0_sq) - frac_log10(d0_sq))
+        top_d_min_over_D = float(f"{10.0 ** top_log10_d:.6e}")
+        top_feat_over_D = float(f"{10.0 ** top_log10_feat:.6e}")
+        max_z_denom_bits = max(h.denominator.bit_length() for h in H0)
+
+    metrics: dict[str, Any] = {
+        "kind": "closed_polyhedron",
+        "architecture": str(d.get("architecture", "polygonal_closed_3d")),
+        "polygonal": True,
+        "finite_z_certified": True,
+        "V": V,
+        "E": E,
+        "F": F,
+        "face_breakdown": dict(sorted(face_hist.items(), key=lambda kv: int(kv[0]))),
+        "n_rim": 3,
+        "cap_V": len(cell_vertices[0]) if cell_vertices else None,
+        "cap_F": len(cell_polygons[0]) if cell_polygons else None,
+        "weak_cap_V": len(cell_vertices[2]) if cell_vertices else None,
+        "weak_cap_F": len(cell_polygons[2]) if cell_polygons else None,
+        "min_deg": min(degs),
+        "max_deg": max(degs),
+        "num_deg3": sum(1 for deg in degs if deg == 3),
+        "halfspace_checks": halfspace_checks,
+        "coplanar_checks": coplanar_checks,
+        "turn_checks": turn_checks,
+        "theta_min_deg": round(tmin_3d, 6),
+        "theta_max_deg": round(tmax_3d, 6),
+        "d_min_over_D": float(f"{10.0 ** log10_dmin3_D:.6e}") if log10_dmin3_D > -300 else 0.0,
+        "log10_d_min_over_D": round(log10_dmin3_D, 4),
+        "feature_size_over_D": float(f"{10.0 ** log10_feat3_D:.6e}") if log10_feat3_D > -300 else 0.0,
+        "log10_feature_size_over_D": round(log10_feat3_D, 4),
+        "max_p_denom_bits": max(c.denominator.bit_length() for pt in pts3 for c in pt),
+    }
+    if z0_over_D is not None:
+        metrics["Z_max_over_D"] = float(f"{z0_over_D:.6e}")
+        metrics["Z_weak_over_D"] = float(f"{z2_over_D:.6e}")
+        metrics["top_d_min_over_D"] = top_d_min_over_D
+        metrics["top_log10_d_min_over_D"] = round(top_log10_d, 4)
+        metrics["top_feature_size_over_D"] = top_feat_over_D
+        metrics["top_log10_feature_size_over_D"] = round(top_log10_feat, 4)
+        metrics["max_z_denom_bits"] = max_z_denom_bits
+    return {"metrics": metrics}
+
+
 # ---------------------------------------------------------------------------
 # 100% Exact Fraction Z3 CEGAR Cut-Forest Verifier (ZERO Float64 Screening!)
 # ---------------------------------------------------------------------------
@@ -2529,6 +2829,17 @@ def verify_file(
             entry["z3_verified"] = True
             entry["z3_top"] = z3_top
             entry["z3_bot"] = z3_bot
+        return entry
+    elif "pts3_exact" in d and "polygons" in d:
+        res_poly = check_polygonal_closed_3d_exact(d)
+        entry = {
+            "id": path.stem,
+            "path": rel,
+            "group": group,
+            **res_poly["metrics"],
+            "geometry_verified": True,
+            "geometry_time_s": round(time.time() - t0, 3),
+        }
         return entry
     elif "closed_3d" in d or ("pts3_exact" in d and "faces" in d) or ("vertices_3d_exact" in d and "tet_vertices_exact" in d):
         res_tet = check_regtet_closed_3d_exact(d)

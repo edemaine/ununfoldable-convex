@@ -54,6 +54,11 @@ OUT_DIR = REPO_ROOT / "figures" / "examples"
 # Exact list of the 28 examples appearing in the three tables of README.md
 CLOSED_3D_SPECS: list[tuple[str, str, str]] = [
     (
+        "examples/champions/polyhedron_70v_78f_r18_finite_z_certified.json",
+        "Fewest Faces Overall (70v / 78f Non-Triangulated Tet)",
+        r"$V=70,\; F=78\ (28\ \mathrm{tri},\; 42\ \mathrm{quad},\; 8\ \mathrm{pent}),\; E=146,\; Z_{\mathrm{strong}}/D = 6.21\times 10^{-16},\; Z_{\mathrm{weak}}/D = 9.81\times 10^{-7}$",
+    ),
+    (
         "examples/champions/polyhedron_70v_136f_zerodeg3_r16_finite_z_certified.json",
         "Smallest Zero-Deg-3 Closed 3D Polyhedron (2-Strong + 2-Weak Tet)",
         r"$V=70,\; F=136,\; \min\,\deg=4,\; Z_{\mathrm{strong}}/D = 7.78\times 10^{-14},\; Z_{\mathrm{weak}}/D = 9.81\times 10^{-7}$",
@@ -337,12 +342,12 @@ def pf_frac(x: Any) -> Fraction:
     return Fraction(str(x))
 
 
-def extract_boundary_cycle(faces: list[tuple[int, int, int]]) -> list[int]:
+def extract_boundary_cycle(faces: list[tuple[int, ...]]) -> list[int]:
     de = set()
-    for a, b, c in faces:
-        de.add((a, b))
-        de.add((b, c))
-        de.add((c, a))
+    for f in faces:
+        k = len(f)
+        for i in range(k):
+            de.add((f[i], f[(i + 1) % k]))
     nxt = {u: v for (u, v) in de if (v, u) not in de}
     start = min(nxt)
     cyc = [start]
@@ -364,16 +369,18 @@ def compute_dmin_over_D(pts2: np.ndarray) -> float:
     return dmin / diam if diam > 0 else 0.0
 
 
-def tutte_embedding(n: int, faces: list[tuple[int, int, int]]) -> np.ndarray:
+def tutte_embedding(n: int, faces: list[tuple[int, ...]]) -> np.ndarray:
     """Crossing-free Tutte spring embedding placing the boundary cycle on a regular polygon."""
     cyc = extract_boundary_cycle(faces)
     n_rim = len(cyc)
     rim_set = set(cyc)
     adj: list[set[int]] = [set() for _ in range(n)]
-    for a, b, c in faces:
-        adj[a].update((b, c))
-        adj[b].update((a, c))
-        adj[c].update((a, b))
+    for f in faces:
+        k = len(f)
+        for i in range(k):
+            u, v = f[i], f[(i + 1) % k]
+            adj[u].add(v)
+            adj[v].add(u)
 
     pos = np.zeros((n, 2), dtype=float)
     # Place rim vertices on a regular polygon (start at bottom-left for triangles)
@@ -409,12 +416,14 @@ def tutte_embedding(n: int, faces: list[tuple[int, int, int]]) -> np.ndarray:
     return pos
 
 
-def vertex_degrees(n: int, faces: list[tuple[int, int, int]]) -> np.ndarray:
+def vertex_degrees(n: int, faces: list[tuple[int, ...]]) -> np.ndarray:
     adj = [set() for _ in range(n)]
-    for a, b, c in faces:
-        adj[a].update((b, c))
-        adj[b].update((a, c))
-        adj[c].update((a, b))
+    for f in faces:
+        k = len(f)
+        for i in range(k):
+            u, v = f[i], f[(i + 1) % k]
+            adj[u].add(v)
+            adj[v].add(u)
     return np.array([len(s) for s in adj], dtype=int)
 
 
@@ -495,7 +504,8 @@ def render_3d_mesh(
     visible_edges: set[tuple[int, int]] = set()
     visible_rim_edges: set[tuple[int, int]] = set()
 
-    for fi, (a, b, c) in enumerate(faces):
+    for fi, face in enumerate(faces):
+        a, b, c = face[0], face[1], face[2]
         pa, pb, pc = P[a], P[b], P[c]
         nvec = np.cross(pb - pa, pc - pa)
         nlen = float(np.linalg.norm(nvec))
@@ -503,7 +513,7 @@ def render_3d_mesh(
             continue
         nvec /= nlen
         if closed_convex:
-            centroid = (pa + pb + pc) / 3.0
+            centroid = P[list(face)].mean(axis=0)
             if float(np.dot(nvec, centroid)) < 0:
                 nvec = -nvec
             if float(np.dot(nvec, cam)) <= -1e-6:
@@ -517,11 +527,13 @@ def render_3d_mesh(
         shade = 0.38 + 0.46 * ndotl + 0.16 * ndotc
         base = CAP_BASE_COLORS[face_groups[fi] % len(CAP_BASE_COLORS)]
         rgb = np.clip(base * shade + 0.08 * (1.0 - base) * ndotl, 0.0, 1.0)
-        polys.append(pts2[[a, b, c]])
+        polys.append(pts2[list(face)])
         colors.append((*rgb, 1.0))
-        depths.append(float((depth[a] + depth[b] + depth[c]) / 3.0))
+        depths.append(float(depth[list(face)].mean()))
 
-        for u, v in ((a, b), (b, c), (c, a)):
+        kf = len(face)
+        for i in range(kf):
+            u, v = face[i], face[(i + 1) % kf]
             e = (min(u, v), max(u, v))
             if e in rim_edges:
                 visible_rim_edges.add(e)
@@ -579,10 +591,10 @@ def render_2d_cap(
     degs = vertex_degrees(n, faces)
 
     # Compute face fills
-    polys = [pts2[[a, b, c]] for (a, b, c) in faces]
+    polys = [pts2[list(f)] for f in faces]
     if z_vals is not None:
         zn = normalize_z_for_color(z_vals)
-        face_t = [float((zn[a] + zn[b] + zn[c]) / 3.0) for (a, b, c) in faces]
+        face_t = [float(np.mean(zn[list(f)])) for f in faces]
         fcolors = [(*HEIGHT_CMAP(t)[:3], 0.85) for t in face_t]
     else:
         fcolors = ["#f8fafc"] * len(faces)
@@ -830,6 +842,61 @@ def render_closed_3d(path_rel: str, title: str, subtitle: str) -> None:
         render_3d_mesh(axes[0], pts3_vis, faces3, face_groups, rim_edges, elev_deg=8, azim_deg=35, closed_convex=True, title=label_3d)
         render_2d_cap(axes[1], top_tutte, top_faces, z_vals=top_z, title=f"Top Cap ({len(top_pts2)} vertices, Tutte embedding)")
         render_2d_cap(axes[2], bot_tutte, bot_faces, z_vals=bot_z, title=f"Bottom Cap ({len(bot_pts2)} vertices, Tutte embedding)")
+    elif "cell_vertices" in d and "cell_polygons" in d:
+        # 2-strong + 2-weak polygonal half-turn asymmetric tetrahedron -> 3-panel figure
+        pts3 = np.array([[pf(c) for c in pt] for pt in d["pts3_exact"]], dtype=float)
+        polys3 = [tuple(int(i) for i in f) for f in d["polygons"]]
+        cell_vertices = [list(map(int, cv)) for cv in d["cell_vertices"]]
+        cell_polygons = [list(map(int, cp)) for cp in d["cell_polygons"]]
+        face_groups = [0] * len(polys3)
+        for ci, cp in enumerate(cell_polygons):
+            for fi in cp:
+                face_groups[fi] = ci
+        rim_edges = {(i, j) for i in range(4) for j in range(i + 1, 4)}
+
+        mid = 0.5 * (pts3[0] + pts3[3])
+        ex = pts3[3] - pts3[0]
+        D_len = float(np.linalg.norm(ex))
+        ex = ex / D_len
+        v12 = pts3[2] - pts3[1]
+        ey = v12 - float(np.dot(v12, ex)) * ex
+        ey = ey / float(np.linalg.norm(ey))
+        ez = np.cross(ex, ey)
+        R = np.vstack([ex, ey, ez])
+        Q = ((pts3 - mid) @ R.T) / (0.5 * D_len)
+        yspan = float(Q[:, 1].max() - Q[:, 1].min())
+        zspan = float(Q[:, 2].max() - Q[:, 2].min())
+        scale_yz = 0.42 / max(yspan, zspan, 1e-12)
+        Q[:, 1] *= scale_yz
+        Q[:, 2] *= scale_yz
+
+        def _cap_poly_tutte(ci: int):
+            cv = cell_vertices[ci]
+            imap = {gv: lv for lv, gv in enumerate(cv)}
+            cp_loc = [tuple(imap[v] for v in polys3[fi]) for fi in cell_polygons[ci]]
+            Qc = pts3[cv]
+            nrm = np.cross(Qc[1] - Qc[0], Qc[2] - Qc[0])
+            if float(np.dot(Qc[3] - Qc[0], nrm)) < 0:
+                nrm = -nrm
+            nrm = nrm / float(np.linalg.norm(nrm))
+            zc = (Qc - Qc[0]) @ nrm
+            cp_ccw = []
+            for pf_loc in cp_loc:
+                a, b, c = pf_loc[0], pf_loc[1], pf_loc[2]
+                if float(np.dot(np.cross(Qc[b] - Qc[a], Qc[c] - Qc[a]), nrm)) < 0:
+                    cp_ccw.append(tuple(reversed(pf_loc)))
+                else:
+                    cp_ccw.append(pf_loc)
+            emb = tutte_embedding(len(cv), cp_ccw)
+            return emb, cp_ccw, zc
+
+        s_emb, s_polys, s_z = _cap_poly_tutte(0)
+        w_emb, w_polys, w_z = _cap_poly_tutte(2)
+        fig, axes = plt.subplots(1, 3, figsize=(12.2, 4.6), dpi=180)
+        fig.patch.set_facecolor("white")
+        render_3d_mesh(axes[0], Q, polys3, face_groups, rim_edges, elev_deg=24, azim_deg=-35, closed_convex=True, title="3D Polygonal Tet (waist expanded)")
+        render_2d_cap(axes[1], s_emb, s_polys, z_vals=s_z, title=f"Strong Cap ×2 ({len(s_emb)}v, {len(s_polys)}f, Tutte)")
+        render_2d_cap(axes[2], w_emb, w_polys, z_vals=w_z, title=f"Weak Cap ×2 ({len(w_emb)}v, {len(w_polys)}f, Tutte)")
     elif "cell_vertices" in d and "cell_faces" in d:
         # 2-strong + 2-weak half-turn asymmetric tetrahedron -> 3-panel figure
         pts3 = np.array([[pf(c) for c in pt] for pt in d["pts3_exact"]], dtype=float)

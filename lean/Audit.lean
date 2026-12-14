@@ -27,7 +27,9 @@ run_cmd do
     ``Durer.ChallengeResults.champion_cap57_twinPeak_12rim,
     ``Durer.ChallengeResults.champion_cap57_twinPeak_flatRim_3rim,
     ``Durer.ChallengeResults.champion_tet70_zerodeg3,
-    ``Durer.Champions.Tet70ZeroDeg3.not_durerConjecture_by_tet70
+    ``Durer.Champions.Tet70ZeroDeg3.not_durerConjecture_by_tet70,
+    ``Durer.ChallengeResults.champion_tet70_faces78,
+    ``Durer.ChallengeResults.not_generalDurerConjecture
   ]
   for name in flagshipNames do
     let axs ← collectAxioms name

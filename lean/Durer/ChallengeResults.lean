@@ -1,6 +1,7 @@
 module
 
 public import Durer.Defs
+public import Durer.PolygonalDefs
 public import Durer.FeatureSize
 public import Durer.Sanity
 public import Durer.Champions.Tet220PureEdge
@@ -14,6 +15,7 @@ public import Durer.Champions.Tet104Asymptotic
 public import Durer.Champions.Lens87ZeroDeg3
 public import Durer.Champions.Tet2116LowAngle
 public import Durer.Champions.Tet70ZeroDeg3
+public import Durer.Champions.Tet70Faces78
 
 /-!
 # Flagship Verified Results Against Dürer's Conjecture
@@ -181,6 +183,18 @@ theorem champion_tet70_zerodeg3 :
     ∃ S : Finset E3, S.card = 70 ∧ IsRationalPolytope S ∧ IsTriangulatedPolytope S ∧
       (faces S).card = 136 ∧ MinVertexDegreeGE S 4 ∧ HasNoNet (faces S) :=
   Durer.Champions.Tet70ZeroDeg3.tet70_zerodeg3_counterexample
+
+/-- General Dürer's conjecture (arbitrary strictly convex 3D polyhedra, including non-triangulated)
+is false (70v/78f finite-Z 2-strong + 2-weak polygonal tetrahedron). -/
+theorem not_generalDurerConjecture : ¬ GeneralDurerConjecture :=
+  Durer.Champions.Tet70Faces78.not_generalDurerConjecture_by_tet70_faces78
+
+/-- 12. Fewest-face closed 3D counterexample to General Dürer's Conjecture: 70v/78f
+(28 tris, 42 quads, 8 pentagons; 146 edges) non-triangulated 2-strong + 2-weak tetrahedron. -/
+theorem champion_tet70_faces78 :
+    ∃ S : Finset E3, S.card = 70 ∧ IsRationalPolytope S ∧ IsConvexPolytope S ∧
+      (facets S).card = 78 ∧ HasNoNet (facets S) :=
+  Durer.Champions.Tet70Faces78.tet70_faces78_counterexample
 
 end Durer.ChallengeResults
 
