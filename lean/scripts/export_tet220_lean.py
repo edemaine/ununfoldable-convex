@@ -32,7 +32,7 @@ import mpmath as mp
 # ---------------------------------------------------------------------------
 # Paths & Precision Parameters
 # ---------------------------------------------------------------------------
-REPO_ROOT = pathlib.Path(r"C:\Users\edemaine\Projects\durer-counterexamples")
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 POLY_JSON = REPO_ROOT / "examples" / "champions" / "polyhedron_220v_436f_r11_ns8_lowkappa_zm05_certified.json"
 CAP_JSON = REPO_ROOT / "examples" / "champions" / "cap_57v_r11_ns8_lowkappa_zm05_certified.json"
 CADICAL_EXE = pathlib.Path(r"C:\Users\edemaine\.elan\toolchains\leanprover--lean4---v4.35.0\bin\cadical.exe")

@@ -32,7 +32,7 @@ if hasattr(sys, "set_int_max_str_digits"):
 # ---------------------------------------------------------------------------
 # Paths & Precision Parameters
 # ---------------------------------------------------------------------------
-REPO_ROOT = pathlib.Path(r"C:\Users\edemaine\Projects\durer-counterexamples")
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 POLY_JSON = REPO_ROOT / "examples" / "champions" / "polyhedron_196v_ns7_r12_sub200_zm2360_certified.json"
 LRAT_JSON = REPO_ROOT / "lean" / "scripts" / "out" / "tet196_superdome_lrat.json"
 LEAN_ROOT = REPO_ROOT / "lean"

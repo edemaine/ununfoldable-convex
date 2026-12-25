@@ -38,7 +38,7 @@ from asym_lean_gen import (
     write_if_changed,
 )
 
-ROOT = r"C:\Users\edemaine\Projects\durer-counterexamples"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LEAN_DIR = os.path.join(ROOT, "lean")
 CHAMP_JSON = os.path.join(
     ROOT, "examples", "champions", "polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.json"

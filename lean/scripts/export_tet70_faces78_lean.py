@@ -26,7 +26,7 @@ from fractions import Fraction as F
 import asym_lean_gen as alg
 import export_tet70_zerodeg3_lean as et70
 
-ROOT = r"C:\Users\edemaine\Projects\durer-counterexamples"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LEAN_DIR = os.path.join(ROOT, "lean")
 BUNDLE_PATH = os.path.join(LEAN_DIR, "scripts", "out", "tet70_faces78_lrat.json")
 CHAMP_DIR = os.path.join(LEAN_DIR, "Durer", "Champions", "Tet70Faces78")

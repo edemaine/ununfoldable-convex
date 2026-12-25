@@ -26,7 +26,7 @@ sys.path.insert(0, SCRIPT_DIR)
 import lrat_core as lc
 import z3
 
-ROOT = r"C:\Users\edemaine\Projects\durer-counterexamples"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GEOM_JSON = os.path.join(
     ROOT, "examples", "champions",
     "polyhedron_2116v_4228f_regtet_snsfq86_k16d6_151deg.json",
